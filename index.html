@@ -948,16 +948,16 @@ allTable.addEventListener('click',e=>{const edit=e.target.closest('[data-edit-tx
 newActivityBtn.addEventListener('click',()=>{resetTransactionForm();activityFormPanel.scrollIntoView({behavior:'smooth',block:'start'});txAmount.focus()});
 document.querySelectorAll('[data-home-action]').forEach(button=>button.addEventListener('click',()=>{
  const action=button.dataset.homeAction;
- if(action==='income'||action==='expense'){showPage('transactions');newActivityBtn.click();txType.value=action;updateTransactionPreview();return;}
- if(action==='debt'){addDebtBtn.click();return;}
- if(action==='planned'){addPaymentBtn.click();return;}
+ if(action==='income'||action==='expense'){window.dispatchEvent(new CustomEvent('mf:quick-modal',{detail:{type:'transaction',transactionType:action}}));return;}
+ if(action==='debt'){window.dispatchEvent(new CustomEvent('mf:quick-modal',{detail:{type:'debt'}}));return;}
+ if(action==='planned'){window.dispatchEvent(new CustomEvent('mf:quick-modal',{detail:{type:'planned'}}));return;}
  if(action==='ai'){showPage('aiassistant');document.getElementById('mfAiQuestion')?.focus();}
 }));
 document.getElementById('homeFinancialAlerts')?.addEventListener('click',event=>{const button=event.target.closest('[data-alert-page]');if(button)showPage(button.dataset.alertPage);});cancelEditTx.addEventListener('click',resetTransactionForm);
 document.querySelectorAll('[data-open-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.openPage)));quickAdd.onclick=()=>showPage('transactions');
 document.getElementById('moreAppearance').addEventListener('click',()=>{showPage('settings');themeMode.focus()});document.getElementById('moreExport').addEventListener('click',()=>exportBtn.click());document.getElementById('moreSignOut').addEventListener('click',()=>signOutBtn.click());
 txAmount.addEventListener('input',updateTransactionPreview);txType.addEventListener('change',updateTransactionPreview);
-txForm.onsubmit=e=>{e.preventDefault();const record={type:txType.value,amount:Number(txAmount.value),category:txCategory.value,date:txDate.value,note:txNote.value.trim()};if(editingTxId!==null){const i=state.transactions.findIndex(t=>String(t.id)===String(editingTxId));if(i>=0)state.transactions[i]={...state.transactions[i],...record}}else state.transactions.push({id:Date.now(),createdAt:new Date().toISOString(),...record});resetTransactionForm();save()};
+txForm.onsubmit=e=>{e.preventDefault();const record={type:txType.value,amount:Number(txAmount.value),category:txCategory.value,date:txDate.value,note:txNote.value.trim()};if(editingTxId!==null){const i=state.transactions.findIndex(t=>String(t.id)===String(editingTxId));if(i>=0)state.transactions[i]={...state.transactions[i],...record}}else state.transactions.push({id:Date.now(),createdAt:new Date().toISOString(),...record});resetTransactionForm();save();window.dispatchEvent(new Event('mf:quick-modal-saved'))};
 budgetForm.onsubmit=e=>{e.preventDefault();const b={category:budgetCategory.value,period:budgetPeriod.value,limit:Number(budgetLimit.value)};if(editingBudgetKey){const [p,cat]=editingBudgetKey.split('|');state.budgets=state.budgets.filter(x=>!((x.period||'monthly')===p&&x.category===cat))}state.budgets=state.budgets.filter(x=>!((x.period||'monthly')===b.period&&x.category===b.category));state.budgets.push(b);resetBudgetForm();save()};
 goalForm.onsubmit=e=>{e.preventDefault();const data={name:goalName.value.trim(),target:Number(goalTarget.value),current:Number(goalCurrent.value||0),date:goalDate.value};if(editingGoalId!==null){const i=state.goals.findIndex(g=>String(g.id)===String(editingGoalId));if(i>=0)state.goals[i]={...state.goals[i],...data}}else state.goals.push({id:Date.now(),...data,contributions:[]});resetGoalForm();save()};
 saveSettings.onclick=()=>{state.currency=currency.value;state.language=language.value;window.myFinanceApplyLanguage?.(state.language);state.theme=themeMode.value;applyTheme();save();alert('Settings saved')};currency.value=state.currency;language.value=state.language;themeMode.value=state.theme;
@@ -1315,11 +1315,11 @@ document.getElementById('addDebtBtn').addEventListener('click',()=>{showPage('de
 document.getElementById('addPaymentBtn').addEventListener('click',()=>{showPage('planned');openWorkspaceEditor('plannedEditor')});
 document.getElementById('newDebtBtn').addEventListener('click',()=>{debtForm.reset();openWorkspaceEditor('debtEditor');debtPerson.focus()});
 document.getElementById('cancelDebtEdit').addEventListener('click',()=>closeWorkspaceEditor('debtEditor'));
-document.getElementById('debtForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number(debtAmount.value);if(!Number.isFinite(amount)||amount<=0)return;state.debts.push({id:Date.now(),person:debtPerson.value.trim(),direction:debtDirection.value,amount,remaining:amount,repaid:0,dueDate:debtDueDate.value,note:debtNote.value.trim(),status:'open',createdAt:new Date().toISOString()});debtForm.reset();closeWorkspaceEditor('debtEditor');save()});
-document.getElementById('debtRecords').addEventListener('click',e=>{const repay=e.target.closest('[data-debt-repay]'),del=e.target.closest('[data-debt-delete]');if(repay){const d=state.debts.find(x=>String(x.id)===repay.dataset.debtRepay);if(!d)return;const remaining=Number(d.remaining??d.amount??0),amount=Number(prompt('Enter repayment amount ('+state.currency+'). Outstanding: '+remaining,remaining));if(!Number.isFinite(amount)||amount<=0)return;if(amount>remaining){alert('Repayment cannot exceed the outstanding balance.');return}d.remaining=remaining-amount;d.repaid=Number(d.repaid||0)+amount;d.status=d.remaining<=0?'paid':'open';d.repayments=Array.isArray(d.repayments)?d.repayments:[];d.repayments.push({amount,date:today});save()}if(del){if(!confirm('Delete this debt record and its repayment history?'))return;state.debts=state.debts.filter(x=>String(x.id)!==del.dataset.debtDelete);save()}});
+document.getElementById('debtForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number(debtAmount.value);if(!Number.isFinite(amount)||amount<=0)return;state.debts.push({id:Date.now(),person:debtPerson.value.trim(),direction:debtDirection.value,amount,remaining:amount,repaid:0,dueDate:debtDueDate.value,note:debtNote.value.trim(),status:'open',createdAt:new Date().toISOString()});debtForm.reset();closeWorkspaceEditor('debtEditor');save();window.dispatchEvent(new Event('mf:quick-modal-saved'))});
+document.getElementById('debtRecords').addEventListener('click',e=>{const repay=e.target.closest('[data-debt-repay]'),del=e.target.closest('[data-debt-delete]');if(repay){const d=state.debts.find(x=>String(x.id)===repay.dataset.debtRepay);if(!d)return;const remaining=Number(d.remaining??d.amount??0);window.dispatchEvent(new CustomEvent('mf:repayment-modal',{detail:{debtId:d.id,remaining,currency:state.currency}}))}if(del){if(!confirm('Delete this debt record and its repayment history?'))return;state.debts=state.debts.filter(x=>String(x.id)!==del.dataset.debtDelete);save()}});
 document.getElementById('newPlannedBtn').addEventListener('click',()=>{plannedForm.reset();plannedDate.value=today;openWorkspaceEditor('plannedEditor');plannedTitle.focus()});
 document.getElementById('cancelPlannedEdit').addEventListener('click',()=>closeWorkspaceEditor('plannedEditor'));
-document.getElementById('plannedForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number(plannedAmount.value);if(!Number.isFinite(amount)||amount<=0)return;state.payments.push({id:Date.now(),title:plannedTitle.value.trim(),amount,dueDate:plannedDate.value,category:plannedCategory.value,note:plannedNote.value.trim(),status:'planned',createdAt:new Date().toISOString()});plannedForm.reset();closeWorkspaceEditor('plannedEditor');save()});
+document.getElementById('plannedForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number(plannedAmount.value);if(!Number.isFinite(amount)||amount<=0)return;state.payments.push({id:Date.now(),title:plannedTitle.value.trim(),amount,dueDate:plannedDate.value,category:plannedCategory.value,note:plannedNote.value.trim(),status:'planned',createdAt:new Date().toISOString()});plannedForm.reset();closeWorkspaceEditor('plannedEditor');save();window.dispatchEvent(new Event('mf:quick-modal-saved'))});
 document.getElementById('plannedRecords').addEventListener('click',e=>{const complete=e.target.closest('[data-plan-complete]'),del=e.target.closest('[data-plan-delete]');if(complete){const p=state.payments.find(x=>String(x.id)===complete.dataset.planComplete);if(p){p.status='paid';p.completedAt=new Date().toISOString();save()}}if(del){if(!confirm('Delete this planned purchase?'))return;state.payments=state.payments.filter(x=>String(x.id)!==del.dataset.planDelete);save()}});
 document.getElementById('categoryForm').addEventListener('submit',e=>{e.preventDefault();const name=newCategoryName.value.trim(),type=newCategoryType.value;if(!name)return;if(allCategoryNames().some(x=>x.toLowerCase()===name.toLowerCase())){alert('That category already exists.');return}state.categories.push({name,type,createdAt:new Date().toISOString()});categoryForm.reset();save()});
 document.getElementById('categoryRecords').addEventListener('click',e=>{const del=e.target.closest('[data-category-delete]');if(!del)return;const name=del.dataset.categoryDelete,used=state.transactions.some(x=>x.category===name)||state.budgets.some(x=>x.category===name)||state.payments.some(x=>x.category===name);if(used){alert('This category is already used in your records. Keep it to preserve your history.');return}if(!confirm('Delete category "'+name+'"?'))return;state.categories=state.categories.filter(x=>x.name!==name);save()});
@@ -1336,7 +1336,69 @@ try {
   showMessage("We couldn't connect to the sign-in service. Check your internet connection and reload.",true);
   console.error("My Finance auth initialization failed:",error);
 }
+window.mfQuickActionsApi={resetTransactionForm,updateTransactionPreview,get state(){return state;},save};
 </script>
 <script src="./ai-ui.js" defer></script>
 <script src="./ai-conversation.js" defer></script>
-</body></html>
+<style id="mfQuickModalStyles">
+.mf-modal-backdrop{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:22px;background:#21112d88;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.mf-modal-backdrop.open{display:flex;animation:mfFadeIn .18s ease}
+.mf-modal{width:min(100%,650px);max-height:min(88dvh,820px);overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:24px;box-shadow:0 28px 90px #170b2580;animation:mfModalIn .22s cubic-bezier(.2,.8,.2,1)}
+.mf-modal-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 21px;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.mf-modal-title{font-size:17px;font-weight:800;letter-spacing:-.45px}.mf-modal-subtitle{font-size:11px;color:var(--muted);margin-top:3px}
+.mf-modal-close{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:var(--soft-purple);color:var(--purple);font-size:22px;display:grid;place-items:center}
+.mf-modal-body{padding:19px}.mf-modal-body>.panel{padding:0;border:0;box-shadow:none;margin:0;background:transparent}
+.mf-modal-body .panel-head{display:none}.mf-modal-body .form-grid{gap:15px}.mf-modal-body .field input,.mf-modal-body .field select{min-height:47px}
+.mf-modal-body .form-actions{position:sticky;bottom:-19px;margin:20px -19px -19px;padding:14px 19px;background:var(--panel);border-top:1px solid var(--line)}
+.mf-modal-body .form-actions .btn{min-height:46px;min-width:150px}.mf-modal-body .notice{margin-top:16px}
+.mf-modal-field{display:grid;gap:7px;margin:14px 0}.mf-modal-field label{font-size:12px;color:var(--muted);font-weight:700}
+.mf-modal-field input,.mf-modal-field select,.mf-modal-field textarea{width:100%;min-height:47px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit}
+.mf-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.mf-modal-actions button{min-height:44px;padding:10px 16px;border-radius:12px;font-weight:750}
+.mf-modal-actions .primary{color:#fff;background:linear-gradient(110deg,#e83e9b,#7438c8);box-shadow:0 7px 18px #9b45b51c}.mf-modal-actions .quiet{background:var(--soft-purple);color:var(--purple)}
+@keyframes mfFadeIn{from{opacity:0}to{opacity:1}}@keyframes mfModalIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.mf-modal-backdrop{align-items:flex-end;padding:0}.mf-modal{width:100%;max-height:92dvh;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:mfSheetIn .24s ease}.mf-modal-head{padding:16px 17px}.mf-modal-body{padding:16px}.mf-modal-body .form-actions{bottom:-16px;margin:18px -16px -16px;padding:13px 16px}.mf-modal-body .form-actions .btn{width:100%}.mf-modal-body .form-grid{grid-template-columns:1fr}.mf-modal-actions{display:grid;grid-template-columns:1fr 1fr}}
+@keyframes mfSheetIn{from{transform:translateY(35px);opacity:.7}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.mf-modal-backdrop,.mf-modal{animation:none!important}}
+</style><div class="mf-modal-backdrop" id="mfQuickModal" aria-hidden="true"><section class="mf-modal" role="dialog" aria-modal="true" aria-labelledby="mfQuickModalTitle"><header class="mf-modal-head"><div><div class="mf-modal-title" id="mfQuickModalTitle">Add record</div><div class="mf-modal-subtitle" id="mfQuickModalSubtitle">Your personal finance workspace</div></div><button class="mf-modal-close" type="button" id="mfQuickModalClose" aria-label="Close dialog">×</button></header><div class="mf-modal-body" id="mfQuickModalBody"></div></section></div><script id="mfQuickModalRuntime">
+(()=>{'use strict';
+const backdrop=document.getElementById('mfQuickModal'),body=document.getElementById('mfQuickModalBody'),title=document.getElementById('mfQuickModalTitle'),subtitle=document.getElementById('mfQuickModalSubtitle');
+let moved=null,placeholder=null,previousFocus=null;
+function close(){
+ if(moved&&placeholder&&placeholder.parentNode){placeholder.parentNode.insertBefore(moved,placeholder);placeholder.remove();moved.style.display='';}
+ moved=null;placeholder=null;backdrop.classList.remove('open');backdrop.setAttribute('aria-hidden','true');body.replaceChildren();
+ if(previousFocus?.isConnected)previousFocus.focus();
+}
+function open(detail){
+ close();previousFocus=document.activeElement;
+ let id,heading,sub;
+ if(detail.type==='transaction'){id='activityFormPanel';heading=detail.transactionType==='income'?'Add income':'Add expense';sub='Record this manually. No payment will be made.';}
+ else if(detail.type==='debt'){id='debtEditor';heading='Add debt or loan';sub='Track money you owe or money owed to you.';}
+ else if(detail.type==='planned'){id='plannedEditor';heading='Plan a payment';sub='Create a reminder only. No payment will be made.';}
+ else return;
+ moved=document.getElementById(id);if(!moved)return;
+ placeholder=document.createComment('My Finance modal return point');moved.parentNode.insertBefore(placeholder,moved);body.appendChild(moved);moved.style.display='block';title.textContent=heading;subtitle.textContent=sub;
+ if(detail.type==='transaction'){window.mfQuickActionsApi.resetTransactionForm();document.getElementById('txType').value=detail.transactionType;window.mfQuickActionsApi.updateTransactionPreview();document.getElementById('txFormHeading').textContent=heading;document.getElementById('cancelEditTx').hidden=true;}
+ else if(detail.type==='debt')document.getElementById('debtForm').reset();
+ else{document.getElementById('plannedForm').reset();document.getElementById('plannedDate').value=new Date().toISOString().slice(0,10);}
+ backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');setTimeout(()=>body.querySelector('input:not([type=hidden]),select')?.focus(),40);
+}
+document.addEventListener('mf:quick-modal',e=>open(e.detail||{}));
+document.addEventListener('mf:quick-modal-saved',close);
+document.getElementById('mfQuickModalClose').addEventListener('click',close);
+backdrop.addEventListener('click',e=>{if(e.target===backdrop)close();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&backdrop.classList.contains('open'))close();});
+document.addEventListener('mf:repayment-modal',e=>{
+ const info=e.detail||{};close();previousFocus=document.activeElement;
+ title.textContent='Record repayment';subtitle.textContent='Enter the amount received or paid. Your balance updates after saving.';
+ const form=document.createElement('form');form.id='mfRepaymentForm';
+ const message=document.createElement('p');message.className='mf-modal-message';message.textContent='Outstanding balance: '+String(info.currency||'TZS')+' '+Number(info.remaining||0).toLocaleString();form.appendChild(message);
+ const amountWrap=document.createElement('div');amountWrap.className='mf-modal-field';const amountLabel=document.createElement('label');amountLabel.htmlFor='mfRepaymentAmount';amountLabel.textContent='Repayment amount';const amountInput=document.createElement('input');amountInput.id='mfRepaymentAmount';amountInput.name='amount';amountInput.type='number';amountInput.min='1';amountInput.max=String(Number(info.remaining||0));amountInput.step='1';amountInput.required=true;amountInput.placeholder='Enter amount';amountWrap.append(amountLabel,amountInput);form.appendChild(amountWrap);
+ const dateWrap=document.createElement('div');dateWrap.className='mf-modal-field';const dateLabel=document.createElement('label');dateLabel.htmlFor='mfRepaymentDate';dateLabel.textContent='Date';const dateInput=document.createElement('input');dateInput.id='mfRepaymentDate';dateInput.name='date';dateInput.type='date';dateInput.required=true;dateInput.value=new Date().toISOString().slice(0,10);dateWrap.append(dateLabel,dateInput);form.appendChild(dateWrap);
+ const actions=document.createElement('div');actions.className='mf-modal-actions';const cancel=document.createElement('button');cancel.type='button';cancel.className='quiet';cancel.textContent='Cancel';cancel.addEventListener('click',close);const submit=document.createElement('button');submit.type='submit';submit.className='primary';submit.textContent='Save repayment';actions.append(cancel,submit);form.appendChild(actions);body.replaceChildren(form);
+ backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');
+ form.addEventListener('submit',event=>{event.preventDefault();const api=window.mfQuickActionsApi,amount=Number(amountInput.value),remaining=Number(info.remaining||0),d=api?.state?.debts?.find(x=>String(x.id)===String(info.debtId));if(!d||!Number.isFinite(amount)||amount<=0||amount>remaining){amountInput.setCustomValidity('Enter an amount no greater than the outstanding balance.');amountInput.reportValidity();return;}amountInput.setCustomValidity('');d.remaining=remaining-amount;d.repaid=Number(d.repaid||0)+amount;d.status=d.remaining<=0?'paid':'open';d.repayments=Array.isArray(d.repayments)?d.repayments:[];d.repayments.push({amount,date:dateInput.value});api.save();close();});
+ setTimeout(()=>amountInput.focus(),40);
+});
+window.mfCloseQuickModal=close;
+})();
+</script></body></html>
