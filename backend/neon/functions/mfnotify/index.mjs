@@ -47,7 +47,9 @@ async function verifySession(request) {
   const jwksUrl = process.env.NEON_AUTH_JWKS_URL;
   const authBase = process.env.NEON_AUTH_BASE_URL;
   if (!jwksUrl || !authBase) throw new Error('Neon Auth verification is not configured.');
-  if (claims.iss !== new URL(authBase).origin || Number(claims.exp) <= Math.floor(Date.now() / 1000)) return null;
+  const expectedOrigin = new URL(authBase).origin;
+  const audience = claims.aud;
+  if (claims.iss !== expectedOrigin || !(audience === expectedOrigin || (Array.isArray(audience) && audience.includes(expectedOrigin))) || Number(claims.exp) <= Math.floor(Date.now() / 1000)) return null;
   if (claims.nbf && Number(claims.nbf) > Math.floor(Date.now() / 1000)) return null;
   if (Date.now() > jwksCache.expires) {
     const response = await fetch(jwksUrl, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
