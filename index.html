@@ -1066,6 +1066,7 @@ const syncStatus = document.getElementById("syncStatus");
 let syncReady = false, syncBusy = false, syncPending = false, syncTimer = null, syncStarted = false;
 function setSyncStatus(text, error=false){if(syncStatus){syncStatus.textContent=text;syncStatus.dataset.state=error?"error":"ok";}}
 async function getSyncToken(){const result=await authClient.token();const token=result?.data?.token;if(!token)throw new Error("Could not obtain a secure session token.");return token;}
+window.myFinanceGetToken=getSyncToken;window.myFinanceDataApiUrl=DATA_API_URL;
 const MF_AI_API_URL="https://my-finance-ai.myfinance-ai.workers.dev";
 const mfAiForm=document.getElementById("mfAiForm"),mfAiQuestion=document.getElementById("mfAiQuestion"),mfAiMessages=document.getElementById("mfAiMessages"),mfAiSend=document.getElementById("mfAiSend");
 function mfAiContext(){
