@@ -44,7 +44,7 @@
   modal.querySelectorAll('[data-action-close]').forEach(b=>b.addEventListener('click',close));
   openButton.addEventListener('click',()=>open('prepare'));
   modal.querySelectorAll('[data-action-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.actionTab)));
-  const loadWorkspace=async()=>{try{const rows=await request('/my_finance_user_data?select=data,updated_at&limit=1');if(!Array.isArray(rows)||!rows.length)throw new Error('Workspace haijapatikana.');workspace=rows[0].data||{};workspaceUpdatedAt=rows[0].updated_at;sections.forEach(k=>{if(!Array.isArray(workspace[k]))workspace[k]=[];});return true;}catch(e){setStatus(e.message,true);return false;}};
+  const loadWorkspace=async()=>{try{const rows=await request('/my_finance_user_data?select=data,updated_at&limit=1');if(!Array.isArray(rows)||!rows.length)throw new Error('Workspace haijapatikana.');workspace=rows[0].data||{};workspaceUpdatedAt=rows[0].updated_at;return true;}catch(e){setStatus(e.message,true);return false;}};
   const identity=(section,item)=>String(item?.id??(section==='budgets'?(item?.period||'monthly')+'|'+(item?.category||''):item?.name??''));
   const buildAfter=()=>{
    if(!workspace)throw new Error('Subiri taarifa za workspace zisomwe.');
