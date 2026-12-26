@@ -1216,6 +1216,10 @@ function setBusy(busy) {
 function enterWorkspace(user) {
   if (!user?.id) throw new Error("We could not verify your account session. Please sign in again.");
   window.myFinanceCurrentUser=user;
+  // Reveal the authenticated workspace immediately. State rendering and
+  // optional profile/cloud work must never leave the login overlay on screen.
+  gate.hidden = true;
+  document.body.classList.remove("auth-locked");
   const userId=String(user.id);
   const activeId=localStorage.getItem("myFinanceActiveUser");
   if(activeId!==userId){
@@ -1247,9 +1251,7 @@ function enterWorkspace(user) {
   document.getElementById("sidebarUserEmail").textContent = profileEmail;
   document.querySelector(".mf-profile-copy strong").textContent = profileName;
   showAvatarPhoto(profilePhoto,initials);
-  refreshProfilePhoto(user);
-  gate.hidden = true;
-  document.body.classList.remove("auth-locked");
+  refreshProfilePhoto(user).catch(error=>console.warn("Profile refresh failed:",error));
   startCloudSync();
 }
 switchAuth.addEventListener("click",()=>setMode(mode==="signin"?"signup":"signin"));
