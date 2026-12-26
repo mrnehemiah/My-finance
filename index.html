@@ -689,7 +689,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </section>
 </main></div>
 <script>
-const KEY='myFinancePrototypeV1:'+(localStorage.getItem('myFinanceActiveUser')||'guest');
+let KEY='myFinancePrototypeV1:'+(localStorage.getItem('myFinanceActiveUser')||'guest');
 let state=JSON.parse(localStorage.getItem(KEY)||'null')||{transactions:[],budgets:[],goals:[],debts:[],payments:[],currency:'TZS',language:'English',theme:'adaptive'};
 state.theme=state.theme||'adaptive';state.categories=Array.isArray(state.categories)?state.categories:[];state.debts=Array.isArray(state.debts)?state.debts:[];state.payments=Array.isArray(state.payments)?state.payments:[];
 state.goals.forEach((g,i)=>{if(!g.id)g.id=Date.now()+i;if(!Array.isArray(g.contributions))g.contributions=[]});
@@ -1215,11 +1215,26 @@ function setBusy(busy) {
 function enterWorkspace(user) {
   if (!user?.id) throw new Error("We could not verify your account session. Please sign in again.");
   window.myFinanceCurrentUser=user;
-  const activeId = localStorage.getItem("myFinanceActiveUser");
-  if (activeId !== user.id) {
-    localStorage.setItem("myFinanceActiveUser", user.id);
-    location.reload();
-    return;
+  const userId=String(user.id);
+  const activeId=localStorage.getItem("myFinanceActiveUser");
+  if(activeId!==userId){
+    localStorage.setItem("myFinanceActiveUser",userId);
+    KEY="myFinancePrototypeV1:"+userId;
+    const saved=JSON.parse(localStorage.getItem(KEY)||"null");
+    state=saved&&typeof saved==="object"?saved:{transactions:[],budgets:[],goals:[],debts:[],payments:[],currency:"TZS",language:"English",theme:"adaptive"};
+    state.transactions=Array.isArray(state.transactions)?state.transactions:[];
+    state.budgets=Array.isArray(state.budgets)?state.budgets:[];
+    state.goals=Array.isArray(state.goals)?state.goals:[];
+    state.categories=Array.isArray(state.categories)?state.categories:[];
+    state.debts=Array.isArray(state.debts)?state.debts:[];
+    state.payments=Array.isArray(state.payments)?state.payments:[];
+    state.currency=state.currency||"TZS";
+    state.language=state.language||"English";
+    state.theme=state.theme||"adaptive";
+    state.goals.forEach((goal,i)=>{if(!goal.id)goal.id=Date.now()+i;if(!Array.isArray(goal.contributions))goal.contributions=[];});
+    applyTheme();
+    render();
+    window.myFinanceApplyLanguage?.(state.language);
   }
   document.getElementById("signedInAs").textContent = user.email || user.name || "Signed in";
   const profileName = user.name || user.displayName || user.user_metadata?.full_name || user.user_metadata?.name || "My Profile";
@@ -1246,17 +1261,18 @@ form.addEventListener("submit",async event=>{
       if (password.length < 8) throw new Error("Password must contain at least 8 characters.");
       await authClient.signUp.email({email,password,name:nameInput.value.trim()});
       const result = await authClient.getSession();
-      if (result?.data?.user) enterWorkspace(result.data.user);
+      const user=result?.data?.user||result?.data?.session?.user||null;
+      if (user) enterWorkspace(user);
       else { setMode("signin"); showMessage("Account created. Please sign in to continue."); emailInput.value=email; }
     } else {
       const result = await authClient.signIn.email({email,password});
-      const user = result?.data?.user;
-      if (user) enterWorkspace(user);
-      else {
-        const session = await authClient.getSession();
-        if (session?.data?.user) enterWorkspace(session.data.user);
-        else throw new Error("Sign-in completed but no active session was returned. Please try again.");
+      let user=result?.data?.user||result?.data?.session?.user||null;
+      if(!user){
+        const session=await authClient.getSession();
+        user=session?.data?.user||session?.data?.session?.user||null;
       }
+      if(user)enterWorkspace(user);
+      else throw new Error("Sign-in completed, but the active account session could not be loaded. Please try again."); 
     }
   } catch(error) {
     const code = error?.error?.code || error?.code || "";
