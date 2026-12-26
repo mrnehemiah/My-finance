@@ -111,6 +111,12 @@ function setMode(next){
   passwordHint.textContent=signup?"Choose a password with at least 8 characters.":"Use your My Finance account password.";
 }
 function setBusy(value){submit.disabled=value;submit.textContent=value?"Please wait…":(mode==="signup"?"Create account":"Sign in")}
+function hasOAuthRequest(){const p=new URLSearchParams(location.search);return p.has("sig")&&p.has("ba_param")}
+async function resumeOAuth(){
+  if(!hasOAuthRequest())return false;
+  try{const result=await auth.oauth2.continue({selected:true});if(result?.error)throw result.error;return true}
+  catch(error){showMessage("This authorization request may have expired. Return to the app that started sign-in and try again.",true);return true}
+}
 function goToWorkspace(){location.replace(APP_URL)}
 switchMode.addEventListener("click",()=>setMode(mode==="signin"?"signup":"signin"));
 document.getElementById("showPassword").addEventListener("click",event=>{
@@ -127,13 +133,13 @@ form.addEventListener("submit",async event=>{
       await auth.signUp.email({email,password,name:nameInput.value.trim()});
       const result=await auth.getSession();
       const user=result?.data?.user||result?.data?.session?.user||null;
-      if(user)goToWorkspace();
+      if(user){if(hasOAuthRequest())await resumeOAuth();else goToWorkspace()}
       else{setMode("signin");emailInput.value=email;showMessage("Account created. Please sign in to continue.")}
     }else{
       const result=await auth.signIn.email({email,password});
       let user=result?.data?.user||result?.data?.session?.user||null;
       if(!user){const session=await auth.getSession();user=session?.data?.user||session?.data?.session?.user||null}
-      if(user)goToWorkspace();
+      if(user){if(hasOAuthRequest())await resumeOAuth();else goToWorkspace()}
       else throw new Error("Sign-in completed, but the active account session could not be loaded. Please try again.");
     }
   }catch(error){
@@ -153,7 +159,7 @@ forgot.addEventListener("click",async()=>{
 try{
   const result=await auth.getSession();
   const user=result?.data?.user||result?.data?.session?.user||null;
-  if(user)goToWorkspace();
+  if(user){if(hasOAuthRequest())await resumeOAuth();else goToWorkspace()}
 }catch(error){console.warn("My Finance session check failed:",error)}
 </script>
 </body>

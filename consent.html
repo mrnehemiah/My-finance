@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7438c8">
+<meta name="description" content="Review and approve access requested for your My Finance account.">
+<title>Authorize access · My Finance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#291b34;--muted:#82758d;--line:#eee3f2;--pink:#e83e9b;--purple:#7438c8;--gradient:linear-gradient(115deg,#e83e9b,#7438c8)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 12% 8%,#f9c4e4 0,transparent 42%),radial-gradient(ellipse at 90% 90%,#d7c1f5 0,transparent 45%),#fbf7fc;color:var(--ink);font:14px/1.55 "Plus Jakarta Sans",system-ui,sans-serif}
+button{font:inherit;cursor:pointer}.shell{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-content:center;gap:11px;margin:0 0 20px;font-size:20px;font-weight:850;letter-spacing:-.6px}.mark{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#f18bc4,#9b6ce0);color:white;font-size:22px;box-shadow:0 8px 22px #e83e9b45}
+.card{padding:clamp(23px,5vw,36px);background:#fff;border:1px solid #fff;border-radius:25px;box-shadow:0 28px 90px #4c1e6425}.kicker{text-align:center;color:var(--purple);font-size:10px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}h1{text-align:center;font-size:clamp(25px,5vw,31px);line-height:1.2;letter-spacing:-1px;margin:9px 0 7px}.intro{text-align:center;color:var(--muted);font-size:13px;margin:0 0 24px}
+.client{display:flex;align-items:center;gap:13px;padding:15px;border:1px solid var(--line);border-radius:16px;background:#fdfaff}.client-icon{width:45px;height:45px;flex:0 0 45px;display:grid;place-items:center;border-radius:13px;background:#f3e8fb;color:var(--purple);font-size:21px;font-weight:850}.client-name{font-size:15px;font-weight:800;overflow-wrap:anywhere}.client-host{font-size:11px;color:var(--muted);overflow-wrap:anywhere}.section{margin-top:21px}.section h2{font-size:12px;margin:0 0 10px;color:#65556f}.detail{padding:12px 14px;border:1px solid var(--line);border-radius:13px;margin-top:8px}.detail strong{display:block;font-size:12px;margin-bottom:3px}.detail span{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere}.scopes{display:flex;flex-wrap:wrap;gap:7px}.scope{font-size:11px;padding:6px 9px;border-radius:99px;background:#f4eafb;color:#633b82;border:1px solid #eadcf2}.warning{margin-top:15px;padding:12px 13px;border:1px solid #f1dfb4;border-radius:12px;background:#fff9eb;color:#72581e;font-size:11px}.message{display:none;margin-top:15px;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:#f4eafb;color:#49325c;font-size:12px}.message.show{display:block}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}.btn{min-height:48px;border:0;border-radius:13px;font-weight:850}.allow{background:var(--gradient);color:#fff;box-shadow:0 10px 22px #9b45b52b}.deny{background:#fff;color:#6d5d76;border:1px solid var(--line)}.btn:disabled{opacity:.6;cursor:wait}.foot{text-align:center;color:var(--muted);font-size:10px;margin:20px 0 0}.back{display:block;text-align:center;margin-top:16px;color:var(--purple);font-size:12px;font-weight:750;text-decoration:none}
+@media(max-width:460px){body{padding:13px}.card{border-radius:21px}.actions{grid-template-columns:1fr}.brand{margin-bottom:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <div class="brand"><span class="mark" aria-hidden="true">M</span><span>My Finance</span></div>
+  <section class="card" aria-labelledby="title">
+    <div class="kicker">Secure authorization</div>
+    <h1 id="title">Review access request</h1>
+    <p class="intro">Check the application and permissions below before deciding whether to continue.</p>
+    <div class="client">
+      <div class="client-icon" id="clientIcon" aria-hidden="true">?</div>
+      <div><div class="client-name" id="clientName">Loading application…</div><div class="client-host" id="clientHost">Verifying application details</div></div>
+    </div>
+    <div class="section">
+      <h2>Requested permissions</h2>
+      <div class="scopes" id="scopes"><span class="scope">Loading requested access…</span></div>
+    </div>
+    <div class="section">
+      <h2>Where access will be returned</h2>
+      <div class="detail"><strong>Redirect destination</strong><span id="redirectHost">Checking redirect destination…</span></div>
+      <div class="detail"><strong>Protected resource</strong><span id="resource">Not specified</span></div>
+    </div>
+    <div class="warning" id="localWarning" hidden>Warning: this application redirects to a local device address. Only continue if you started this request and trust the application.</div>
+    <div class="message" id="message" role="status" aria-live="polite"></div>
+    <div class="actions">
+      <button class="btn deny" id="deny" type="button">Deny access</button>
+      <button class="btn allow" id="allow" type="button">Approve access</button>
+    </div>
+    <p class="foot">Your approval is handled securely by Neon Auth. Only approve requests you recognize.</p>
+  </section>
+  <a class="back" href="./index.html">Return to My Finance</a>
+</main>
+<script type="module">
+import { createAuthClient } from "https://esm.sh/@neon/auth@0.9.0?bundle";
+const ISSUER = "https://ep-delicate-dust-bodukisl.neonauth.c-11.us-east-2.aws.neon.tech/neondb/auth";
+const auth = createAuthClient(ISSUER);
+const params = new URLSearchParams(location.search);
+const oauthQuery = location.search.startsWith("?") ? location.search.slice(1) : "";
+const $ = id => document.getElementById(id);
+const safeHost = value => { try { const u = new URL(value); return u.host; } catch { return ""; } };
+const showMessage = (text,error=true) => { $("message").textContent=text; $("message").style.background=error?"#fff0f5":"#f4eafb"; $("message").classList.add("show"); };
+const setBusy = busy => { $("allow").disabled=busy; $("deny").disabled=busy; $("allow").textContent=busy?"Please wait…":"Approve access"; };
+let validRequest = Boolean(oauthQuery && params.has("sig") && params.has("ba_param"));
+let sessionReady = false;
+async function initialize(){
+  if(!validRequest){$("clientName").textContent="Invalid authorization request";$("clientHost").textContent="The signed request details are missing."; $("scopes").textContent="No permissions can be approved."; $("allow").disabled=true; $("deny").disabled=true; showMessage("Open this page from the application that requested access. Do not manually create or edit consent links.");return;}
+  try{
+    const sessionResult=await auth.getSession();
+    const user=sessionResult?.data?.user||sessionResult?.data?.session?.user||null;
+    if(!user){location.replace("./login.html"+location.search);return;}
+    sessionReady=true;
+    const clientId=params.get("client_id");
+    if(clientId){
+      try{
+        const response=await fetch(ISSUER+"/oauth2/public-client?client_id="+encodeURIComponent(clientId),{credentials:"include",headers:{Accept:"application/json"}});
+        if(response.ok){
+          const info=await response.json();
+          const client=info?.client||info?.data||info;
+          $("clientName").textContent=client?.client_name||client?.name||"Application requesting access";
+          const clientHost=safeHost(client?.client_uri);
+          $("clientHost").textContent=clientHost||"Application identity supplied by its OAuth registration";
+          if(client?.logo_uri){const img=document.createElement("img");img.src=client.logo_uri;img.alt="";img.referrerPolicy="no-referrer";img.style.cssText="width:45px;height:45px;object-fit:contain;border-radius:12px";$("clientIcon").replaceWith(img);}
+        }else{$("clientName").textContent="Application requesting access";$("clientHost").textContent="Client details could not be verified.";}
+      }catch{$("clientName").textContent="Application requesting access";$("clientHost").textContent="Client details could not be loaded.";}
+    }else{$("clientName").textContent="Application requesting access";$("clientHost").textContent="No client identifier was provided.";}
+    const redirect=params.get("redirect_uri")||"";
+    const redirectHost=safeHost(redirect);
+    $("redirectHost").textContent=redirectHost||"Not provided";
+    if(redirectHost==="localhost"||redirectHost==="127.0.0.1"||redirectHost==="[::1]")$("localWarning").hidden=false;
+    const scopeList=(params.get("scope")||"").split(/\s+/).filter(Boolean);
+    $("scopes").replaceChildren();
+    if(scopeList.length){for(const scope of scopeList){const tag=document.createElement("span");tag.className="scope";tag.textContent=scope;$("scopes").append(tag);}}
+    else{const tag=document.createElement("span");tag.className="scope";tag.textContent="No scope details supplied";$("scopes").append(tag);}
+    $("resource").textContent=params.get("resource")||"Not specified";
+  }catch(error){showMessage("We couldn't verify your sign-in session. Please return to the sign-in page and try again.");$("allow").disabled=true;}
+}
+async function respond(accept){
+  if(!validRequest||!sessionReady){showMessage("This request is not ready to approve. Refresh from the requesting application.");return;}
+  setBusy(true);
+  try{
+    const result=await auth.oauth2.consent({accept});
+    if(result?.error)throw result.error;
+    // Neon Auth SDK performs the redirect for this OAuth consent response.
+  }catch(error){
+    showMessage(error?.message||"We couldn't process this decision. The request may have expired; return to the requesting application and try again.");
+    setBusy(false);
+  }
+}
+$("allow").addEventListener("click",()=>respond(true));
+$("deny").addEventListener("click",()=>respond(false));
+initialize();
+</script>
+</body>
+</html>
