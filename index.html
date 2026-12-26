@@ -219,6 +219,7 @@ main{padding:32px clamp(18px,4vw,58px);max-width:1500px}
 const KEY='myFinancePrototypeV1:'+(localStorage.getItem('myFinanceActiveUser')||'guest');
 let state=JSON.parse(localStorage.getItem(KEY)||'null')||{transactions:[],budgets:[],goals:[],currency:'TZS',language:'English',theme:'adaptive'};
 state.theme=state.theme||'adaptive';
+state.goals.forEach((g,i)=>{if(!g.id)g.id=Date.now()+i;if(!Array.isArray(g.contributions))g.contributions=[]});
 function applyTheme(){const dark=state.theme==='dark'||(state.theme==='adaptive'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';}
 applyTheme();
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(state.theme==='adaptive')applyTheme()});
