@@ -306,7 +306,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <div class="panel"><div class="panel-head"><div><h2>Savings goals</h2><div class="muted">Your progress at a glance</div></div><button class="btn secondary" onclick="showPage('savings')">View all</button></div><div id="goalPreview"></div></div>
     </div>
     <div class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Recent transactions</h2><div class="muted">Your latest money movements</div></div><button class="btn secondary" onclick="showPage('transactions')">See all</button></div><div class="table-wrap" id="recentTable"></div></div>
-    <div class="notice">Your sign-in is secured by Neon Auth. Financial entries are currently saved only in this browser on this device; cloud sync is not enabled yet.</div>
+    <div class="notice" id="syncStatus" role="status" aria-live="polite">Connecting secure cloud sync…</div>
   </section>
   <section class="page" id="transactions">
     <div class="activity-intro"><div><div class="eyebrow">MONEY MOVEMENT</div><h2>All your activity, in one place</h2><p class="muted">Search, review and manage every income and expense you record.</p></div><button class="btn" id="newActivityBtn" type="button">＋ New transaction</button></div>
@@ -335,7 +335,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     </div>
     <div class="panel contribution-panel" id="contributionPanel"><div class="panel-head"><div><h2 id="contributionTitle">Add to your savings</h2><div class="muted">Record a deposit or correction for a selected goal.</div></div><button class="btn secondary" id="cancelContribution" type="button">Close</button></div><form id="contributionForm"><div class="form-grid"><div class="field"><label for="contributionAmount">Amount (TZS)</label><input id="contributionAmount" type="number" min="1" step="1" required placeholder="e.g. 10000"></div><div class="field"><label for="contributionDate">Date</label><input id="contributionDate" type="date" required></div><div class="field" style="grid-column:1/-1"><label for="contributionNote">Note (optional)</label><input id="contributionNote" maxlength="90" placeholder="e.g. Monthly allowance savings"></div></div><div class="form-actions"><button class="btn">Save contribution</button></div></form></div>
   </section>
-  <section class="page" id="reports"><div class="panel"><h2>Financial summary</h2><div class="muted">Based on transactions entered in this browser.</div><div id="reportContent" style="margin-top:18px"></div></div></section>
+  <section class="page" id="reports"><div class="panel"><h2>Financial summary</h2><div class="muted">Based on transactions saved in your My Finance workspace.</div><div id="reportContent" style="margin-top:18px"></div></div></section>
   <section class="page" id="more">
     <div class="more-heading"><div><span class="more-kicker">YOUR WORKSPACE</span><h2>More</h2><p>Manage your records, insights and preferences.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24"><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></svg></span></div>
     <div class="more-section"><div class="more-section-title"><span>01</span><div><h3>Reports &amp; Insights</h3><p>Understand where your money goes.</p></div></div><div class="more-grid">
@@ -355,7 +355,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <button class="more-link" type="button" id="moreExport"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/></svg></span><span><b>Export My Data</b><small>Download transaction records as CSV</small></span><span class="more-chevron">›</span></button>
       <button class="more-link" type="button" id="moreSignOut"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5m5 5H3"/><path d="M13 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></span><span><b>Sign Out</b><small>Securely leave your account</small></span><span class="more-chevron">›</span></button>
     </div></div>
-    <p class="more-footnote">Your records stay in this browser on this device. My Finance does not connect to banks or move real money.</p>
+    <p class="more-footnote">Your records sync securely to your My Finance account. My Finance does not connect to banks or move real money.</p>
   </section>
   <section class="page" id="settings"><div class="panel"><h2>Settings</h2><p class="muted">Personalise your workspace.</p><div class="form-grid"><div class="field"><label>Currency</label><select id="currency"><option value="TZS">Tanzanian Shilling (TZS)</option><option value="USD">US Dollar (USD)</option><option value="KES">Kenyan Shilling (KES)</option></select></div><div class="field"><label>Language</label><select id="language"><option>English</option><option>Kiswahili</option></select></div></div><div class="form-actions"><button class="btn" id="saveSettings">Save settings</button></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><div class="field" style="max-width:320px;margin:18px 0"><label for="themeMode">Appearance</label><select id="themeMode"><option value="adaptive">Adaptive (system)</option><option value="light">Light</option><option value="dark">Dark</option></select></div><button class="btn secondary" id="clearData">Clear all local data</button></div></section>
 </main></div>
@@ -368,7 +368,8 @@ function applyTheme(){const dark=state.theme==='dark'||(state.theme==='adaptive'
 applyTheme();
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(state.theme==='adaptive')applyTheme()});
 const money=n=>`${state.currency} ${Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0})}`;
-const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render()};
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render();window.dispatchEvent(new Event('myfinance:data-changed'))};
+window.addEventListener('myfinance:cloud-loaded',event=>{if(event.detail&&typeof event.detail==='object'){state=event.detail;state.transactions=Array.isArray(state.transactions)?state.transactions:[];state.budgets=Array.isArray(state.budgets)?state.budgets:[];state.goals=Array.isArray(state.goals)?state.goals:[];state.goals.forEach((g,i)=>{if(!g.id)g.id=Date.now()+i;if(!Array.isArray(g.contributions))g.contributions=[]});localStorage.setItem(KEY,JSON.stringify(state));applyTheme();render()}});
 const today=new Date().toISOString().slice(0,10);document.getElementById('txDate').value=today;document.getElementById('dateLine').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
 let activityFilter='all',activityDateFilter='all',editingTxId=null,editingBudgetKey=null,budgetView='monthly',editingGoalId=null,contributingGoalId=null;
 function totals(){let inc=state.transactions.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),exp=state.transactions.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0),sav=state.goals.reduce((a,g)=>a+g.current,0);return{inc,exp,sav,bal:inc-exp}}
@@ -465,6 +466,18 @@ render();
 import { createAuthClient } from "https://esm.sh/@neon/auth@0.9.0?bundle";
 const AUTH_URL = "https://ep-delicate-dust-bodukisl.neonauth.c-11.us-east-2.aws.neon.tech/neondb/auth";
 const authClient = createAuthClient(AUTH_URL);
+const DATA_API_URL = "https://ep-delicate-dust-bodukisl.apirest.c-11.us-east-2.aws.neon.tech/neondb/rest/v1";
+const syncStatus = document.getElementById("syncStatus");
+let syncReady = false, syncBusy = false, syncPending = false, syncTimer = null, syncStarted = false;
+function setSyncStatus(text, error=false){if(syncStatus){syncStatus.textContent=text;syncStatus.dataset.state=error?"error":"ok";}}
+async function getSyncToken(){const result=await authClient.token();const token=result?.data?.token;if(!token)throw new Error("Could not obtain a secure session token.");return token;}
+async function syncRequest(method, token, body){const url=DATA_API_URL+"/my_finance_user_data"+(method==="GET"?"?select=data,updated_at&limit=1":"?on_conflict=user_id");const headers={Authorization:`Bearer ${token}`,"Content-Type":"application/json"};if(method==="POST")headers.Prefer="resolution=merge-duplicates,return=minimal";const response=await fetch(url,{method,headers,body:body?JSON.stringify(body):undefined,cache:"no-store"});if(!response.ok){const detail=await response.text().catch(()=>"");throw new Error(`Cloud sync request failed (${response.status}). ${detail.slice(0,180)}`);}return method==="GET"?response.json():null;}
+function mergeRecords(localItems,cloudItems,keyOf){const map=new Map();for(const item of Array.isArray(cloudItems)?cloudItems:[])map.set(keyOf(item),item);for(const item of Array.isArray(localItems)?localItems:[])map.set(keyOf(item),item);return [...map.values()];}
+function mergeWorkspace(localData,cloudData){const local=localData||{},cloud=cloudData||{};return {...cloud,...local,transactions:mergeRecords(local.transactions,cloud.transactions,x=>String(x.id??JSON.stringify(x))),budgets:mergeRecords(local.budgets,cloud.budgets,x=>`${x.period||"monthly"}|${x.category||""}`),goals:mergeRecords(local.goals,cloud.goals,x=>String(x.id??x.name)),currency:local.currency||cloud.currency||"TZS",language:local.language||cloud.language||"English",theme:local.theme||cloud.theme||"adaptive"};}
+async function pushCloudData(){if(!syncReady){syncPending=true;return;}if(syncBusy){syncPending=true;return;}syncBusy=true;syncPending=false;try{const token=await getSyncToken();const raw=localStorage.getItem("myFinancePrototypeV1:"+(localStorage.getItem("myFinanceActiveUser")||"guest"));const data=JSON.parse(raw||"{}");const userId=localStorage.getItem("myFinanceActiveUser");await syncRequest("POST",token,{user_id:userId,data});setSyncStatus("✓ All changes saved securely to your account.");}catch(error){setSyncStatus("Cloud sync paused — your latest changes remain saved on this device. "+error.message,true);}finally{syncBusy=false;if(syncPending){syncPending=false;clearTimeout(syncTimer);syncTimer=setTimeout(pushCloudData,300);}}}
+function queueCloudSync(){if(!syncReady)return;clearTimeout(syncTimer);setSyncStatus("Saving changes to your cloud account…");syncTimer=setTimeout(pushCloudData,700);}
+async function startCloudSync(){if(syncStarted)return;syncStarted=true;setSyncStatus("Connecting your secure cloud workspace…");try{const token=await getSyncToken();const userId=localStorage.getItem("myFinanceActiveUser");const rows=await syncRequest("GET",token);const cloud=Array.isArray(rows)&&rows.length?rows[0].data:null;const key="myFinancePrototypeV1:"+userId;const localRaw=localStorage.getItem(key);const local=localRaw?JSON.parse(localRaw):{transactions:[],budgets:[],goals:[],currency:"TZS",language:"English",theme:"adaptive"};const merged=cloud?mergeWorkspace(local,cloud):mergeWorkspace(local,{});localStorage.setItem(key,JSON.stringify(merged));window.dispatchEvent(new CustomEvent("myfinance:cloud-loaded",{detail:merged}));syncReady=true;window.addEventListener("myfinance:data-changed",queueCloudSync);if(!cloud||JSON.stringify(merged)!==JSON.stringify(cloud))await pushCloudData();else setSyncStatus("✓ Cloud sync is on. Your records are up to date.");}catch(error){setSyncStatus("Cloud sync could not connect. Your browser copy is safe. "+error.message,true);}}
+
 const gate = document.getElementById("authGate");
 const form = document.getElementById("authForm");
 const title = document.getElementById("authTitle");
@@ -513,6 +526,7 @@ function enterWorkspace(user) {
   document.getElementById("signedInAs").textContent = user.email || user.name || "Signed in";
   gate.hidden = true;
   document.body.classList.remove("auth-locked");
+  startCloudSync();
 }
 switchAuth.addEventListener("click",()=>setMode(mode==="signin"?"signup":"signin"));
 form.addEventListener("submit",async event=>{
