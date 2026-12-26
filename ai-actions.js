@@ -5,8 +5,8 @@
   if(!page||!panel||!messages||page.dataset.aiActionsReady)return;page.dataset.aiActionsReady='1';
   const base=()=>window.myFinanceDataApiUrl,token=()=>window.myFinanceGetToken?.();
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const headers=async prefer=>({Authorization:'Bearer '+await token(),'Content-Type':'application/json',...(prefer?{Prefer:prefer}:{})});
-  const request=async(path,options={})=>{if(!base()||!token)throw new Error('Ingia kwenye akaunti yako kwanza.');const res=await fetch(base()+path,{cache:'no-store',...options,headers:{...(await headers(options.prefer)),...(options.headers||{})}});const body=await res.json().catch(()=>null);if(!res.ok)throw new Error(body?.message||body?.hint||body?.details||'Ombi halikufaulu ('+res.status+').');return body;};
+  const headers=async prefer=>{const accessToken=await token();if(!accessToken)throw new Error('Ingia kwenye akaunti yako kwanza.');return {Authorization:'Bearer '+accessToken,'Content-Type':'application/json',...(prefer?{Prefer:prefer}:{})};};
+  const request=async(path,options={})=>{if(!base()||!window.myFinanceGetToken)throw new Error('Ingia kwenye akaunti yako kwanza.');const res=await fetch(base()+path,{cache:'no-store',...options,headers:{...(await headers(options.prefer)),...(options.headers||{})}});const body=await res.json().catch(()=>null);if(!res.ok)throw new Error(body?.message||body?.hint||body?.details||'Ombi halikufaulu ('+res.status+').');return body;};
   const rpc=(name,args)=>request('/rpc/'+name,{method:'POST',body:JSON.stringify(args)});
   const sections=['transactions','budgets','goals','categories','debts','payments'];
   const sectionNames={transactions:'Activity / Financial History',budgets:'Budget',goals:'Savings',categories:'Categories',debts:'Debts & Loans',payments:'Planned Purchases'};
@@ -85,7 +85,7 @@
   el('mfActionProposalList').addEventListener('click',async e=>{
    const b=e.target.closest('button[data-approve],button[data-cancel],button[data-undo]');if(!b)return;b.disabled=true;
    try{
-    if(b.dataset.approve){if(!confirm('Unaidhinisha utekelezaji wa mabadiliko haya kwenye rekodi zako za My Finance?'))return;const r=await rpc('approve_ai_action_proposal',{p_proposal_id:b.dataset.approve});const payload=Array.isArray(r)?r[0]:r;if(!payload?.success||!payload.workspace)throw new Error('Utekelezaji haukuthibitishwa.');applyWorkspace(payload.workspace);alert('Mabadiliko yameidhinishwa na kutekelezwa.');}
+    if(b.dataset.approve){if(!confirm('Unaidhinisha utekelezaji wa mabadiliko haya kwenye rekodi zako za My Finance?'))return;const r=await rpc('approve_ai_action_proposal',{p_proposal_id:b.dataset.approve});const payload=Array.isArray(r)?r[0]:r;if(payload?.status==='expired')throw new Error('Rasimu imeisha muda wake. Andaa rasimu mpya.');if(!payload?.success||!payload.workspace)throw new Error('Utekelezaji haukuthibitishwa.');applyWorkspace(payload.workspace);alert('Mabadiliko yameidhinishwa na kutekelezwa.');}
     if(b.dataset.cancel){await rpc('cancel_ai_action_proposal',{p_proposal_id:b.dataset.cancel});}
     if(b.dataset.undo){if(!confirm('Unataka kurejesha rekodi kama zilivyokuwa kabla ya hatua hii?'))return;const r=await rpc('undo_ai_action_proposal',{p_proposal_id:b.dataset.undo});const payload=Array.isArray(r)?r[0]:r;if(!payload?.success||!payload.workspace)throw new Error('Undo haikuthibitishwa.');applyWorkspace(payload.workspace);alert('Mabadiliko yamerejeshwa.');}
     await loadProposals();setStatus('Taarifa za mapendekezo zimesasishwa.');
