@@ -9,7 +9,7 @@
   const note=document.createElement('span');note.className='mf-ai-voice-status';note.setAttribute('role','status');
   tools.append(mic,stop,note);
   let recognition=null,listening=false;
-  const locale=()=>{const lang=document.documentElement.lang||'sw';return lang.toLowerCase().startsWith('sw')?'sw-TZ':lang.toLowerCase().startsWith('en')?'en-US':lang;};
+  const locale=()=>{const pref=window.myFinanceGetAiPreferences?.().responseLanguage;const lang=pref==='sw'?'sw':pref==='en'?'en':document.documentElement.lang||'sw';return lang.toLowerCase().startsWith('sw')?'sw-TZ':lang.toLowerCase().startsWith('en')?'en-US':lang;};
   mic.addEventListener('click',()=>{
    if(!Recognition){note.textContent='Kifaa hiki hakitumii utambuzi wa sauti kwenye browser hii.';return;}
    if(listening){recognition?.stop();return;}
