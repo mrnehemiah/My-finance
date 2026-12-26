@@ -311,6 +311,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media(prefers-reduced-motion:reduce){.mf-sidebar,.mf-sidebar-scrim,.mf-menu-trigger{transition:none!important}}
 
 
+/* Restore the independent floating bottom navigation; keep the drawer menu vertical */
+.mf-bottom-nav{display:none}
+@media(max-width:640px){
+  .mf-bottom-nav{position:fixed;z-index:1100;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:8px 5px;border:1px solid var(--line);border-radius:21px;background:color-mix(in srgb,var(--panel) 94%,transparent);box-shadow:0 12px 36px #24112f2b;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  .mf-bottom-nav button{min-width:0;min-height:58px;padding:7px 2px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid transparent;border-radius:14px;background:transparent;color:var(--muted);text-align:center}
+  .mf-bottom-nav .nav-icon{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center}
+  .mf-bottom-nav .nav-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .mf-bottom-nav .nav-label{font-size:10px;line-height:1.2;font-weight:700}
+  .mf-bottom-nav button.active{background:linear-gradient(135deg,#e83e9b,#7438c8);color:#fff;box-shadow:0 6px 15px #9b45b544,inset 0 1px 0 #ffffff55}
+  .mf-sidebar .mf-side-nav{position:static;left:auto;right:auto;bottom:auto;z-index:auto;display:grid;grid-template-columns:1fr;gap:9px;padding:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;backdrop-filter:none}
+}
 /* Keep navigation inside the drawer on narrow screens (override legacy mobile bottom-nav rules) */
 .mf-sidebar .nav{position:relative;left:auto;right:auto;top:auto;bottom:auto;z-index:auto;display:grid;grid-template-columns:1fr;gap:9px;padding:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible}
 .mf-sidebar .nav button{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;min-width:0;min-height:49px;padding:10px 13px;gap:13px;text-align:left;white-space:normal;font-size:13px;color:#eadff1}
@@ -371,6 +382,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <button class="mf-sidebar-action mf-logout" id="sidebarLogout" type="button"><span>↪</span>Logout</button>
   </div>
 </aside>
+<nav class="nav mf-bottom-nav" id="mobileBottomNav" aria-label="Bottom navigation">
+  <button class="active" data-page="dashboard" aria-label="Home"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span class="nav-label">Home</span></button>
+  <button data-page="transactions" aria-label="Activity"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4"/></svg></span><span class="nav-label">Activity</span></button>
+  <button data-page="budgets" aria-label="Budget"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8V4m4 11v-6"/></svg></span><span class="nav-label">Budget</span></button>
+  <button data-page="savings" aria-label="Savings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8c-1.5-3-5-3-7 0-2-3-5.5-3-7 0-2.5 5 4 10 7 12 3-3 9.5-7 7-12Z"/><path d="M12 8v8m-3-4h6"/></svg></span><span class="nav-label">Savings</span></button>
+  <button data-page="more" aria-label="More"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span><span class="nav-label">More</span></button>
+</nav>
 <main>
   <header class="mf-app-header"><button class="mf-menu-trigger" id="sidebarOpen" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button><span class="mf-header-brand">My Finance</span></header>
   <div class="mf-help-dialog" id="mfHelpDialog" hidden role="dialog" aria-modal="true" aria-labelledby="mfHelpTitle"><div class="mf-help-card"><button id="mfHelpClose" type="button" aria-label="Close">×</button><span class="mf-help-icon">?</span><h2 id="mfHelpTitle">Help &amp; Support</h2><p>My Finance helps you record income, expenses, budgets, savings goals, debts and planned payments. Your records are managed in your personal workspace.</p><p>For account or technical issues, use the support contact provided by your service administrator.</p><button class="btn secondary" id="mfHelpDone" type="button">Close</button></div></div>
