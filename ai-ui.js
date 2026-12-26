@@ -110,7 +110,7 @@
     pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
     const pdf=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let out='';
     for(let i=1;i<=Math.min(pdf.numPages,30);i++){const page=await pdf.getPage(i),content=await page.getTextContent();out+='\n[Ukurasa '+i+']\n'+content.items.map(x=>x.str||'').join(' ');}
-    return out;
+    if(!out.trim())throw new Error('PDF hii haina maandishi yanayoweza kuchaguliwa; OCR ya PDF zilizoscaniwa bado haijaunganishwa.');return out;
    }
    if(ext==='docx'){
     const mod=await import('https://esm.sh/mammoth@1.9.0?bundle');const mammoth=mod.default||mod;
@@ -120,9 +120,9 @@
     const XLSX=await import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs');const book=XLSX.read(await file.arrayBuffer(),{type:'array'});
     return book.SheetNames.slice(0,12).map(name=>'SHEET: '+name+'\n'+XLSX.utils.sheet_to_csv(book.Sheets[name],{blankrows:false})).join('\n\n');
    }
-   if(file.type.startsWith('image/')){
+   if(['jpg','jpeg','png','webp'].includes(ext)){
     const mod=await import('https://cdn.jsdelivr.net/npm/tesseract.js@6/dist/tesseract.esm.min.js');const worker=await mod.createWorker('eng');
-    try{const result=await worker.recognize(file);return '[Maandishi yaliyotambuliwa kwenye picha]\n'+(result.data.text||'');}finally{await worker.terminate();}
+    try{const result=await worker.recognize(file);if(!result.data.text?.trim())throw new Error('Hakuna maandishi yaliyotambulika kwenye picha hii.');return '[Maandishi yaliyotambuliwa kwenye picha]\n'+result.data.text;}finally{await worker.terminate();}
    }
    throw new Error('Muundo wa faili haujaungwa mkono: '+file.name);
   };
