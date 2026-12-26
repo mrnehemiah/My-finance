@@ -458,7 +458,7 @@ goalForm.onsubmit=e=>{e.preventDefault();const data={name:goalName.value.trim(),
 saveSettings.onclick=()=>{state.currency=currency.value;state.language=language.value;state.theme=themeMode.value;applyTheme();save();alert('Settings saved')};currency.value=state.currency;language.value=state.language;themeMode.value=state.theme;
 themeToggle.onclick=()=>{state.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';themeMode.value=state.theme;applyTheme();localStorage.setItem(KEY,JSON.stringify(state));};
 clearData.onclick=()=>{if(confirm('Delete all My Finance data saved in this browser? This cannot be undone.')){state={transactions:[],budgets:[],goals:[],currency:'TZS',language:'English',theme:'adaptive'};applyTheme();save()}};
-exportBtn.onclick=()=>{let rows=[['type','amount','currency','category','date','description'],...state.transactions.map(t=>[t.type,t.amount,state.currency,t.category,t.date,t.note])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='my-finance-transactions.csv';a.click();URL.revokeObjectURL(a.href)};
+exportBtn.onclick=()=>{let rows=[['type','amount','currency','category','date','description'],...state.transactions.map(t=>[t.type,t.amount,state.currency,t.category,t.date,t.note])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='my-finance-transactions.csv';a.click();URL.revokeObjectURL(a.href)};
 render();
 </script>
 <script type="module">
