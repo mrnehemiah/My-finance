@@ -275,7 +275,21 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
   .mf-home-identity{min-width:0}.mf-brand-line{display:flex;align-items:center;gap:9px;margin-bottom:18px;color:var(--text)}.mf-brand-line strong{font-size:15px;font-weight:800;letter-spacing:-.3px}.mf-brand-symbol{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#f3a4d3,#9b78ef);color:#fff;font-weight:900;box-shadow:0 5px 14px rgba(174,105,206,.22)}
 
-\n/* Home dashboard theme-safe refinements */\n:root[data-theme="dark"] .mf-home-heading h2,:root[data-theme="dark"] .mf-section-heading h2,:root[data-theme="dark"] .mf-report-link b,:root[data-theme="dark"] .mf-budget-total span:first-child{color:var(--ink)}\n:root[data-theme="dark"] .mf-home-heading p,:root[data-theme="dark"] .mf-section-heading p,:root[data-theme="dark"] .mf-summary-card span,:root[data-theme="dark"] .mf-summary-card small,:root[data-theme="dark"] .mf-report-link small,:root[data-theme="dark"] .mf-budget-total{color:var(--muted)}\n:root[data-theme="dark"] .mf-section{background:var(--panel)!important;border-color:var(--line)!important}\n:root[data-theme="dark"] .mf-income-card{background:linear-gradient(135deg,#492b43,#3a263b)}\n:root[data-theme="dark"] .mf-expense-card{background:linear-gradient(135deg,#3d2d50,#302541)}\n:root[data-theme="dark"] .mf-period-note,:root[data-theme="dark"] .mf-insight-pill{background:var(--soft-purple);color:var(--purple)}\n:root[data-theme="dark"] .mf-chart-toolbar,:root[data-theme="dark"] .mf-section .dashboard-mini-stat,:root[data-theme="dark"] .mf-section .insight-card{background:var(--soft-purple);color:var(--ink)}\n:root[data-theme="dark"] .mf-chart-toolbar .mf-period-btn.active{background:var(--panel);color:var(--ink)}\n:root[data-theme="dark"] .mf-section .track{background:#493753}\n:root[data-theme="dark"] .mf-report-link{border-color:var(--line)}\n:root[data-theme="dark"] .mf-chart{border-color:var(--line)!important}\n\n/* Collapsible premium 3D sidebar */
+
+/* Home dashboard theme-safe refinements */
+:root[data-theme="dark"] .mf-home-heading h2,:root[data-theme="dark"] .mf-section-heading h2,:root[data-theme="dark"] .mf-report-link b,:root[data-theme="dark"] .mf-budget-total span:first-child{color:var(--ink)}
+:root[data-theme="dark"] .mf-home-heading p,:root[data-theme="dark"] .mf-section-heading p,:root[data-theme="dark"] .mf-summary-card span,:root[data-theme="dark"] .mf-summary-card small,:root[data-theme="dark"] .mf-report-link small,:root[data-theme="dark"] .mf-budget-total{color:var(--muted)}
+:root[data-theme="dark"] .mf-section{background:var(--panel)!important;border-color:var(--line)!important}
+:root[data-theme="dark"] .mf-income-card{background:linear-gradient(135deg,#492b43,#3a263b)}
+:root[data-theme="dark"] .mf-expense-card{background:linear-gradient(135deg,#3d2d50,#302541)}
+:root[data-theme="dark"] .mf-period-note,:root[data-theme="dark"] .mf-insight-pill{background:var(--soft-purple);color:var(--purple)}
+:root[data-theme="dark"] .mf-chart-toolbar,:root[data-theme="dark"] .mf-section .dashboard-mini-stat,:root[data-theme="dark"] .mf-section .insight-card{background:var(--soft-purple);color:var(--ink)}
+:root[data-theme="dark"] .mf-chart-toolbar .mf-period-btn.active{background:var(--panel);color:var(--ink)}
+:root[data-theme="dark"] .mf-section .track{background:#493753}
+:root[data-theme="dark"] .mf-report-link{border-color:var(--line)}
+:root[data-theme="dark"] .mf-chart{border-color:var(--line)!important}
+
+/* Collapsible premium 3D sidebar */
 .app{display:block;min-height:100vh}
 .mf-app-header{height:58px;display:flex;align-items:center;gap:14px;padding:0 clamp(18px,4vw,58px);max-width:1500px;margin:0 auto 8px}
 .mf-menu-trigger{width:42px;height:42px;display:grid;align-content:center;justify-items:center;gap:5px;border-radius:14px;background:linear-gradient(145deg,#fff,#f3e7fa);border:1px solid #ead8f3;box-shadow:0 7px 18px #48205b18;transition:transform .2s,box-shadow .2s}
@@ -634,8 +648,9 @@ function renderAdvancedDashboard(){
  const owed=debts.filter(x=>x.direction==='owe'&&x.status!=='paid').reduce((s,x)=>s+Number(x.remaining??x.amount??0),0),lent=debts.filter(x=>x.direction==='lent'&&x.status!=='paid').reduce((s,x)=>s+Number(x.remaining??x.amount??0),0);
  debtOwedTotal.textContent=money(owed);debtLentTotal.textContent=money(lent);
  debtPreview.innerHTML=debts.length?debts.slice(0,4).map(d=>'<div class="dashboard-item"><span class="dashboard-icon">'+(d.direction==='owe'?'↗':'↙')+'</span><span class="dashboard-item-main"><b>'+esc(d.person)+'</b><small>'+(d.direction==='owe'?'You owe':'Owes you')+' · '+esc(d.dueDate||'No due date')+'</small></span><span class="dashboard-item-value">'+money(d.remaining??d.amount)+'</span></div>').join(''):'<div class="dashboard-empty">No debts or loans recorded yet.</div>';
- const upcoming=payments.filter(p=>p.status!=='paid').sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||''));
- paymentPreview.innerHTML=upcoming.length?upcoming.slice(0,4).map(p=>'<div class="dashboard-item"><span class="dashboard-icon">◷</span><span class="dashboard-item-main"><b>'+esc(p.title)+'</b><small>'+esc(p.dueDate||'Date not set')+' · '+esc(p.status||'planned')+'</small></span><span class="dashboard-item-value">'+money(p.amount)+'</span></div>').join(''):'<div class="dashboard-empty">No upcoming payments. Add a planned payment or purchase.</div>';
+ const todayDate=new Date(),todayKey=[todayDate.getFullYear(),String(todayDate.getMonth()+1).padStart(2,'0'),String(todayDate.getDate()).padStart(2,'0')].join('-');
+ const upcoming=payments.filter(p=>p.status!=='paid').sort((a,b)=>(a.dueDate||'9999-12-31').localeCompare(b.dueDate||'9999-12-31'));
+ paymentPreview.innerHTML=upcoming.length?upcoming.slice(0,4).map(p=>{const due=p.dueDate||'',status=due&&due<todayKey?'Overdue':due===todayKey?'Due today':due&&due<=todayKey?'Due soon':p.status||'Upcoming';return '<div class="dashboard-item"><span class="dashboard-icon">◷</span><span class="dashboard-item-main"><b>'+esc(p.title)+'</b><small>'+esc(due||'Date not set')+' · '+status+'</small></span><span class="dashboard-item-value">'+money(p.amount)+'</span></div>'}).join(''):'<div class="dashboard-empty">No upcoming payments. Add a planned payment or purchase.</div>';
  const now=new Date(),month=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),inc=state.transactions.filter(x=>x.type==='income'&&x.date.startsWith(month)).reduce((s,x)=>s+x.amount,0),exp=state.transactions.filter(x=>x.type==='expense'&&x.date.startsWith(month)).reduce((s,x)=>s+x.amount,0),net=inc-exp,rate=inc?Math.round(exp/inc*100):0;
  let insight=inc===0&&exp===0?'Add income and expense records to unlock your monthly financial insights.':inc===0?'You have expenses recorded this month but no income recorded yet.':net<0?'Your recorded spending is higher than your income this month. Review your budgets and upcoming payments.':rate>=80?'Most of this month’s recorded income has been spent. Check category budgets before making new purchases.':'Your recorded income is currently above expenses this month. Keep tracking your savings goals.';
  const homeIncome=document.getElementById('homeMonthIncome'),homeExpenses=document.getElementById('homeMonthExpenses');if(homeIncome)homeIncome.textContent=money(inc);if(homeExpenses)homeExpenses.textContent=money(exp);
@@ -718,7 +733,9 @@ function closeContribution(){contributingGoalId=null;contributionPanel.classList
 function goalHTML(g){let p=Math.min(100,g.target?g.current/g.target*100:0);return `<div class="goal"><div class="goal-row"><b>${esc(g.name)}</b><span>${money(g.current)} / ${money(g.target)}</span></div><div class="track"><div class="fill" style="width:${p}%"></div></div><div class="muted">${p.toFixed(0)}% complete${g.date?' · Target '+g.date:''}</div></div>`}
 let chartPeriod='month';
 function drawChart(){
- const now=new Date(),tx=state.transactions.filter(t=>t.date&&Number(t.amount)>0);\n const localDateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');\n const localMonthKey=d=>localDateKey(d).slice(0,7);
+ const now=new Date(),tx=state.transactions.filter(t=>t.date&&Number(t.amount)>0);
+ const localDateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+ const localMonthKey=d=>localDateKey(d).slice(0,7);
  let groups=[];
  if(chartPeriod==='week'){
   const start=new Date(now);start.setHours(0,0,0,0);start.setDate(start.getDate()-((start.getDay()+6)%7));
@@ -826,7 +843,8 @@ goalForm.onsubmit=e=>{e.preventDefault();const data={name:goalName.value.trim(),
 saveSettings.onclick=()=>{state.currency=currency.value;state.language=language.value;state.theme=themeMode.value;applyTheme();save();alert('Settings saved')};currency.value=state.currency;language.value=state.language;themeMode.value=state.theme;
 themeToggle.onclick=()=>{state.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';themeMode.value=state.theme;applyTheme();localStorage.setItem(KEY,JSON.stringify(state));};
 clearData.onclick=()=>{if(confirm('Delete all My Finance data saved in this browser? This cannot be undone.')){state={transactions:[],budgets:[],goals:[],debts:[],payments:[],currency:'TZS',language:'English',theme:'adaptive'};applyTheme();save()}};
-exportBtn.onclick=()=>{let rows=[['type','amount','currency','category','date','description'],...state.transactions.map(t=>[t.type,t.amount,state.currency,t.category,t.date,t.note])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='my-finance-transactions.csv';a.click();URL.revokeObjectURL(a.href)};
+exportBtn.onclick=()=>{let rows=[['type','amount','currency','category','date','description'],...state.transactions.map(t=>[t.type,t.amount,state.currency,t.category,t.date,t.note])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('
+');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='my-finance-transactions.csv';a.click();URL.revokeObjectURL(a.href)};
 document.getElementById('addDebtBtn').addEventListener('click',addDebtRecord);document.getElementById('addPaymentBtn').addEventListener('click',addPlannedPayment);
 render();
 </script>
