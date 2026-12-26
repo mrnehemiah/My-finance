@@ -973,6 +973,8 @@ function renderWorkspacePages(){
 }
 function openWorkspaceEditor(id){const el=document.getElementById(id);if(el){el.style.display='block';el.scrollIntoView({behavior:'smooth',block:'start'})}}
 function closeWorkspaceEditor(id){const el=document.getElementById(id);if(el)el.style.display='none'}
+document.getElementById('addDebtBtn').addEventListener('click',()=>{showPage('debts');openWorkspaceEditor('debtEditor')});
+document.getElementById('addPaymentBtn').addEventListener('click',()=>{showPage('planned');openWorkspaceEditor('plannedEditor')});
 document.getElementById('newDebtBtn').addEventListener('click',()=>{debtForm.reset();openWorkspaceEditor('debtEditor');debtPerson.focus()});
 document.getElementById('cancelDebtEdit').addEventListener('click',()=>closeWorkspaceEditor('debtEditor'));
 document.getElementById('debtForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number(debtAmount.value);if(!Number.isFinite(amount)||amount<=0)return;state.debts.push({id:Date.now(),person:debtPerson.value.trim(),direction:debtDirection.value,amount,remaining:amount,repaid:0,dueDate:debtDueDate.value,note:debtNote.value.trim(),status:'open',createdAt:new Date().toISOString()});debtForm.reset();closeWorkspaceEditor('debtEditor');save()});
