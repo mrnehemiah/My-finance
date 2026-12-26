@@ -16,7 +16,7 @@
   const id=()=> 'chat-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
   const snapshot=()=>[...messages.querySelectorAll('.mf-ai-message')].map(el=>{const copy=el.cloneNode(true);copy.querySelectorAll('.mf-ai-controls,.mf-ai-typing-indicator').forEach(n=>n.remove());return {role:el.classList.contains('user')?'user':'assistant',text:copy.innerText||''};});
   const persist=()=>{if(!activeId||!loadHistoryForUser())return;const uid=currentUserId();if(!uid||uid!==historyOwner)return;const items=snapshot();if(!items.length)return;const first=items.find(x=>x.role==='user')?.text||'New conversation';const idx=conversations.findIndex(x=>x.id===activeId);const prior=idx>=0?conversations[idx]:null;const entry={id:activeId,title:first.slice(0,64),updatedAt:new Date().toISOString(),items,version:prior?Number(prior.version||1)+1:1};if(idx>=0)conversations[idx]=entry;else conversations.unshift(entry);conversations=conversations.slice(0,50);try{localStorage.setItem('mf-ai-history:'+uid,JSON.stringify(conversations));}catch(_){ }renderHistory();if(window.myFinanceSyncAiConversation)window.myFinanceSyncAiConversation(entry).catch(()=>{});};
-  const drawer=document.createElement('div');drawer.innerHTML='<div class="ai-history-scrim" data-ai-close></div><aside class="ai-history-drawer" role="dialog" aria-modal="true" aria-label="Chat history"><div class="ai-drawer-head"><h3>Chat history</h3><button class="ai-icon-btn" type="button" data-ai-close aria-label="Close history">×</button></div><button class="ai-new-chat" type="button" id="aiNewChat">＋ New chat</button><input class="ai-history-search" id="aiHistorySearch" type="search" placeholder="Search conversations…" aria-label="Search conversations"><div class="ai-history-list" id="aiHistoryList"></div><p class="ai-privacy-note">Conversation history is stored in this browser for this signed-in workspace.</p></aside>';
+  const drawer=document.createElement('div');drawer.innerHTML='<div class="ai-history-scrim" data-ai-close></div><aside class="ai-history-drawer" role="dialog" aria-modal="true" aria-label="Chat history"><div class="ai-drawer-head"><h3>Chat history</h3><button class="ai-icon-btn" type="button" data-ai-close aria-label="Close history">×</button></div><button class="ai-new-chat" type="button" id="aiNewChat">＋ New chat</button><input class="ai-history-search" id="aiHistorySearch" type="search" placeholder="Search conversations…" aria-label="Search conversations"><div class="ai-history-list" id="aiHistoryList"></div><p class="ai-privacy-note">Conversation history is securely synced to your account and cached on this device for offline access.</p></aside>';
   document.body.appendChild(drawer);
   const close=()=>document.body.classList.remove('ai-history-open');
   const open=()=>{document.body.classList.add('ai-history-open');document.getElementById('aiHistorySearch').focus();};
@@ -65,13 +65,15 @@
     const response=await fetch(base+'/ai_conversations?select=client_id,title,messages,is_pinned,is_archived,is_hidden,updated_at,version&order=updated_at.desc&limit=50',{headers:await aiHeaders(),cache:'no-store'});
     if(!response.ok)throw new Error('Could not load cloud chat history ('+response.status+').');
     const rows=await response.json(),map=new Map(conversations.map(c=>[c.id,c]));
+    const metaKey='mf-ai-history-meta:'+uid;let localMeta=[];try{localMeta=JSON.parse(localStorage.getItem(metaKey)||'[]')}catch(_){}
+    const metaMap=new Map(localMeta.map(m=>[m.id,m]));
     for(const row of rows){
      const local=map.get(row.client_id),cloud={id:row.client_id,title:row.title,updatedAt:row.updated_at,items:Array.isArray(row.messages)?row.messages:[],version:Number(row.version||1)};
-     if(!local||Date.parse(row.updated_at)>=Date.parse(local.updatedAt||0))map.set(row.client_id,cloud);
+     if(!local||Date.parse(row.updated_at)>=Date.parse(local.updatedAt||0)){map.set(row.client_id,cloud);metaMap.set(row.client_id,{id:row.client_id,title:row.title,pinned:!!row.is_pinned,archived:!!row.is_archived,deleted:!!row.is_hidden});}
      else window.myFinanceSyncAiConversation(local).catch(()=>{});
     }
     conversations=[...map.values()].sort((a,b)=>Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0)).slice(0,50);
-    localStorage.setItem('mf-ai-history:'+uid,JSON.stringify(conversations));renderHistory();
+    localStorage.setItem('mf-ai-history:'+uid,JSON.stringify(conversations));localStorage.setItem(metaKey,JSON.stringify([...metaMap.values()]));renderHistory();window.dispatchEvent(new Event('myfinance:ai-history-synced'));
    }catch(error){console.warn('My Finance AI cloud history:',error);}
    finally{cloudHistoryBusy=false;}
   };
