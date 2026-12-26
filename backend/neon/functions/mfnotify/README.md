@@ -35,3 +35,8 @@ Keep the existing values:
 - `VAPID_SUBJECT=https://mrnehemiah.github.io/`
 
 The function verifies Neon Auth JWTs, requires a verified recipient email, reserves a per-user rate-limit slot, and logs only delivery status and provider metadata. Notification message content and email addresses are not written to the delivery log.
+
+
+## Email templates
+
+The `/email` route sends a responsive, branded HTML email with a plain-text alternative (`multipart/alternative`). It selects a template by the notification `type`: `money`, `budget`, `debts`, `payments`, `goals`, `ai`, `reports`, or `security`. The frontend passes the notification category, priority, and timestamp with each email request. Dynamic titles and message bodies are HTML-escaped before rendering. The email includes the My Finance link, notification category, priority, local Tanzania timestamp, and a reminder that no payment or money movement is initiated.
