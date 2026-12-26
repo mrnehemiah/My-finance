@@ -242,12 +242,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .quick-icon{width:34px!important;height:34px!important;flex:0 0 34px;border-radius:12px!important;background:linear-gradient(140deg,var(--soft-pink),var(--soft-purple))!important;box-shadow:inset 0 1px 0 #ffffffa8,0 5px 12px #7438c81a}
 .quick-icon svg,.more-link-icon svg,.budget-category-icon svg,.saving-goal-icon svg,.more-heading-mark svg,.search-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .more-link-icon{background:linear-gradient(140deg,var(--soft-pink),var(--soft-purple));box-shadow:inset 0 1px 0 #ffffffb8,0 7px 16px #7438c81b}
-.more-link-icon svg{width:21px;height:21px;stroke-width:1.9}
+.more-link-icon svg{width:21px;height:21px;stroke-width:1.9}.mf-avatar-camera svg{display:block;width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .more-chevron{font-size:0;width:25px;height:25px;border-radius:9px;display:grid;place-items:center;background:var(--bg);position:relative}
 .more-chevron:after{content:"";width:7px;height:7px;border-right:1.8px solid currentColor;border-top:1.8px solid currentColor;transform:rotate(45deg);margin-left:-3px}
 .more-heading-mark svg{width:25px;height:25px;stroke:white;stroke-width:1.8;filter:drop-shadow(0 2px 3px #40104e55)}
 .more-section-title>span{box-shadow:inset 0 1px 0 #ffffffaa,0 5px 12px #7438c817}
-.budget-category-icon,.saving-goal-icon{box-shadow:inset 0 1px 0 #ffffffa8,0 5px 13px #7438c81a}
+.budget-category-icon,.saving-goal-icon{box-shadow:inset 0 1px 0 #ffffffa8,0 5px 13px #7438c81a}.budget-category-icon,.saving-goal-icon,.dashboard-icon,.suggestion-icon,.saving-contribution-icon{font-size:0}.dashboard-icon svg,.saving-contribution-icon svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .budget-category-icon svg,.saving-goal-icon svg{width:20px;height:20px}
 .activity-symbol svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .activity-search .search-icon{display:grid;place-items:center}
@@ -319,7 +319,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .mf-side-nav .nav-label{font-size:13px;font-weight:750}
 .mf-sidebar-bottom{margin-top:auto;display:grid;gap:8px;padding-top:10px}
 .mf-sidebar-action{width:100%;min-height:43px;display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:14px;background:#ffffff0b;border:1px solid #ffffff12;color:#f5eafa;text-align:left;font-size:12px;font-weight:700}
-.mf-sidebar-action>span{width:25px;text-align:center;font-size:17px;color:#f19bce}
+.mf-sidebar-action>span{width:25px;height:25px;display:grid;place-items:center;flex:0 0 25px;color:#f19bce}.mf-sidebar-action>span svg{width:18px;height:18px}
 .mf-sidebar-action small{margin-left:auto;color:#d4b6e3;font-size:9px;letter-spacing:.08em}
 .mf-sidebar-action:hover{background:#ffffff18}
 .mf-sidebar-action.mf-logout{color:#ffd5e8;border-color:#e85a9b35}
@@ -413,7 +413,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <aside class="mf-sidebar" id="mfSidebar" aria-label="Main sidebar" aria-hidden="true">
   <button class="mf-sidebar-close" id="sidebarClose" type="button" aria-label="Close navigation">×</button>
   <div class="mf-profile-card">
-    <button class="mf-avatar-upload" id="uploadProfilePhoto" type="button" aria-label="Upload profile photo" title="Change profile photo"><span class="mf-profile-avatar" id="sidebarAvatar">MF</span><span class="mf-avatar-camera" aria-hidden="true">＋</span></button>
+    <button class="mf-avatar-upload" id="uploadProfilePhoto" type="button" aria-label="Upload profile photo" title="Change profile photo"><span class="mf-profile-avatar" id="sidebarAvatar">MF</span><span class="mf-avatar-camera" aria-hidden="true">'+mfIcon('plus',15)+'</span></button>
     <button class="mf-profile-copy" id="profileOpen" type="button" aria-label="Open profile"><strong>My Profile</strong><small id="sidebarUserEmail">Personal account</small></button>
     <input id="profilePhotoPicker" type="file" accept="image/jpeg,image/png,image/webp,image/*" hidden>
   </div>
@@ -425,10 +425,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <button data-page="more" aria-label="More"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span><span class="nav-label">More</span></button>
   </nav>
   <div class="mf-sidebar-bottom">
-    <button class="mf-sidebar-action" id="sidebarSettings" type="button"><span>⚙</span>Settings</button>
-    <button class="mf-sidebar-action" id="sidebarHelp" type="button"><span>ⓘ</span>Help &amp; Support</button>
-    <button class="mf-sidebar-action mf-language-toggle" id="sidebarLanguage" type="button"><span>文</span><b id="sidebarLanguageLabel">English</b><small>EN / SW</small></button>
-    <button class="mf-sidebar-action mf-logout" id="sidebarLogout" type="button"><span>↪</span>Logout</button>
+    <button class="mf-sidebar-action" id="sidebarSettings" type="button"><span>'+mfIcon('settings',18)+'</span>Settings</button>
+    <button class="mf-sidebar-action" id="sidebarHelp" type="button"><span>'+mfIcon('info',18)+'</span>Help &amp; Support</button>
+    <button class="mf-sidebar-action mf-language-toggle" id="sidebarLanguage" type="button"><span>'+mfIcon('book',18)+'</span><b id="sidebarLanguageLabel">English</b><small>EN / SW</small></button>
+    <button class="mf-sidebar-action mf-logout" id="sidebarLogout" type="button"><span>'+mfIcon('logout',18)+'</span>Logout</button>
   </div>
 </aside>
 <nav class="nav mf-bottom-nav" id="mobileBottomNav" aria-label="Bottom navigation">
@@ -546,7 +546,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </section>
   <section class="page" id="reports"><div class="panel"><h2>Financial summary</h2><div class="muted">Based on transactions saved in your My Finance workspace.</div><div id="reportContent" style="margin-top:18px"></div></div></section>
   <section class="page" id="insights">
-  <div class="more-heading"><div><span class="more-kicker">PERSONAL MONEY COACH</span><h2>Smart Suggestions</h2><p>Practical ideas based on your recorded income and spending.</p></div><span class="more-heading-mark">✦</span></div>
+  <div class="more-heading"><div><span class="more-kicker">PERSONAL MONEY COACH</span><h2>Smart Suggestions</h2><p>Practical ideas based on your recorded income and spending.</p></div><span class="more-heading-mark">'+mfIcon('sparkles',25)+'</span></div>
   <div class="activity-summary" id="insightSummary"></div>
   <div class="panel"><div class="panel-head"><div><h2>Your financial suggestions</h2><div class="muted">Generated from your own transaction history. No bank connection or AI service required.</div></div><span class="home-chip" id="insightPeriod">This month</span></div><div id="suggestionList" class="suggestion-list" aria-live="polite"></div></div>
   <div class="panel" style="margin-top:15px"><h2>How suggestions are calculated</h2><p class="muted">My Finance reviews recorded income, expenses, spending categories, budgets and savings goals. Suggestions improve as you add more records. They are estimates to help you plan, not guaranteed financial outcomes.</p></div>
@@ -555,7 +555,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <div class="more-heading"><div><span class="more-kicker">YOUR WORKSPACE</span><h2>More</h2><p>Manage your records, insights and preferences.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24"><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></svg></span></div>
     <div class="more-section"><div class="more-section-title"><span>01</span><div><h3>Reports &amp; Insights</h3><p>Understand where your money goes.</p></div></div><div class="more-grid">
       <button class="more-link" type="button" data-open-page="insights"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg></span><span><b>Smart Suggestions</b><small>Personal ideas from your money history</small></span><span class="more-chevron">›</span></button>
-      <button class="more-link" type="button" data-open-page="aiassistant"><span class="more-link-icon">✦</span><span><b>My Finance AI</b><small>Ask questions about your money and get personal guidance</small></span><span class="more-chevron">›</span></button>
+      <button class="more-link" type="button" data-open-page="aiassistant"><span class="more-link-icon">'+mfIcon('sparkles',21)+'</span><span><b>My Finance AI</b><small>Ask questions about your money and get personal guidance</small></span><span class="more-chevron">›</span></button>
       <button class="more-link" type="button" data-open-page="reports"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16"/><path d="M8 15v-4m4 4V7m4 8V4m4 11v-6"/></svg></span><span><b>Financial Reports</b><small>Income, expenses and trends</small></span><span class="more-chevron">›</span></button>
       <button class="more-link" type="button" data-open-page="transactions"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4"/></svg></span><span><b>Transaction History</b><small>Review and manage your records</small></span><span class="more-chevron">›</span></button>
     </div></div>
@@ -563,9 +563,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <button class="more-link" type="button" data-open-page="budgets"><span class="more-link-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg></span><span><b>Budgets</b><small>Monthly and yearly spending limits</small></span><span class="more-chevron">›</span></button>
       <button class="more-link" type="button" data-open-page="savings"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11a4.8 4.8 0 0 1 8.8-2.5 4.8 4.8 0 0 1 8.8 2.5Z"/></svg></span><span><b>Savings Goals</b><small>Track goals and contributions</small></span><span class="more-chevron">›</span></button>
       <button class="more-link" type="button" data-open-page="transactions"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span><b>Income &amp; Expenses</b><small>Add or update money records</small></span><span class="more-chevron">›</span></button>
-      <button class="more-link" type="button" data-open-page="debts"><span class="more-link-icon">↗</span><span><b>Debts &amp; Loans</b><small>Track money you owe and money owed to you</small></span><span class="more-chevron">›</span></button>
-      <button class="more-link" type="button" data-open-page="planned"><span class="more-link-icon">◷</span><span><b>Planned Purchases</b><small>Prepare for upcoming purchases and payments</small></span><span class="more-chevron">›</span></button>
-      <button class="more-link" type="button" data-open-page="categories"><span class="more-link-icon">▦</span><span><b>Categories</b><small>Manage your income and expense categories</small></span><span class="more-chevron">›</span></button>
+      <button class="more-link" type="button" data-open-page="debts"><span class="more-link-icon">'+mfIcon('arrowUp',21)+'</span><span><b>Debts &amp; Loans</b><small>Track money you owe and money owed to you</small></span><span class="more-chevron">›</span></button>
+      <button class="more-link" type="button" data-open-page="planned"><span class="more-link-icon">'+mfIcon('clock',21)+'</span><span><b>Planned Purchases</b><small>Prepare for upcoming purchases and payments</small></span><span class="more-chevron">›</span></button>
+      <button class="more-link" type="button" data-open-page="categories"><span class="more-link-icon">'+mfIcon('category',21)+'</span><span><b>Categories</b><small>Manage your income and expense categories</small></span><span class="more-chevron">›</span></button>
     </div></div>
     <div class="more-section"><div class="more-section-title"><span>03</span><div><h3>Preferences</h3><p>Personalise how My Finance looks and works.</p></div></div><div class="more-grid">
       <button class="more-link" type="button" data-open-page="settings"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.1.9-1.4 2.4-1.4-.6a7.8 7.8 0 0 1-1.6.9l-.2 1.5h-2.8l-.2-1.5a7.8 7.8 0 0 1-1.6-.9l-1.4.6-1.4-2.4 1.1-.9a7.5 7.5 0 0 1 0-1.9l-1.1-.9 1.4-2.4 1.4.6a7.8 7.8 0 0 1 1.6-.9l.2-1.5h2.8l.2 1.5a7.8 7.8 0 0 1 1.6.9l1.4-.6 1.4 2.4-1.1.9a7.5 7.5 0 0 1 0 1.8Z"/></svg></span><span><b>Settings</b><small>Currency and language</small></span><span class="more-chevron">›</span></button>
@@ -576,9 +576,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <button class="more-link" type="button" id="moreSignOut"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5m5 5H3"/><path d="M13 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></span><span><b>Sign Out</b><small>Securely leave your account</small></span><span class="more-chevron">›</span></button>
     </div></div>
     <div class="more-section"><div class="more-section-title"><span>05</span><div><h3>Help &amp; Support</h3><p>Get guidance while using My Finance.</p></div></div><div class="more-grid">
-      <button class="more-link" type="button" data-open-page="help"><span class="more-link-icon">?</span><span><b>Help Center</b><small>Guides and frequently asked questions</small></span><span class="more-chevron">›</span></button>
-      <button class="more-link" type="button" id="moreContactSupport"><span class="more-link-icon">✉</span><span><b>Contact Support</b><small>View available support guidance</small></span><span class="more-chevron">›</span></button>
-      <button class="more-link" type="button" data-open-page="help"><span class="more-link-icon">ⓘ</span><span><b>About My Finance</b><small>Learn about your personal finance workspace</small></span><span class="more-chevron">›</span></button>
+      <button class="more-link" type="button" data-open-page="help"><span class="more-link-icon">'+mfIcon('help',21)+'</span><span><b>Help Center</b><small>Guides and frequently asked questions</small></span><span class="more-chevron">›</span></button>
+      <button class="more-link" type="button" id="moreContactSupport"><span class="more-link-icon">'+mfIcon('mail',21)+'</span><span><b>Contact Support</b><small>View available support guidance</small></span><span class="more-chevron">›</span></button>
+      <button class="more-link" type="button" data-open-page="help"><span class="more-link-icon">'+mfIcon('info',21)+'</span><span><b>About My Finance</b><small>Learn about your personal finance workspace</small></span><span class="more-chevron">›</span></button>
     </div></div>
     <p class="more-footnote">My Finance is a manual record-keeping tool. It does not connect to banks or move real money.</p>
   </section>
@@ -647,10 +647,10 @@ function renderAdvancedDashboard(){
  const debts=state.debts||[],payments=state.payments||[];
  const owed=debts.filter(x=>x.direction==='owe'&&x.status!=='paid').reduce((s,x)=>s+Number(x.remaining??x.amount??0),0),lent=debts.filter(x=>x.direction==='lent'&&x.status!=='paid').reduce((s,x)=>s+Number(x.remaining??x.amount??0),0);
  debtOwedTotal.textContent=money(owed);debtLentTotal.textContent=money(lent);
- debtPreview.innerHTML=debts.length?debts.slice(0,4).map(d=>'<div class="dashboard-item"><span class="dashboard-icon">'+(d.direction==='owe'?'↗':'↙')+'</span><span class="dashboard-item-main"><b>'+esc(d.person)+'</b><small>'+(d.direction==='owe'?'You owe':'Owes you')+' · '+esc(d.dueDate||'No due date')+'</small></span><span class="dashboard-item-value">'+money(d.remaining??d.amount)+'</span></div>').join(''):'<div class="dashboard-empty">No debts or loans recorded yet.</div>';
+ debtPreview.innerHTML=debts.length?debts.slice(0,4).map(d=>'<div class="dashboard-item"><span class="dashboard-icon">'+mfIcon(d.direction==='owe'?'arrowUp':'arrowDown',19)+'</span><span class="dashboard-item-main"><b>'+esc(d.person)+'</b><small>'+(d.direction==='owe'?'You owe':'Owes you')+' · '+esc(d.dueDate||'No due date')+'</small></span><span class="dashboard-item-value">'+money(d.remaining??d.amount)+'</span></div>').join(''):'<div class="dashboard-empty">No debts or loans recorded yet.</div>';
  const todayDate=new Date(),todayKey=[todayDate.getFullYear(),String(todayDate.getMonth()+1).padStart(2,'0'),String(todayDate.getDate()).padStart(2,'0')].join('-'),soonDate=new Date(todayDate);soonDate.setDate(soonDate.getDate()+7);const soonKey=[soonDate.getFullYear(),String(soonDate.getMonth()+1).padStart(2,'0'),String(soonDate.getDate()).padStart(2,'0')].join('-');
  const upcoming=payments.filter(p=>p.status!=='paid').sort((a,b)=>(a.dueDate||'9999-12-31').localeCompare(b.dueDate||'9999-12-31'));
- paymentPreview.innerHTML=upcoming.length?upcoming.slice(0,4).map(p=>{const due=p.dueDate||'',status=due&&due<todayKey?'Overdue':due===todayKey?'Due today':due&&due<=soonKey?'Due soon':p.status||'Upcoming';return '<div class="dashboard-item"><span class="dashboard-icon">◷</span><span class="dashboard-item-main"><b>'+esc(p.title)+'</b><small>'+esc(due||'Date not set')+' · '+status+'</small></span><span class="dashboard-item-value">'+money(p.amount)+'</span></div>'}).join(''):'<div class="dashboard-empty">No upcoming payments. Add a planned payment or purchase.</div>';
+ paymentPreview.innerHTML=upcoming.length?upcoming.slice(0,4).map(p=>{const due=p.dueDate||'',status=due&&due<todayKey?'Overdue':due===todayKey?'Due today':due&&due<=soonKey?'Due soon':p.status||'Upcoming';return '<div class="dashboard-item"><span class="dashboard-icon">'+mfIcon('clock',19)+'</span><span class="dashboard-item-main"><b>'+esc(p.title)+'</b><small>'+esc(due||'Date not set')+' · '+status+'</small></span><span class="dashboard-item-value">'+money(p.amount)+'</span></div>'}).join(''):'<div class="dashboard-empty">No upcoming payments. Add a planned payment or purchase.</div>';
  const now=new Date(),month=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),inc=state.transactions.filter(x=>x.type==='income'&&x.date.startsWith(month)).reduce((s,x)=>s+x.amount,0),exp=state.transactions.filter(x=>x.type==='expense'&&x.date.startsWith(month)).reduce((s,x)=>s+x.amount,0),net=inc-exp,rate=inc?Math.round(exp/inc*100):0;
  let insight=inc===0&&exp===0?'Add income and expense records to unlock your monthly financial insights.':inc===0?'You have expenses recorded this month but no income recorded yet.':net<0?'Your recorded spending is higher than your income this month. Review your budgets and upcoming payments.':rate>=80?'Most of this month’s recorded income has been spent. Check category budgets before making new purchases.':'Your recorded income is currently above expenses this month. Keep tracking your savings goals.';
  const homeIncome=document.getElementById('homeMonthIncome'),homeExpenses=document.getElementById('homeMonthExpenses');if(homeIncome)homeIncome.textContent=money(inc);if(homeExpenses)homeExpenses.textContent=money(exp);
@@ -681,6 +681,45 @@ function budgetSpentFor(b){
  const now=new Date(),year=now.getFullYear(),month=String(now.getMonth()+1).padStart(2,'0');
  return state.transactions.filter(x=>x.type==='expense'&&x.category===b.category&&(b.period==='yearly'?x.date.slice(0,4)===String(year):x.date.slice(0,7)===year+'-'+month)).reduce((sum,x)=>sum+x.amount,0);
 }
+
+/* Central Lucide-style icon set for a consistent My Finance interface */
+function mfIcon(name,size=20){
+ const paths={
+  sparkles:'M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z M19 14l1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14Z',
+  calendar:'M8 2v4m8-4v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z',
+  clock:'M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+  category:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  mail:'M3 5h18v14H3z M3 6l9 7 9-7',
+  info:'M12 11v5m0-8h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+  settings:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8-.1 1.7 1.7 0 0 0-.9 1.5v.2H9v-.2a1.7 1.7 0 0 0-.9-1.5 1.7 1.7 0 0 0-1.8.1l-.2.1-1.7-2.9.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-.9H3v-3.3h.3a1.7 1.7 0 0 0 1.5-.9 1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.7-2.9.2.1a1.7 1.7 0 0 0 1.8.1A1.7 1.7 0 0 0 9 3.7v-.2h6v.2a1.7 1.7 0 0 0 .9 1.5 1.7 1.7 0 0 0 1.8-.1l.2-.1 1.7 2.9-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5.9h.3v3.3h-.3a1.7 1.7 0 0 0-1.3.9Z',
+  logout:'M10 17l5-5-5-5m5 5H3m10-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6',
+  plus:'M12 5v14m-7-7h14',
+  arrowUp:'M7 17 17 7m-8 0h8v8',
+  arrowDown:'M7 7l10 10m-8 0h8V9',
+  clockArrow:'M12 8v4l2.5 1.5M21 12a9 9 0 1 1-2.6-6.4M21 3v5h-5',
+  car:'M5 17h14l1-6-2-5H6l-2 5 1 6Zm0 0v2m14-2v2M4 11h16M7 14h.01M17 14h.01',
+  home:'m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',
+  book:'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z M4 5.5v12M8 7h8m-8 4h8',
+  plane:'M3 11l18-8-8 18-2-8-8-2Zm8 2 5-5',
+  shield:'M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z M9 12l2 2 4-4',
+  briefcase:'M3 7h18v13H3z M8 7V4h8v3M3 12h18m-11 0v2h4v-2',
+  wallet:'M3 6.5A2.5 2.5 0 0 1 5.5 4H21v16H5.5A2.5 2.5 0 0 1 3 17.5z M3 8h18m-5 5h2',
+  chart:'M4 19V5m0 14h16M8 15v-4m4 4V7m4 8V4m4 11v-6',
+  heart:'M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11a4.8 4.8 0 0 1 8.8-2.5 4.8 4.8 0 0 1 8.8 2.5Z',
+  shopping:'M3 4h2l2.2 11.5h10.9L21 8H6 M9 20h.01M18 20h.01',
+  utensils:'M7 3v7m-3-7v4a3 3 0 0 0 6 0V3m-3 7v11m10-18v18m0-18c-3 2-3 7 0 8',
+  receipt:'M5 3l2 1 2-1 3 1 2-1 3 1 2-1v18l-2-1-2 1-3-1-2 1-3-1-2 1-2-1V3Zm3 6h8m-8 4h8m-8 4h5',
+  graduation:'M2 10l10-6 10 6-10 6-10-6Zm4 3v5c4 3 8 3 12 0v-5m6-3v7',
+  bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4',
+  search:'M10.8 10.8m-6.8 0a6.8 6.8 0 1 0 13.6 0a6.8 6.8 0 1 0-13.6 0M16 16l4.5 4.5',
+  transfer:'M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4',
+  download:'M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3',
+  help:'M9.5 9a2.6 2.6 0 1 1 4.4 1.9c-1.2 1-1.9 1.4-1.9 3.1M12 17.5h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'
+ };
+ const d=paths[name]||paths.sparkles;
+ return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+d+'"/></svg>';
+}
+
 function renderBudgets(){
  const visible=state.budgets.filter(b=>budgetView==='all'||(b.period||'monthly')===budgetView);
  const limit=visible.reduce((sum,b)=>sum+Number(b.limit||0),0);
@@ -701,15 +740,15 @@ function renderBudgets(){
  }else{
    budgetList.innerHTML=visible.map(b=>{
     const period=b.period||'monthly',spentNow=budgetSpentFor(b),limitNow=Number(b.limit||0),ratio=limitNow?spentNow/limitNow*100:0,remainingNow=limitNow-spentNow,key=period+'|'+b.category;
-    const icons={Food:'🍽',Transport:'🚗',Shopping:'🛍',Bills:'🧾',Education:'📚',Rent:'🏠','Salary / Allowance':'💵',Business:'💼',Other:'✦'};
+    const icons={Food:'utensils',Transport:'car',Shopping:'shopping',Bills:'receipt',Education:'graduation',Rent:'home','Salary / Allowance':'wallet',Business:'briefcase',Other:'category'};
     const status=ratio>100?'Limit exceeded':ratio>=80?'Approaching limit':'On track';
-    return '<article class="budget-item"><div class="budget-item-top"><div class="budget-category"><span class="budget-category-icon">'+(icons[b.category]||'✦')+'</span><span><b>'+esc(b.category)+'</b><small>'+(period==='yearly'?'Yearly budget':'Monthly budget')+'</small></span></div><div class="budget-actions"><button type="button" data-edit-budget="'+esc(key)+'">Edit</button><button type="button" data-delete-budget="'+esc(key)+'">Delete</button></div></div><div class="budget-numbers"><strong>'+money(spentNow)+' <span style="font-weight:500;color:var(--muted)">of '+money(limitNow)+'</span></strong><span>'+Math.round(ratio)+'%</span></div><div class="budget-progress"><div class="budget-progress-fill '+(ratio>100?'over':'')+'" style="width:'+Math.min(100,ratio)+'%"></div></div><div class="budget-foot"><span class="'+(remainingNow<0?'budget-warning':'budget-good')+'">'+(remainingNow<0?'Over by '+money(-remainingNow):money(remainingNow)+' left')+'</span><span>'+status+'</span></div></article>';
+    return '<article class="budget-item"><div class="budget-item-top"><div class="budget-category"><span class="budget-category-icon">'+mfIcon(icons[b.category]||'category',20)+'</span><span><b>'+esc(b.category)+'</b><small>'+(period==='yearly'?'Yearly budget':'Monthly budget')+'</small></span></div><div class="budget-actions"><button type="button" data-edit-budget="'+esc(key)+'">Edit</button><button type="button" data-delete-budget="'+esc(key)+'">Delete</button></div></div><div class="budget-numbers"><strong>'+money(spentNow)+' <span style="font-weight:500;color:var(--muted)">of '+money(limitNow)+'</span></strong><span>'+Math.round(ratio)+'%</span></div><div class="budget-progress"><div class="budget-progress-fill '+(ratio>100?'over':'')+'" style="width:'+Math.min(100,ratio)+'%"></div></div><div class="budget-foot"><span class="'+(remainingNow<0?'budget-warning':'budget-good')+'">'+(remainingNow<0?'Over by '+money(-remainingNow):money(remainingNow)+' left')+'</span><span>'+status+'</span></div></article>';
    }).join('');
  }
  const alerts=visible.map(b=>({b,spent:budgetSpentFor(b),limit:Number(b.limit||0)})).filter(x=>x.limit>0&&x.spent/x.limit>=.8);
  document.getElementById('budgetAlerts').innerHTML=alerts.length?alerts.map(x=>{
    const p=Math.round(x.spent/x.limit*100);
-   return '<div class="budget-alert-row"><span class="budget-alert-dot">!</span><span><b>'+esc(x.b.category)+'</b><small>'+(p>=100?'Umevuka bajeti kwa '+money(x.spent-x.limit):'Umetumia '+p+'% ya bajeti yako')+'</small></span></div>';
+   return '<div class="budget-alert-row"><span class="budget-alert-dot">'+mfIcon('bell',15)+'</span><span><b>'+esc(x.b.category)+'</b><small>'+(p>=100?'Umevuka bajeti kwa '+money(x.spent-x.limit):'Umetumia '+p+'% ya bajeti yako')+'</small></span></div>';
  }).join(''):'<p class="muted">Hakuna tahadhari kwa sasa. Bajeti zako ziko ndani ya viwango.</p>';
 }
 function resetBudgetForm(){editingBudgetKey=null;budgetForm.reset();budgetFormTitle.textContent='Create a budget';saveBudgetButton.textContent='Save budget';cancelBudgetEdit.hidden=true}
@@ -720,10 +759,10 @@ function renderSavings(){
   const goals=Array.isArray(state.goals)?state.goals:[],total=goals.reduce((sum,g)=>sum+Number(g.current||0),0),target=goals.reduce((sum,g)=>sum+Number(g.target||0),0),completed=goals.filter(g=>Number(g.current||0)>=Number(g.target||0)&&Number(g.target||0)>0).length,active=goals.filter(g=>Number(g.current||0)<Number(g.target||0));
   const pct=target?Math.min(100,total/target*100):0,remaining=active.reduce((sum,g)=>sum+Math.max(0,Number(g.target||0)-Number(g.current||0)),0);
   totalSavedGoals.textContent=money(total);totalGoalTarget.textContent=money(target)+' target';activeGoalCount.textContent=active.length;savingRemaining.textContent=money(remaining);savingOverallPercent.textContent=pct.toFixed(0)+'%';savingOverallProgress.style.width=pct+'%';savingCompletedGoals.textContent=completed+' '+(completed===1?'goal':'goals')+' completed';savingCurrentMonth.textContent=new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'});
-  const iconFor=name=>{const n=String(name||'').toLowerCase();if(/car|vehicle|gari|motor/.test(n))return '🚗';if(/home|house|nyumba|rent/.test(n))return '🏠';if(/school|education|study|ada/.test(n))return '🎓';if(/travel|trip|safari|holiday/.test(n))return '✈️';if(/emergency|health|medical/.test(n))return '🛟';if(/business|shop|biashara/.test(n))return '💼';return '💜'};
+  const iconFor=name=>{const n=String(name||'').toLowerCase();if(/car|vehicle|gari|motor/.test(n))return mfIcon('car',20);if(/home|house|nyumba|rent/.test(n))return mfIcon('home',20);if(/school|education|study|ada/.test(n))return mfIcon('graduation',20);if(/travel|trip|safari|holiday/.test(n))return mfIcon('plane',20);if(/emergency|health|medical/.test(n))return mfIcon('shield',20);if(/business|shop|biashara/.test(n))return mfIcon('briefcase',20);return mfIcon('heart',20)};
   goalList.innerHTML=goals.length?goals.map(g=>{const current=Number(g.current||0),goalTarget=Number(g.target||0),progress=goalTarget?Math.min(100,current/goalTarget*100):0,done=progress>=100;return '<article class="saving-goal-card"><div class="saving-goal-head"><div class="saving-goal-name"><span class="saving-goal-icon">'+iconFor(g.name)+'</span><span><b>'+esc(g.name)+'</b><small>'+(done?'Goal completed':g.date?'Target: '+esc(g.date):'No target date')+'</small></span></div><div class="saving-goal-actions"><button type="button" data-edit-goal="'+g.id+'">Edit</button><button type="button" data-delete-goal="'+g.id+'">Delete</button></div></div><div class="saving-goal-values"><strong>'+money(current)+' <span style="font-weight:500;color:var(--muted)">of '+money(goalTarget)+'</span></strong><span>'+progress.toFixed(0)+'%</span></div><div class="saving-track"><div class="saving-fill" style="width:'+progress+'%"></div></div><div class="saving-goal-foot"><span class="'+(done?'saving-complete':'')+'">'+(done?'Target reached':money(Math.max(0,goalTarget-current))+' left')+'</span><span>'+money(current)+' saved</span></div><button type="button" class="saving-add" data-add-saving="'+g.id+'">＋ Add savings</button></article>'}).join(''):'<div class="empty">No savings goals yet. Add your first goal to begin tracking.</div>';
   const contributions=goals.flatMap(g=>(Array.isArray(g.contributions)?g.contributions:[]).map(c=>({...c,goalName:g.name}))).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||Number(b.id||0)-Number(a.id||0)).slice(0,6);
-  savingContributionList.innerHTML=contributions.length?contributions.map(c=>'<div class="saving-contribution-row"><span class="saving-contribution-icon">＋</span><span class="saving-contribution-copy"><b>'+esc(c.goalName)+'</b><small>'+esc(c.note||'Savings contribution')+' · '+esc(c.date||'Date not set')+'</small></span><strong>+'+money(Number(c.amount||0))+'</strong></div>').join(''):'<div class="empty">Your recorded contributions will appear here when you add savings to a goal.</div>';
+  savingContributionList.innerHTML=contributions.length?contributions.map(c=>'<div class="saving-contribution-row"><span class="saving-contribution-icon">'+mfIcon('plus',18)+'</span><span class="saving-contribution-copy"><b>'+esc(c.goalName)+'</b><small>'+esc(c.note||'Savings contribution')+' · '+esc(c.date||'Date not set')+'</small></span><strong>+'+money(Number(c.amount||0))+'</strong></div>').join(''):'<div class="empty">Your recorded contributions will appear here when you add savings to a goal.</div>';
 }
 function resetGoalForm(){editingGoalId=null;goalForm.reset();goalCurrent.value='0';goalFormTitle.textContent='Create a savings goal';saveGoalButton.textContent='Create savings goal';cancelGoalEdit.hidden=true}
 function editGoal(id){const g=state.goals.find(x=>String(x.id)===String(id));if(!g)return;editingGoalId=g.id;goalName.value=g.name;goalTarget.value=g.target;goalCurrent.value=g.current;goalDate.value=g.date||'';goalFormTitle.textContent='Edit savings goal';saveGoalButton.textContent='Update goal';cancelGoalEdit.hidden=false;goalEditor.scrollIntoView({behavior:'smooth',block:'start'})}
@@ -1099,7 +1138,7 @@ function renderWorkspacePages(){
  const plannedList=document.getElementById('plannedRecords');
  if(plannedList)plannedList.innerHTML=payments.length?payments.slice().sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).map(p=>'<div class="dashboard-item"><span class="dashboard-icon">◷</span><span class="dashboard-item-main"><b>'+esc(p.title||'Planned item')+'</b><small>'+esc(p.category||'General')+' · '+esc(p.dueDate||'No date')+(p.note?' · '+esc(p.note):'')+'</small><small><span class="workspace-tag">'+(p.status==='paid'?'Completed':'Planned')+'</span></small></span><span class="workspace-balance">'+money(p.amount)+'</span><span class="workspace-record-actions">'+(p.status!=='paid'?'<button type="button" data-plan-complete="'+esc(p.id)+'">Mark complete</button>':'')+'<button type="button" data-plan-delete="'+esc(p.id)+'" class="danger">Delete</button></span></div>').join(''):'<div class="empty">No planned purchases yet. Add a purchase or upcoming payment.</div>';
  const categoryList=document.getElementById('categoryRecords');
- if(categoryList)categoryList.innerHTML=allCategoryNames().map(n=>{const c=state.categories.find(x=>x.name===n),type=c?.type||'both';return '<div class="dashboard-item"><span class="dashboard-icon">▦</span><span class="dashboard-item-main"><b>'+esc(n)+'</b><small>'+(type==='both'?'Income & expenses':type==='income'?'Income only':'Expenses only')+(c?' · Custom category':' · Default category')+'</small></span>'+(c?'<span class="workspace-record-actions"><button type="button" class="danger" data-category-delete="'+esc(n)+'">Delete</button></span>':'<span class="workspace-tag">Default</span>')+'</div>'}).join('');
+ if(categoryList)categoryList.innerHTML=allCategoryNames().map(n=>{const c=state.categories.find(x=>x.name===n),type=c?.type||'both';return '<div class="dashboard-item"><span class="dashboard-icon">'+mfIcon('category',19)+'</span><span class="dashboard-item-main"><b>'+esc(n)+'</b><small>'+(type==='both'?'Income & expenses':type==='income'?'Income only':'Expenses only')+(c?' · Custom category':' · Default category')+'</small></span>'+(c?'<span class="workspace-record-actions"><button type="button" class="danger" data-category-delete="'+esc(n)+'">Delete</button></span>':'<span class="workspace-tag">Default</span>')+'</div>'}).join('');
 }
 function openWorkspaceEditor(id){const el=document.getElementById(id);if(el){el.style.display='block';el.scrollIntoView({behavior:'smooth',block:'start'})}}
 function closeWorkspaceEditor(id){const el=document.getElementById(id);if(el)el.style.display='none'}
