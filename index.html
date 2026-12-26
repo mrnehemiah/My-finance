@@ -426,6 +426,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .suggestion-icon svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <link rel="stylesheet" href="./ai-ui.css">
+<link rel="stylesheet" href="./ai-actions.css">
+<link rel="stylesheet" href="./ai-voice.css">
+<link rel="stylesheet" href="./ai-settings.css">
 <style>
 .mf-ai-toolkit{margin:18px 0 4px;padding:16px;border:1px solid #eadcf8;border-radius:18px;background:linear-gradient(135deg,#fffaff,#f8f3ff)}
 .mf-ai-toolkit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;color:#55258c}.mf-ai-toolkit-head span{font-size:12px;color:#8b73a6}
@@ -690,7 +693,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <div class="more-heading"><div><span class="more-kicker">YOUR PERSONAL MONEY COACH</span><h2>My Finance AI</h2><p>Ask questions and get guidance from your recorded financial summary.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg></span></div>
     <div class="panel mf-ai-panel">
       <div class="mf-ai-intro"><span class="mf-ai-avatar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg></span><div><b>My Finance AI</b><small>Powered by Neon AI Gateway · Private session</small></div><span class="mf-ai-status">● Ready</span></div>
-      <div class="mf-ai-notice">AI uses a limited summary of your recorded income, expenses, budgets and savings goals. It does not access bank accounts, passwords or payment details. AI answers can be imperfect; review important decisions carefully.</div>
+      <div class="mf-ai-notice">AI reads the financial sections of your My Finance workspace to prepare analysis and suggestions. It does not connect to banks, transfer money or initiate real-world payments. Review every recommendation and approve record changes explicitly.</div>
       <div id="mfAiMessages" class="mf-ai-messages" aria-live="polite"><div class="mf-ai-message assistant"><b>Habari! 👋</b><p>Mimi ni msaidizi wako wa My Finance. Naweza kukusaidia kuchambua matumizi, kupanga bajeti na kuweka malengo ya akiba. Ungependa kujua nini kuhusu fedha zako?</p></div></div>
       <form id="mfAiForm" class="mf-ai-form"><textarea id="mfAiQuestion" rows="2" maxlength="1800" placeholder="Uliza kuhusu mapato, matumizi, bajeti au akiba yako..." required></textarea><button class="btn" id="mfAiSend" type="submit">Tuma swali ✦</button></form>
       <div class="mf-ai-examples"><button type="button" data-ai-prompt="Nisaidie kuchambua matumizi yangu ya mwezi huu.">Chambua matumizi yangu</button><button type="button" data-ai-prompt="Nipangie bajeti inayolingana na mapato yangu.">Nipangie bajeti</button><button type="button" data-ai-prompt="Ninawezaje kuongeza akiba yangu?">Nionyeshe njia za kuweka akiba</button></div><div class="mf-ai-toolkit" aria-label="Zana za My Finance AI"><div class="mf-ai-toolkit-head"><b>AI Financial Toolkit</b><span>Zana 10 za uchambuzi</span></div><div class="mf-ai-tool-grid">
@@ -1124,11 +1127,12 @@ async function mfAiAsk(question){
  let q=String(question||"").trim();if(!q&&!window.myFinanceHasSelectedAttachments?.())return;if(!q)q="Chambua faili nililoweka na unieleze mambo muhimu.";
  mfAiQuestion.value="";mfAiSend.disabled=true;mfAiSend.textContent="Inachambua…";let pending=null;
  try{
+  const aiPreferences=window.myFinanceGetAiPreferences?.()||{};if(aiPreferences.allowDocumentAnalysis===false&&window.myFinanceHasSelectedAttachments?.())throw new Error("Umezima uchambuzi wa nyaraka kwenye AI Settings.");
   const attachments=await window.myFinancePrepareAttachments?.()||{documentText:"",attachmentNames:[]};
   mfAiBubble("user",q+(attachments.attachmentNames.length?"\n\n📎 "+attachments.attachmentNames.join(", "):""));
   pending=mfAiBubble("assistant","Ninachambua muhtasari na faili zako…");pending.classList.add("mf-ai-typing");
   const token=await getSyncToken();
-  const response=await fetch(MF_AI_API_URL+"/chat",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({question:q,context:mfAiContext(),documentText:attachments.documentText,attachmentNames:attachments.attachmentNames,images:attachments.images||[]}),cache:"no-store"});
+  const response=await fetch(MF_AI_API_URL+"/chat",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({question:q,context:mfAiContext(),aiPreferences,documentText:attachments.documentText,attachmentNames:attachments.attachmentNames,images:attachments.images||[]}),cache:"no-store"});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.error||"AI haikuweza kujibu. Jaribu tena.");
   pending.classList.remove("mf-ai-typing");pending.querySelector("p").textContent=(payload.answer||"Samahani, hakuna jibu lililorudi.")+(payload.toolLabel?"\\n\\nZana: "+payload.toolLabel:"")+(payload.fallbackUsed?"\\nMfumo umetumia modeli mbadala baada ya jaribio la kwanza.":"");
@@ -1413,6 +1417,9 @@ window.mfQuickActionsApi={resetTransactionForm,updateTransactionPreview,get stat
 </script>
 <script src="./ai-ui.js" defer></script>
 <script src="./ai-conversation.js" defer></script>
+<script src="./ai-actions.js" defer></script>
+<script src="./ai-voice.js" defer></script>
+<script src="./ai-settings.js" defer></script>
 <style id="mfQuickModalStyles">
 .mf-modal-backdrop{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:22px;background:#21112d88;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
 .mf-modal-backdrop.open{display:flex;animation:mfFadeIn .18s ease}
