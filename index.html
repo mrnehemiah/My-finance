@@ -387,6 +387,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
 /* My Finance AI assistant */
 .mf-ai-panel{padding:0;overflow:hidden}.mf-ai-intro{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}.mf-ai-avatar{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#e83e9b,#7438c8);color:white;font-size:22px}.mf-ai-intro b,.mf-ai-intro small{display:block}.mf-ai-intro small{font-size:11px;color:var(--muted);margin-top:2px}.mf-ai-status{margin-left:auto;font-size:11px;color:#26956a;font-weight:750}.mf-ai-notice{margin:14px 18px 0;padding:11px 13px;border-radius:12px;background:var(--soft-purple);color:var(--muted);font-size:11px;line-height:1.55}.mf-ai-messages{display:grid;gap:12px;max-height:430px;overflow:auto;padding:18px}.mf-ai-message{max-width:88%;padding:13px 15px;border-radius:16px;font-size:13px;line-height:1.65;overflow-wrap:anywhere}.mf-ai-message p{margin:4px 0 0;white-space:pre-wrap}.mf-ai-message.assistant{background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:5px}.mf-ai-message.user{justify-self:end;background:linear-gradient(120deg,#e83e9b,#7438c8);color:white;border-bottom-right-radius:5px}.mf-ai-form{display:flex;gap:10px;padding:0 18px 14px;align-items:end}.mf-ai-form textarea{flex:1;min-width:0;resize:vertical;min-height:50px;max-height:130px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px}.mf-ai-form button{white-space:nowrap}.mf-ai-form button:disabled{opacity:.6;cursor:wait}.mf-ai-examples{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 18px}.mf-ai-examples button{padding:8px 11px;border-radius:99px;background:var(--soft-pink);color:var(--purple);font-size:11px;font-weight:700}.mf-ai-typing{color:var(--muted);font-style:italic}@media(max-width:560px){.mf-ai-form{flex-direction:column;align-items:stretch}.mf-ai-form button{width:100%}.mf-ai-message{max-width:96%}.mf-ai-intro{padding:15px}}
+
+/* Consistent outlined icon sizing across every workspace */
+.mf-summary-icon svg,.mf-balance-orb svg,.activity-total-icon svg,.budget-month-chip svg,.budget-notification svg,.saving-month svg,.saving-notification svg,.more-heading-mark svg,.mf-ai-avatar svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mf-balance-orb svg,.more-heading-mark svg,.mf-ai-avatar svg{width:24px;height:24px}
+.budget-month-chip,.saving-month{display:inline-flex;align-items:center;gap:7px}
+.budget-notification,.saving-notification{display:grid;place-items:center}
+.suggestion-icon svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -448,7 +455,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <span class="mf-profile-mark" id="homeProfileAvatar" aria-label="My Finance profile">MF</span>
     </div>
     <section class="mf-balance-card" aria-label="Total balance">
-      <div class="mf-balance-top"><span>TOTAL BALANCE</span><span class="mf-balance-orb" aria-hidden="true">✦</span></div>
+      <div class="mf-balance-top"><span>TOTAL BALANCE</span><span class="mf-balance-orb" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg></span></div>
       <div class="mf-balance-value" id="balance">TZS 0</div>
       <div class="mf-balance-caption">Your money at a glance</div>
       <div class="mf-balance-foot"><div><span>Income</span><b id="income">TZS 0</b></div><i></i><div><span>Expenses</span><b id="expenses">TZS 0</b></div></div>
@@ -457,8 +464,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <section class="mf-section mf-summary-section">
       <div class="mf-section-heading"><div><h2>Income &amp; Expenses</h2><p>Your monthly money movement</p></div><span class="mf-period-note" id="monthLabel">This month</span></div>
       <div class="mf-summary-grid">
-        <article class="mf-summary-card mf-income-card"><div class="mf-summary-icon">↗</div><span>Total Income</span><b id="homeMonthIncome">TZS 0</b><small>This month</small></article>
-        <article class="mf-summary-card mf-expense-card"><div class="mf-summary-icon">↘</div><span>Total Expenses</span><b id="homeMonthExpenses">TZS 0</b><small>This month</small></article>
+        <article class="mf-summary-card mf-income-card"><div class="mf-summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7m-8 0h8v8"/></svg></div><span>Total Income</span><b id="homeMonthIncome">TZS 0</b><small>This month</small></article>
+        <article class="mf-summary-card mf-expense-card"><div class="mf-summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10m-8 0h8V9"/></svg></div><span>Total Expenses</span><b id="homeMonthExpenses">TZS 0</b><small>This month</small></article>
       </div>
     </section>
     <section class="panel mf-chart-panel mf-section">
@@ -499,7 +506,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </section>
   <section class="page" id="transactions">
 <div class="activity-intro"><div><div class="eyebrow">YOUR MONEY JOURNEY</div><h2>Activity</h2><p class="muted">All your financial activities, together in one place.</p></div><button class="btn" id="newActivityBtn" type="button">＋ New transaction</button></div>
-<div class="activity-total-card"><div><span class="activity-total-label">TOTAL ACTIVITIES</span><strong id="activityTotal">0</strong><small>All recorded financial activities</small></div><span class="activity-total-icon" aria-hidden="true">✦</span></div>
+<div class="activity-total-card"><div><span class="activity-total-label">TOTAL ACTIVITIES</span><strong id="activityTotal">0</strong><small>All recorded financial activities</small></div><span class="activity-total-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg></span></div>
 <div class="activity-summary"><div class="activity-stat income-stat"><span>Income</span><strong id="activityIncome">TZS 0</strong><small>Total recorded income</small></div><div class="activity-stat expense-stat"><span>Expenses</span><strong id="activityExpenses">TZS 0</strong><small>Total recorded expenses</small></div></div>
 <div class="panel activity-panel"><div class="activity-toolbar"><div><h2>All Activities</h2><div class="muted" id="activityCount">Your complete financial history</div></div><div class="activity-filters" role="group" aria-label="Filter activities"><button class="activity-tab active" data-tx-filter="all" type="button">All</button><button class="activity-tab" data-tx-filter="income" type="button">Income</button><button class="activity-tab" data-tx-filter="expense" type="button">Expenses</button><button class="activity-tab" data-tx-filter="transfer" type="button">Transfers</button></div></div>
 <div class="activity-controls"><label class="activity-search"><span class="search-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></span><input id="activitySearch" type="search" placeholder="Search activities..." aria-label="Search activities"></label><select id="activityPeriod" aria-label="Filter by date"><option value="all">All dates</option><option value="today">Today</option><option value="week">This week</option><option value="month">This month</option><option value="year">This year</option></select></div>
@@ -509,7 +516,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <section class="page" id="budgets">
     <div class="budget-page-header">
       <div><div class="eyebrow">MY MONEY PLAN</div><h2>Budget</h2><p class="muted">Simamia bajeti zako kwa urahisi.</p></div>
-      <div class="budget-header-actions"><span class="budget-month-chip"><span aria-hidden="true">▦</span><span id="budgetCurrentMonth">This month</span></span><span class="budget-notification" aria-label="Budget notifications">♧</span></div>
+      <div class="budget-header-actions"><span class="budget-month-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 2v4m8-4v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z"/></svg><span id="budgetCurrentMonth">This month</span></span><span class="budget-notification" aria-label="Budget notifications"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></svg></span></div>
     </div>
     <div class="budget-hero">
       <div class="budget-hero-top"><span>Jumla ya Bajeti</span><span id="budgetPeriodLabel">This month</span></div>
@@ -533,7 +540,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     </div>
   </section>
   <section class="page" id="savings">
-    <div class="saving-page-header"><div><div class="eyebrow">YOUR FINANCIAL FUTURE</div><h1>Savings</h1><p class="muted">Build your future, one contribution at a time.</p></div><div class="saving-header-actions"><span class="saving-month"><span>▦</span><span id="savingCurrentMonth">This month</span></span><span class="saving-notification" aria-label="Notifications">♧</span></div></div>
+    <div class="saving-page-header"><div><div class="eyebrow">YOUR FINANCIAL FUTURE</div><h1>Savings</h1><p class="muted">Build your future, one contribution at a time.</p></div><div class="saving-header-actions"><span class="saving-month"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 2v4m8-4v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z"/></svg><span id="savingCurrentMonth">This month</span></span><span class="saving-notification" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></svg></span></div></div>
     <div class="saving-hero"><div class="saving-hero-orbit"></div><div class="saving-hero-label">TOTAL SAVINGS</div><strong id="totalSavedGoals">TZS 0</strong><p>Across all your savings goals</p><div class="saving-hero-divider"></div><div class="saving-hero-progress-label"><span>Overall progress</span><b id="savingOverallPercent">0%</b></div><div class="saving-hero-track"><span id="savingOverallProgress"></span></div><div class="saving-hero-foot"><span id="savingCompletedGoals">0 goals completed</span><span id="totalGoalTarget">TZS 0 target</span></div></div>
     <div class="saving-overview"><div class="saving-stat"><span>Goals in progress</span><strong id="activeGoalCount">0</strong><small>Goals you're working on</small></div><div class="saving-stat"><span>Remaining to reach goals</span><strong id="savingRemaining">TZS 0</strong><small>Across all active goals</small></div></div>
     <div class="saving-section-heading"><div><h2>Savings Goals</h2><p class="muted">Keep track of what you're saving for.</p></div><button class="btn" id="newGoalBtn" type="button">＋ Add goal</button></div>
@@ -583,7 +590,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <p class="more-footnote">My Finance is a manual record-keeping tool. It does not connect to banks or move real money.</p>
   </section>
   <section class="page" id="debts">
-    <div class="more-heading"><div><span class="more-kicker">FINANCIAL MANAGEMENT</span><h2>Debts &amp; Loans</h2><p>Track what you owe and what others owe you.</p></div><span class="more-heading-mark">↗</span></div>
+    <div class="more-heading"><div><span class="more-kicker">FINANCIAL MANAGEMENT</span><h2>Debts &amp; Loans</h2><p>Track what you owe and what others owe you.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7m-8 0h8v8"/></svg></span></div>
     <div class="activity-summary"><div class="activity-stat expense-stat"><span>You owe</span><strong id="debtsOwedTotal">TZS 0</strong><small>Outstanding balance</small></div><div class="activity-stat income-stat"><span>Owed to you</span><strong id="debtsLentTotal">TZS 0</strong><small>Outstanding balance</small></div></div>
     <div class="panel"><div class="panel-head"><div><h2>Your debt records</h2><div class="muted">Record repayments to keep outstanding balances up to date.</div></div><button class="btn" id="newDebtBtn" type="button">＋ Add debt</button></div><div id="debtRecords" class="dashboard-list"></div></div>
     <div class="panel saving-editor" id="debtEditor"><div class="panel-head"><div><h2 id="debtFormTitle">Add a debt or loan</h2><div class="muted">Enter the original amount and who it involves.</div></div><button class="btn secondary" id="cancelDebtEdit" type="button">Close</button></div>
@@ -591,7 +598,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     </div>
   </section>
   <section class="page" id="planned">
-    <div class="more-heading"><div><span class="more-kicker">PLAN AHEAD</span><h2>Planned Purchases</h2><p>Keep upcoming purchases and payments organised.</p></div><span class="more-heading-mark">◷</span></div>
+    <div class="more-heading"><div><span class="more-kicker">PLAN AHEAD</span><h2>Planned Purchases</h2><p>Keep upcoming purchases and payments organised.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg></span></div>
     <div class="activity-summary"><div class="activity-stat income-stat"><span>Planned items</span><strong id="plannedCount">0</strong><small>All upcoming plans</small></div><div class="activity-stat expense-stat"><span>Planned total</span><strong id="plannedTotal">TZS 0</strong><small>Uncompleted plans</small></div></div>
     <div class="panel"><div class="panel-head"><div><h2>Your plans</h2><div class="muted">Mark an item complete when you have recorded the actual expense.</div></div><button class="btn" id="newPlannedBtn" type="button">＋ Add plan</button></div><div id="plannedRecords" class="dashboard-list"></div></div>
     <div class="panel saving-editor" id="plannedEditor"><div class="panel-head"><div><h2 id="plannedFormTitle">Add a planned purchase</h2><div class="muted">This is a reminder only; it does not make a payment.</div></div><button class="btn secondary" id="cancelPlannedEdit" type="button">Close</button></div>
@@ -599,7 +606,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     </div>
   </section>
   <section class="page" id="categories">
-    <div class="more-heading"><div><span class="more-kicker">PERSONALISE YOUR RECORDS</span><h2>Categories</h2><p>Organise how you classify income and expenses.</p></div><span class="more-heading-mark">▦</span></div>
+    <div class="more-heading"><div><span class="more-kicker">PERSONALISE YOUR RECORDS</span><h2>Categories</h2><p>Organise how you classify income and expenses.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></span></div>
     <div class="panel"><div class="panel-head"><div><h2>Your categories</h2><div class="muted">Custom categories become available in transaction, budget and planned purchase forms.</div></div></div><form id="categoryForm"><div class="form-grid"><div class="field"><label for="newCategoryName">New category name</label><input id="newCategoryName" maxlength="35" required placeholder="e.g. Healthcare"></div><div class="field"><label for="newCategoryType">Category type</label><select id="newCategoryType"><option value="both">Income &amp; expenses</option><option value="income">Income only</option><option value="expense">Expense only</option></select></div></div><div class="form-actions"><button class="btn">＋ Add category</button></div></form><div id="categoryRecords" class="dashboard-list" style="margin-top:18px"></div></div>
   </section>
   <section class="page" id="help">
@@ -616,9 +623,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </section>
   <section class="page" id="settings"><div class="panel"><h2>Settings</h2><p class="muted">Personalise your workspace.</p><div class="form-grid"><div class="field"><label>Currency</label><select id="currency"><option value="TZS">Tanzanian Shilling (TZS)</option><option value="USD">US Dollar (USD)</option><option value="KES">Kenyan Shilling (KES)</option></select></div><div class="field"><label>Language</label><select id="language"><option>English</option><option>Kiswahili</option></select></div></div><div class="form-actions"><button class="btn" id="saveSettings">Save settings</button></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><div class="field" style="max-width:320px;margin:18px 0"><label for="themeMode">Appearance</label><select id="themeMode"><option value="adaptive">Adaptive (system)</option><option value="light">Light</option><option value="dark">Dark</option></select></div><button class="btn secondary" id="clearData">Clear all local data</button></div></section>
   <section class="page" id="aiassistant">
-    <div class="more-heading"><div><span class="more-kicker">YOUR PERSONAL MONEY COACH</span><h2>My Finance AI</h2><p>Ask questions and get guidance from your recorded financial summary.</p></div><span class="more-heading-mark">✦</span></div>
+    <div class="more-heading"><div><span class="more-kicker">YOUR PERSONAL MONEY COACH</span><h2>My Finance AI</h2><p>Ask questions and get guidance from your recorded financial summary.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg></span></div>
     <div class="panel mf-ai-panel">
-      <div class="mf-ai-intro"><span class="mf-ai-avatar">✦</span><div><b>My Finance AI</b><small>Powered by Neon AI Gateway · Private session</small></div><span class="mf-ai-status">● Ready</span></div>
+      <div class="mf-ai-intro"><span class="mf-ai-avatar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg></span><div><b>My Finance AI</b><small>Powered by Neon AI Gateway · Private session</small></div><span class="mf-ai-status">● Ready</span></div>
       <div class="mf-ai-notice">AI uses a limited summary of your recorded income, expenses, budgets and savings goals. It does not access bank accounts, passwords or payment details. AI answers can be imperfect; review important decisions carefully.</div>
       <div id="mfAiMessages" class="mf-ai-messages" aria-live="polite"><div class="mf-ai-message assistant"><b>Habari! 👋</b><p>Mimi ni msaidizi wako wa My Finance. Naweza kukusaidia kuchambua matumizi, kupanga bajeti na kuweka malengo ya akiba. Ungependa kujua nini kuhusu fedha zako?</p></div></div>
       <form id="mfAiForm" class="mf-ai-form"><textarea id="mfAiQuestion" rows="2" maxlength="1800" placeholder="Uliza kuhusu mapato, matumizi, bajeti au akiba yako..." required></textarea><button class="btn" id="mfAiSend" type="submit">Tuma swali ✦</button></form>
@@ -813,7 +820,7 @@ function renderSuggestions(){
  }
  summary.innerHTML='<div class="activity-stat income-stat"><span>Income this month</span><strong>'+money(inc)+'</strong><small>Recorded income</small></div><div class="activity-stat expense-stat"><span>Expenses this month</span><strong>'+money(exp)+'</strong><small>Recorded expenses</small></div><div class="activity-stat"><span>Remaining</span><strong>'+money(net)+'</strong><small>Income minus expenses</small></div>';
  if(period)period.textContent=now.toLocaleDateString(undefined,{month:'long',year:'numeric'});
- list.innerHTML=cards.map(c=>'<article class="suggestion-card '+(c.warning?'warning':'')+'"><span class="suggestion-icon">'+c.icon+'</span><div><b>'+esc(c.title)+'</b><p>'+esc(c.body)+'</p><span class="suggestion-tag">'+esc(c.tag)+'</span></div></article>').join('');
+ list.innerHTML=cards.map(c=>{const iconMap={'＋':'plus','◷':'clock','♡':'heart','▤':'receipt','↗':'arrowUp','↘':'arrowDown','◒':'chart','◎':'target'};return '<article class="suggestion-card '+(c.warning?'warning':'')+'"><span class="suggestion-icon">'+mfIcon(iconMap[c.icon]||'sparkles',19)+'</span><div><b>'+esc(c.title)+'</b><p>'+esc(c.body)+'</p><span class="suggestion-tag">'+esc(c.tag)+'</span></div></article>').join('');
 }
 function showPage(id){if(id==='insights')renderSuggestions();if(id==='budgets')renderBudgets();if(id==='savings')renderSavings();if(['debts','planned','categories','help'].includes(id))renderWorkspacePages();document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));let names={dashboard:"Good day. Here's your money.",transactions:"Activity",budgets:"Budgets",savings:"Savings goals",more:"More tools",reports:"Reports",insights:"Smart Suggestions",aiassistant:"My Finance AI",settings:"Settings",debts:"Debts & Loans",planned:"Planned Purchases",categories:"Categories",help:"Help & Support"};pageTitle.textContent=names[id]||"My Finance";}
 
