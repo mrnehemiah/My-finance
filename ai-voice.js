@@ -32,7 +32,7 @@
    });
   };
   new MutationObserver(addReadButtons).observe(messages,{childList:true,subtree:true});addReadButtons();
-  window.addEventListener('pagehide',()=>{recognition?.stop();speechSynthesis?.cancel?.();});
+  window.addEventListener('pagehide',()=>{recognition?.stop();window.speechSynthesis?.cancel?.();});
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
