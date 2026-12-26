@@ -3,13 +3,19 @@
  const boot=()=>{
   const page=document.getElementById('aiassistant'),messages=document.getElementById('mfAiMessages'),form=document.getElementById('mfAiForm'),question=document.getElementById('mfAiQuestion');
   if(!page||!messages||!form||page.dataset.phase2Ready)return;page.dataset.phase2Ready='1';
-  const userKey=()=> 'mf-ai-history:'+ (localStorage.getItem('myFinanceActiveUser')||'guest');
-  let conversations=[],activeId=null,saveTimer=null,selectedFiles=[];
-  try{conversations=JSON.parse(localStorage.getItem(userKey())||'[]');if(!Array.isArray(conversations))conversations=[];}catch(_){conversations=[];}
+  let conversations=[],activeId=null,saveTimer=null,selectedFiles=[],historyOwner=null;
+  const currentUserId=()=>window.myFinanceCurrentUser?.id||null;
+  const loadHistoryForUser=()=>{
+   const uid=currentUserId();if(!uid)return false;
+   if(historyOwner===uid)return true;
+   historyOwner=uid;conversations=[];activeId=null;
+   try{const parsed=JSON.parse(localStorage.getItem('mf-ai-history:'+uid)||'[]');if(Array.isArray(parsed))conversations=parsed;}catch(_){conversations=[];}
+   renderHistory();return true;
+  };
   const safe=(s)=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const id=()=> 'chat-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
   const snapshot=()=>[...messages.querySelectorAll('.mf-ai-message')].map(el=>({role:el.classList.contains('user')?'user':'assistant',text:el.innerText||''}));
-  const persist=()=>{if(!activeId)return;const items=snapshot();if(!items.length)return;const first=items.find(x=>x.role==='user')?.text||'New conversation';const entry={id:activeId,title:first.slice(0,64),updatedAt:new Date().toISOString(),items};const idx=conversations.findIndex(x=>x.id===activeId);if(idx>=0)conversations[idx]=entry;else conversations.unshift(entry);conversations=conversations.slice(0,50);try{localStorage.setItem(userKey(),JSON.stringify(conversations));}catch(_){ }renderHistory();};
+  const persist=()=>{if(!activeId||!loadHistoryForUser())return;const uid=currentUserId();if(!uid||uid!==historyOwner)return;const items=snapshot();if(!items.length)return;const first=items.find(x=>x.role==='user')?.text||'New conversation';const entry={id:activeId,title:first.slice(0,64),updatedAt:new Date().toISOString(),items};const idx=conversations.findIndex(x=>x.id===activeId);if(idx>=0)conversations[idx]=entry;else conversations.unshift(entry);conversations=conversations.slice(0,50);try{localStorage.setItem('mf-ai-history:'+uid,JSON.stringify(conversations));}catch(_){ }renderHistory();};
   const drawer=document.createElement('div');drawer.innerHTML='<div class="ai-history-scrim" data-ai-close></div><aside class="ai-history-drawer" role="dialog" aria-modal="true" aria-label="Chat history"><div class="ai-drawer-head"><h3>Chat history</h3><button class="ai-icon-btn" type="button" data-ai-close aria-label="Close history">×</button></div><button class="ai-new-chat" type="button" id="aiNewChat">＋ New chat</button><input class="ai-history-search" id="aiHistorySearch" type="search" placeholder="Search conversations…" aria-label="Search conversations"><div class="ai-history-list" id="aiHistoryList"></div><p class="ai-privacy-note">Conversation history is stored in this browser for this signed-in workspace.</p></aside>';
   document.body.appendChild(drawer);
   const close=()=>document.body.classList.remove('ai-history-open');
@@ -34,11 +40,14 @@
   question.placeholder='Message My Finance AI…';question.setAttribute('aria-label','Message My Finance AI');question.rows=1;
   question.addEventListener('input',()=>{question.style.height='auto';question.style.height=Math.min(question.scrollHeight,145)+'px';});
   const renderHistory=(filter='')=>{const list=document.getElementById('aiHistoryList');if(!list)return;const matches=conversations.filter(c=>c.title.toLowerCase().includes(filter.toLowerCase()));list.innerHTML=matches.length?matches.map(c=>'<button type="button" class="ai-history-item '+(c.id===activeId?'active':'')+'" data-chat-id="'+safe(c.id)+'"><b>'+safe(c.title)+'</b><small>'+new Date(c.updatedAt).toLocaleString()+'</small></button>').join(''):'<div class="ai-history-empty">No saved conversations yet.</div>';};
-  renderHistory();document.getElementById('aiHistorySearch').addEventListener('input',e=>renderHistory(e.target.value));
+  loadHistoryForUser();renderHistory();document.getElementById('aiHistorySearch').addEventListener('input',e=>renderHistory(e.target.value));
+  const authObserver=new MutationObserver(()=>{if(loadHistoryForUser()){const current=conversations.find(x=>x.id===activeId);if(!activeId&&current)activeId=current.id;renderHistory();}});
+  authObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('myfinance:cloud-loaded',()=>{loadHistoryForUser();renderHistory();});
   document.getElementById('aiHistoryList').addEventListener('click',e=>{const b=e.target.closest('[data-chat-id]');if(!b)return;const c=conversations.find(x=>x.id===b.dataset.chatId);if(!c)return;activeId=c.id;messages.innerHTML=(c.items||[]).map(x=>'<div class="mf-ai-message '+(x.role==='user'?'user':'assistant')+'"><p>'+safe(x.text)+'</p></div>').join('');close();renderHistory();messages.scrollTop=messages.scrollHeight;});
   const startNew=()=>{persist();activeId=id();messages.innerHTML='<div class="mf-ai-message assistant"><b>Karibu tena! ✨</b><p>Nipo hapa kukusaidia kuelewa mwenendo wa fedha zako, kupanga bajeti na kufuatilia malengo yako. Ungependa tuanze na nini?</p></div>';question.value='';question.style.height='auto';renderHistory();close();question.focus();};
   document.getElementById('aiNewChat').addEventListener('click',startNew);top.querySelector('#aiNewChatTop').addEventListener('click',startNew);
-  if(!activeId)activeId=id();
+  if(loadHistoryForUser()&&!activeId)activeId=id();
   const observer=new MutationObserver(()=>{clearTimeout(saveTimer);saveTimer=setTimeout(persist,500);});
   observer.observe(messages,{childList:true,subtree:true,characterData:true});
   form.addEventListener('submit',()=>{if(!activeId)activeId=id();setTimeout(persist,900);});
