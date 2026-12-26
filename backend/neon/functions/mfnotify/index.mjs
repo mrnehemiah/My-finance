@@ -167,7 +167,28 @@ function createSmtpChannel(socket) {
  socket.on('data',chunk=>{buffer+=chunk.toString('utf8');flush()});socket.on('error',fail);socket.on('close',()=>fail(new Error('Gmail SMTP connection closed unexpectedly.')));socket.setTimeout(15000,()=>{const e=new Error('Gmail SMTP timed out.');fail(e);socket.destroy(e)});
  return {read:()=>new Promise((resolve,reject)=>{waiters.push({resolve,reject});flush()}),write:value=>socket.write(value)};
 }
-async function sendGmailSmtp({to,subject,text}){
+const EMAIL_TEMPLATES = {
+ money:{label:'Money update',eyebrow:'MONEY ACTIVITY',accent:'#d63391',intro:'A new money activity has been recorded in My Finance.'},
+ budget:{label:'Budget alert',eyebrow:'BUDGET MONITOR',accent:'#8b45c8',intro:'There is an update about one of your budgets.'},
+ debts:{label:'Debt & loan reminder',eyebrow:'DEBTS & LOANS',accent:'#b45309',intro:'There is an update about a debt or loan you are tracking.'},
+ payments:{label:'Planned payment reminder',eyebrow:'PAYMENT PLANNING',accent:'#8b45c8',intro:'A planned payment in My Finance needs your attention.'},
+ goals:{label:'Savings goal update',eyebrow:'SAVINGS GOALS',accent:'#15966b',intro:'Your savings goal has a new milestone or reminder.'},
+ ai:{label:'AI financial insight',eyebrow:'AI INSIGHT',accent:'#7438c8',intro:'Your My Finance assistant has prepared a financial insight.'},
+ reports:{label:'Financial report',eyebrow:'FINANCIAL REPORT',accent:'#7438c8',intro:'Your requested or scheduled financial report is ready.'},
+ security:{label:'Security notice',eyebrow:'ACCOUNT SECURITY',accent:'#c2414b',intro:'There is an important security update for your account.'}
+};
+function emailEscape(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function buildNotificationEmail({title,text,type,priority,createdAt}){
+ const key=Object.prototype.hasOwnProperty.call(EMAIL_TEMPLATES,type)?type:'money';
+ const tpl=EMAIL_TEMPLATES[key],safeTitle=emailEscape(title),safeText=emailEscape(text).replace(/\r\n|\r|\n/g,'<br>');
+ const date=createdAt&&Number.isFinite(Date.parse(createdAt))?new Date(createdAt).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Dar_es_Salaam'}):new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Dar_es_Salaam'});
+ const priorityLabel=String(priority||'normal').toLowerCase()==='critical'?'Critical':String(priority||'normal').toLowerCase()==='high'?'Important':'Information';
+ const url='https://mrnehemiah.github.io/My-finance/';
+ const plain=[tpl.label,'My Finance',title,text,'Priority: '+priorityLabel,'Date: '+date,'Open My Finance: '+url,'You receive this email because email notifications are enabled in your My Finance preferences.'].join('\n\n');
+ const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head><body style="margin:0;padding:0;background:#f7f2fa;font-family:Arial,Helvetica,sans-serif;color:#30243a;"><div style="display:none;max-height:0;overflow:hidden;opacity:0;">'+safeTitle+' — My Finance notification</div><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f7f2fa;padding:28px 12px;"><tr><td align="center"><table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid #eee3f2;border-radius:20px;overflow:hidden;"><tr><td align="center" style="padding:27px 24px;background:linear-gradient(115deg,#e83e9b,#7438c8);color:#ffffff;"><div style="font-size:25px;font-weight:800;letter-spacing:-.7px;">My Finance</div><div style="font-size:10px;letter-spacing:2px;margin-top:7px;color:#fbeafa;">YOUR PERSONAL FINANCE ASSISTANT</div></td></tr><tr><td style="padding:30px 28px 12px;"><div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:'+tpl.accent+';">'+tpl.eyebrow+'</div><h1 style="font-size:23px;line-height:1.3;margin:10px 0 12px;color:#30243a;">'+safeTitle+'</h1><p style="font-size:14px;line-height:1.7;color:#6e6278;margin:0 0 19px;">'+tpl.intro+'</p><div style="border:1px solid #eee3f2;border-left:4px solid '+tpl.accent+';border-radius:12px;padding:17px;background:#fdfbfe;font-size:14px;line-height:1.7;color:#40344a;overflow-wrap:anywhere;">'+safeText+'</div><table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-top:18px;"><tr><td style="padding:7px 10px;border-radius:20px;background:#f3eafa;color:#68418a;font-size:11px;font-weight:700;">'+priorityLabel+'</td><td style="padding-left:10px;color:#887d90;font-size:11px;">'+emailEscape(date)+'</td></tr></table><table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:24px 0 12px;"><tr><td align="center" bgcolor="#8b45c8" style="border-radius:11px;background:linear-gradient(110deg,#e83e9b,#7438c8);"><a href="'+url+'" style="display:inline-block;padding:13px 22px;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;">Open My Finance</a></td></tr></table><p style="font-size:11px;line-height:1.6;color:#8a7e91;margin:15px 0 8px;">This message is an update from your manually maintained My Finance workspace. It does not initiate a payment or move money.</p></td></tr><tr><td align="center" style="padding:18px 24px;background:#faf6fc;border-top:1px solid #eee3f2;color:#887d90;font-size:10px;line-height:1.7;">My Finance · Personal Finance Management<br>You received this email because email notifications are enabled in your preferences.<br><a href="'+url+'" style="color:#7438c8;text-decoration:underline;">Notification preferences</a></td></tr></table></td></tr></table></body></html>';
+ return {plain,html};
+}
+async function sendGmailSmtp({to,subject,text,type,priority,createdAt}){
  const username=String(process.env.GMAIL_USER||'').trim(),appPassword=String(process.env.GMAIL_APP_PASSWORD||'').replace(/\s+/g,''),fromHeader=String(process.env.EMAIL_FROM||'').replace(/[\r\n]/g,' ').trim();
  if(!username||!appPassword||!fromHeader)throw new Error('Gmail SMTP credentials are not configured.');
  const socket=tlsConnect({host:'smtp.gmail.com',port:465,servername:'smtp.gmail.com',rejectUnauthorized:true}),channel=createSmtpChannel(socket);
@@ -175,8 +196,9 @@ async function sendGmailSmtp({to,subject,text}){
   await new Promise((resolve,reject)=>{socket.once('secureConnect',resolve);socket.once('error',reject)});
   const expect=async(command,accepted)=>{if(command)channel.write(command+'\r\n');const response=await channel.read(),code=Number(response.slice(0,3));if(!accepted.includes(code))throw new Error('Gmail SMTP rejected a command ('+code+').');return response};
   await expect(null,[220]);await expect('EHLO myfinance.local',[250]);await expect('AUTH LOGIN',[334]);await expect(Buffer.from(username).toString('base64'),[334]);await expect(Buffer.from(appPassword).toString('base64'),[235]);await expect('MAIL FROM:<'+username+'>',[250]);await expect('RCPT TO:<'+to+'>',[250,251]);await expect('DATA',[354]);
-  const encodedSubject='=?UTF-8?B?'+Buffer.from(subject,'utf8').toString('base64')+'?=',encodedBody=Buffer.from(text,'utf8').toString('base64').match(/.{1,76}/g)?.join('\r\n')||'';
-  const message=['From: '+fromHeader,'To: '+to,'Subject: '+encodedSubject,'MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',encodedBody].join('\r\n').replace(/(^|\r\n)\./g,'$1..');
+  const encodedSubject='=?UTF-8?B?'+Buffer.from(subject,'utf8').toString('base64')+'?=',email=buildNotificationEmail({title:subject,text,type,priority,createdAt}),boundary='mf_'+crypto.randomUUID().replace(/-/g,'');
+  const encodePart=value=>Buffer.from(value,'utf8').toString('base64').match(/.{1,76}/g)?.join('\r\n')||'';
+  const message=['From: '+fromHeader,'To: '+to,'Subject: '+encodedSubject,'MIME-Version: 1.0','Content-Type: multipart/alternative; boundary="'+boundary+'"','','--'+boundary,'Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',encodePart(email.plain),'--'+boundary,'Content-Type: text/html; charset=UTF-8','Content-Transfer-Encoding: base64','',encodePart(email.html),'--'+boundary+'--'].join('\r\n').replace(/(^|\r\n)\./g,'$1..');
   channel.write(message+'\r\n.\r\n');const sent=await channel.read();if(Number(sent.slice(0,3))!==250)throw new Error('Gmail SMTP did not accept the message.');await expect('QUIT',[221]);return true;
  }finally{socket.end()}
 }
@@ -250,11 +272,11 @@ async function handle(request) {
     if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD || !process.env.EMAIL_FROM) return json({ error: 'Gmail SMTP is not configured yet.' }, 503, headers);
     const email=typeof claims.email==='string'?claims.email:'',verified=claims.email_verified===true||claims.emailVerified===true;
     if(!verified||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:'A verified account email is required.'},403,headers);
-    const body=await readJson(request,4096),subject=String(body.title||'My Finance update').replace(/[\r\n]/g,' ').slice(0,120),text=String(body.body||'You have a new financial update.').slice(0,3000);
+    const body=await readJson(request,4096),subject=String(body.title||'My Finance update').replace(/[\r\n]/g,' ').slice(0,120),text=String(body.body||'You have a new financial update.').slice(0,3000),type=['money','budget','debts','payments','goals','ai','reports','security'].includes(body.type)?body.type:'money',priority=['low','normal','high','critical'].includes(body.priority)?body.priority:'normal',createdAt=typeof body.createdAt==='string'?body.createdAt:null;
     const reservation=await dataRequest('rpc/reserve_my_finance_notification_email_slot',token,'POST',{}),reservationId=typeof reservation==='string'?reservation:Array.isArray(reservation)?reservation[0]:null;
     if(!reservationId)return json({error:'Email rate limit reached. Try again later.'},429,{...headers,'Retry-After':'3600'});
     try{
-      await sendGmailSmtp({to:email,subject,text});
+      await sendGmailSmtp({to:email,subject,text,type,priority,createdAt});
       await dataRequest('my_finance_notification_email_log',token,'PATCH',{status:'sent',provider_message_id:null},{id:`eq.${reservationId}`},'return=minimal');
     }catch(error){
       try{await dataRequest('my_finance_notification_email_log',token,'PATCH',{status:'failed',provider_message_id:null},{id:`eq.${reservationId}`},'return=minimal')}catch(logError){console.error('[mfnotify] Could not update email delivery log',logError?.message||logError)}
