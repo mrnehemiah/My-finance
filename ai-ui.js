@@ -139,9 +139,8 @@
      const prepared=await fetch(ATTACH_API_URL+'/attachments/upload-url',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({fileName:file.name,contentType,sizeBytes:file.size}),cache:'no-store'});
      const info=await prepared.json().catch(()=>({}));if(!prepared.ok)throw new Error(info.error||'Imeshindikana kuandaa upakiaji wa '+file.name);
      const uploaded=await fetch(info.uploadUrl,{method:'PUT',headers:info.headers,body:file});if(!uploaded.ok)throw new Error('Faili '+file.name+' halikuweza kupakiwa.');
-     const base=window.myFinanceDataApiUrl,headers=await aiHeaders('return=minimal');
-     const saved=await fetch(base+'/ai_attachments',{method:'POST',headers,body:JSON.stringify({id:info.id,object_key:info.key,file_name:file.name,content_type:info.contentType,size_bytes:file.size,status:'ready'}),cache:'no-store'});
-     if(!saved.ok)throw new Error('Faili limepakiwa lakini taarifa zake hazijahifadhiwa. Jaribu tena.');
+     const completed=await fetch(ATTACH_API_URL+'/attachments/complete',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id:info.id}),cache:'no-store'});
+     const completion=await completed.json().catch(()=>({}));if(!completed.ok)throw new Error(completion.error||'Faili halikukamilika kuhifadhiwa.');
      names.push(file.name);selectedFiles=selectedFiles.filter(x=>x!==file);renderSelected();
     }
     selectedFiles=[];renderSelected();picker.value='';attachmentNote.hidden=false;attachmentNote.textContent='Faili '+names.length+' yamehifadhiwa. AI inachambua maudhui yake.';
