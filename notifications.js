@@ -18,4 +18,8 @@ $('nmark').onclick=()=>{get().forEach(x=>x.read=true);persist();render()};docume
 const original=window.showPage;window.showPage=function(id){if(id==='notifications')render();return original(id)};
 window.addEventListener('myfinance:data-changed',()=>{if(page.classList.contains('active'))render()});
 window.myFinanceRenderNotifications=render;
+let touchStartX=0,touchStartY=0;
+$('nlist').addEventListener('touchstart',e=>{const card=e.target.closest('[data-nid]');if(!card)return;touchStartX=e.changedTouches[0].clientX;touchStartY=e.changedTouches[0].clientY;},{passive:true});
+$('nlist').addEventListener('touchend',e=>{const card=e.target.closest('[data-nid]');if(!card)return;const dx=e.changedTouches[0].clientX-touchStartX,dy=e.changedTouches[0].clientY-touchStartY;if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy))return;const id=card.dataset.nid,n=get().find(x=>String(x.id)===id);if(!n)return;if(dx<0){const i=get().indexOf(n);undo={item:n,index:i};get().splice(i,1);persist();render();$('nundo').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('nundo').classList.remove('show'),7000)}else{n.read=true;persist();render()}},{passive:true});
+window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{state=JSON.parse(e.newValue);if(page.classList.contains('active'))render()}catch(_){}}});
 })();
