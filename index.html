@@ -792,7 +792,7 @@ function showAvatarPhoto(url, initials){
 async function refreshProfilePhoto(user){
   if(!user?.id)return;
   const name=user.name||user.displayName||user.user_metadata?.full_name||user.user_metadata?.name||"My Profile";
-  const initials=name.split(/\\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase()||"MF";
+  const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase()||"MF";
   const raw=localStorage.getItem("myFinancePrototypeV1:"+user.id);
   const data=raw?JSON.parse(raw):{};
   let photoUrl=user.image||user.image_url||user.avatar_url||user.picture||user.user_metadata?.avatar_url||user.user_metadata?.picture||user.user_metadata?.image||"";
@@ -834,7 +834,7 @@ avatarPicker.addEventListener("change",async()=>{
     current.profilePhotoKey=uploadInfo.key;
     localStorage.setItem(storageKey,JSON.stringify(current));
     const name=window.myFinanceCurrentUser?.name||window.myFinanceCurrentUser?.user_metadata?.name||"My Profile";
-    const initials=name.split(/\\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase()||"MF";
+    const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase()||"MF";
     showAvatarPhoto(URL.createObjectURL(image),initials);
     window.dispatchEvent(new CustomEvent("myfinance:data-changed"));
     alert("Profile photo updated successfully.");
@@ -900,7 +900,7 @@ function enterWorkspace(user) {
   const profileName = user.name || user.displayName || user.user_metadata?.full_name || user.user_metadata?.name || "My Profile";
   const profileEmail = user.email || "Personal account";
   const profilePhoto = user.image || user.image_url || user.avatar_url || user.picture || user.user_metadata?.avatar_url || user.user_metadata?.picture || user.user_metadata?.image || "";
-  const initials = profileName.split(/\\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase() || "MF";
+  const initials = profileName.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase() || "MF";
   const sidebarAvatar = document.getElementById("sidebarAvatar");
   const homeAvatar = document.getElementById("homeProfileAvatar");
   document.getElementById("sidebarUserEmail").textContent = profileEmail;
