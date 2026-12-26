@@ -316,6 +316,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .mf-sidebar .nav button{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;min-width:0;min-height:49px;padding:10px 13px;gap:13px;text-align:left;white-space:normal;font-size:13px;color:#eadff1}
 .mf-sidebar .nav button.active{color:#fff}
 
+
+.mf-profile-avatar,.mf-profile-mark{overflow:hidden;position:relative}
+.mf-profile-avatar img,.mf-profile-mark img{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}
+.mf-profile-avatar.has-photo,.mf-profile-mark.has-photo{padding:0}
+
 </style>
 </head>
 <body>
@@ -342,7 +347,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <aside class="mf-sidebar" id="mfSidebar" aria-label="Main sidebar" aria-hidden="true">
   <button class="mf-sidebar-close" id="sidebarClose" type="button" aria-label="Close navigation">×</button>
   <button class="mf-profile-card" id="profileOpen" type="button">
-    <span class="mf-profile-avatar">MF</span>
+    <span class="mf-profile-avatar" id="sidebarAvatar">MF</span>
     <span class="mf-profile-copy"><strong>My Profile</strong><small id="sidebarUserEmail">Personal account</small></span>
     <span class="mf-profile-chevron">›</span>
   </button>
@@ -367,7 +372,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <section class="page active" id="dashboard">
     <div class="mf-home-heading">
       <div class="mf-home-identity"><div class="mf-brand-line"><span class="mf-brand-symbol">M</span><strong>My Finance</strong></div><div class="mf-eyebrow">YOUR PERSONAL FINANCE</div><h2 id="welcomeHeading">Your money at a glance</h2><p>Everything important about your finances, in one place.</p></div>
-      <span class="mf-profile-mark" aria-label="My Finance profile">MF</span>
+      <span class="mf-profile-mark" id="homeProfileAvatar" aria-label="My Finance profile">MF</span>
     </div>
     <section class="mf-balance-card" aria-label="Total balance">
       <div class="mf-balance-top"><span>TOTAL BALANCE</span><span class="mf-balance-orb" aria-hidden="true">✦</span></div>
@@ -744,6 +749,25 @@ function enterWorkspace(user) {
     return;
   }
   document.getElementById("signedInAs").textContent = user.email || user.name || "Signed in";
+  const profileName = user.name || user.displayName || user.user_metadata?.full_name || user.user_metadata?.name || "My Profile";
+  const profileEmail = user.email || "Personal account";
+  const profilePhoto = user.image || user.image_url || user.avatar_url || user.picture || user.user_metadata?.avatar_url || user.user_metadata?.picture || user.user_metadata?.image || "";
+  const initials = profileName.split(/\\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase() || "MF";
+  const sidebarAvatar = document.getElementById("sidebarAvatar");
+  const homeAvatar = document.getElementById("homeProfileAvatar");
+  document.getElementById("sidebarUserEmail").textContent = profileEmail;
+  document.querySelector(".mf-profile-copy strong").textContent = profileName;
+  [sidebarAvatar,homeAvatar].forEach(node=>{
+    if(!node)return;
+    node.textContent=initials;
+    node.classList.remove("has-photo");
+    if(profilePhoto && /^https:\\/\\//i.test(profilePhoto)){
+      const img=document.createElement("img");
+      img.src=profilePhoto;img.alt=profileName+" profile photo";img.referrerPolicy="no-referrer";
+      img.onerror=()=>{img.remove();node.textContent=initials;node.classList.remove("has-photo")};
+      node.textContent="";node.appendChild(img);node.classList.add("has-photo");
+    }
+  });
   gate.hidden = true;
   document.body.classList.remove("auth-locked");
   startCloudSync();
