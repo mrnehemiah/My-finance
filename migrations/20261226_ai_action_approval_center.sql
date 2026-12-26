@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS public.ai_action_proposals (
 );
 
 -- Keep workspace timestamps current so optimistic action previews detect ordinary cloud-sync edits.
-CREATE OR REPLACE FUNCTION public.mf_touch_workspace_updated_at() RETURNS trigger LANGUAGE plpgsql SET search_path=public,pg_temp AS $ BEGIN NEW.updated_at:=clock_timestamp(); RETURN NEW; END $;
+CREATE OR REPLACE FUNCTION public.mf_touch_workspace_updated_at() RETURNS trigger LANGUAGE plpgsql SET search_path=public,pg_temp AS $mf$ BEGIN NEW.updated_at:=clock_timestamp(); RETURN NEW; END $mf$;
 DROP TRIGGER IF EXISTS trg_mf_workspace_updated_at ON public.my_finance_user_data;
 CREATE TRIGGER trg_mf_workspace_updated_at BEFORE UPDATE ON public.my_finance_user_data FOR EACH ROW EXECUTE FUNCTION public.mf_touch_workspace_updated_at();
 REVOKE ALL ON FUNCTION public.mf_touch_workspace_updated_at() FROM PUBLIC;
