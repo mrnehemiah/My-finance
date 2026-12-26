@@ -51,7 +51,8 @@
    const section=el('mfActionSection').value,operation=el('mfActionOperation').value,id=el('mfActionRecordId').value.trim(),arr=[...(Array.isArray(workspace[section])?workspace[section]:[])];
    if(!sections.includes(section))throw new Error('Sehemu haijaruhusiwa.');
    let record=null,index=-1;
-   if(operation!=='delete'||id){if(operation!=='add'&&!id)throw new Error('Weka ID au jina la rekodi.');if(operation!=='add'){index=arr.findIndex(x=>identity(section,x)===id);if(index<0)throw new Error('Rekodi haikupatikana. Sasisha data kisha jaribu tena.');record=arr[index];}}
+   if(operation!=='add'&&!id)throw new Error('Weka ID au jina la rekodi.');
+   if(operation!=='add'){index=arr.findIndex(x=>identity(section,x)===id);if(index<0)throw new Error('Rekodi haikupatikana. Sasisha data kisha jaribu tena.');record=arr[index];}
    if(operation==='add'||operation==='update'){
     try{record=JSON.parse(el('mfActionJson').value);}catch(_){throw new Error('JSON ya rekodi si sahihi.');}
     if(!record||typeof record!=='object'||Array.isArray(record))throw new Error('Data ya rekodi lazima iwe JSON object.');
@@ -64,6 +65,7 @@
   };
   const jsonBlock=x=>'<pre>'+esc(JSON.stringify(x,null,2))+'</pre>';
   el('mfActionOperation').addEventListener('change',()=>{const del=el('mfActionOperation').value==='delete',add=el('mfActionOperation').value==='add';el('mfActionJsonLabel').hidden=del;el('mfActionRecordLabel').hidden=add;preview.hidden=true;create.hidden=true;});
+  ['mfActionName','mfActionSection','mfActionOperation','mfActionRecordId','mfActionJson','mfActionSummary'].forEach(id=>{el(id).addEventListener('input',()=>{afterPreview=null;preview.hidden=true;create.hidden=true;});el(id).addEventListener('change',()=>{afterPreview=null;preview.hidden=true;create.hidden=true;});});
   el('mfActionPreview').addEventListener('click',async()=>{
    setStatus('Ninasoma workspace ya sasa…');create.hidden=true;preview.hidden=true;
    if(!await loadWorkspace())return;
