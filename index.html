@@ -1268,17 +1268,6 @@ function enterWorkspace(user) {
   hideAuthGate();
   document.body.classList.remove("auth-locked");
   const userId=String(user.id);
-  const pendingSignupKey="myFinanceSignupPreferences:"+String(user.email||"").trim().toLowerCase();
-  try{
-    const pendingSignup=localStorage.getItem(pendingSignupKey);
-    if(pendingSignup){
-      const prefs=JSON.parse(pendingSignup);
-      state.language=prefs.language||state.language||"Kiswahili";
-      state.currency=prefs.currency||state.currency||"TZS";
-      state.onboardingPreferences={primaryGoal:prefs.primaryGoal||"Kuweka akiba",responseStyle:prefs.responseStyle||"Mwongozo wa hatua kwa hatua",notifications:prefs.notifications!==false,completedAt:new Date().toISOString()};
-      localStorage.removeItem(pendingSignupKey);
-    }
-  }catch(error){console.warn("Could not apply saved sign-up preferences:",error);}
   const activeId=localStorage.getItem("myFinanceActiveUser");
   if(activeId!==userId){
     localStorage.setItem("myFinanceActiveUser",userId);
@@ -1299,6 +1288,19 @@ function enterWorkspace(user) {
     render();
     window.myFinanceApplyLanguage?.(state.language);
   }
+  const pendingSignupKey="myFinanceSignupPreferences:"+String(user.email||"").trim().toLowerCase();
+  try{
+    const pendingSignup=localStorage.getItem(pendingSignupKey);
+    if(pendingSignup){
+      const prefs=JSON.parse(pendingSignup);
+      state.language=prefs.language||state.language||"Kiswahili";
+      state.currency=prefs.currency||state.currency||"TZS";
+      state.onboardingPreferences={primaryGoal:prefs.primaryGoal||"Kuweka akiba",responseStyle:prefs.responseStyle||"Mwongozo wa hatua kwa hatua",notifications:prefs.notifications!==false,completedAt:new Date().toISOString()};
+      localStorage.removeItem(pendingSignupKey);
+      localStorage.setItem(KEY,JSON.stringify(state));
+      window.myFinanceApplyLanguage?.(state.language);
+    }
+  }catch(error){console.warn("Could not apply saved sign-up preferences:",error);}
   document.getElementById("signedInAs").textContent = user.email || user.name || "Signed in";
   const profileName = user.name || user.displayName || user.user_metadata?.full_name || user.user_metadata?.name || "My Profile";
   const profileEmail = user.email || "Personal account";
