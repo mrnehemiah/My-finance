@@ -115,6 +115,36 @@ main{padding:32px clamp(18px,4vw,58px);max-width:1500px}
 @media(max-width:520px){.home-welcome{align-items:flex-start}.home-chip{font-size:10px}.quick-action{padding:10px 8px}}
 
 
+/* Home dashboard additions */
+.home-quick-panel{padding:20px}
+.home-section-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:var(--soft-purple);color:var(--purple)}
+.home-quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.home-action{min-width:0;display:flex;align-items:center;gap:10px;text-align:left;padding:13px 11px;border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--ink);transition:transform .18s,border-color .18s,box-shadow .18s}
+.home-action:hover{transform:translateY(-2px);border-color:#c89be5;box-shadow:0 8px 20px #54246b12}
+.home-action-icon{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:12px;background:var(--soft-purple);color:var(--purple)}
+.home-action-icon.income{background:#e4f6ee;color:#21865c}.home-action-icon.expense{background:var(--soft-pink);color:var(--pink)}
+.home-action b,.home-action small{display:block}.home-action b{font-size:12px}.home-action small{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.35}
+.home-action-arrow{margin-left:auto;color:var(--muted);font-size:23px}
+.home-health-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.home-health-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.home-health-metric{padding:13px 11px;border:1px solid var(--line);border-radius:14px;background:var(--bg);min-width:0}
+.home-health-metric span,.home-health-metric small{display:block;color:var(--muted);font-size:10px}
+.home-health-metric b{display:block;font-size:clamp(13px,1.6vw,18px);letter-spacing:-.4px;margin:7px 0 3px;overflow-wrap:anywhere}
+.home-health-metric small{line-height:1.35}
+.home-alert-count{min-width:29px;height:29px;padding:0 8px;display:grid;place-items:center;border-radius:99px;background:var(--soft-pink);color:var(--pink);font-size:12px;font-weight:850}
+.home-alert-list{display:grid;gap:8px}
+.home-alert-item{display:flex;align-items:flex-start;gap:10px;padding:10px 11px;border-radius:13px;background:var(--bg);border:1px solid var(--line)}
+.home-alert-item>span:first-child{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:9px;background:var(--soft-pink);color:var(--pink)}
+.home-alert-item b{display:block;font-size:11px}.home-alert-item small{display:block;color:var(--muted);font-size:10px;margin-top:2px;line-height:1.4}
+.home-alert-empty{padding:18px 12px;text-align:center;border:1px dashed var(--line);border-radius:13px;color:var(--muted);font-size:12px}
+.home-ai-promo{display:flex;align-items:center;gap:15px;padding:20px;background:linear-gradient(115deg,var(--soft-pink),var(--soft-purple))}
+.home-ai-symbol{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(135deg,#e83e9b,#7438c8);color:#fff;box-shadow:0 8px 20px #9b45b533}
+.home-ai-copy{flex:1;min-width:0}.home-ai-copy h2{margin:3px 0;font-size:17px}.home-ai-copy p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+.home-ai-button{white-space:nowrap}
+@media(max-width:1000px){.home-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.home-health-grid{grid-template-columns:1fr}.home-health-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.home-quick-actions{gap:8px}.home-action{padding:10px 8px;gap:8px}.home-action-icon{width:34px;height:34px;flex-basis:34px}.home-action b{font-size:11px}.home-action small{font-size:9px}.home-action-arrow{font-size:19px}.home-health-metric{padding:11px 8px}.home-ai-promo{align-items:flex-start;flex-wrap:wrap}.home-ai-copy{flex-basis:calc(100% - 70px)}.home-ai-button{margin-left:67px}}
+:root[data-theme="dark"] .home-action-icon.income{background:#234a3b;color:#8de0b5}
 /* Activity page */
 .activity-intro{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:2px 0 18px}.activity-intro h2{font-size:21px;letter-spacing:-.7px;margin:4px 0}.activity-intro p{margin:0}
 .activity-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:17px}.activity-stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px 19px;box-shadow:var(--shadow);min-width:0}.activity-stat span,.activity-stat small{display:block;color:var(--muted);font-size:12px}.activity-stat strong{display:block;font-size:clamp(17px,2vw,24px);letter-spacing:-.7px;margin:7px 0 3px;overflow-wrap:anywhere}.income-stat strong{color:#c52e86}.expense-stat strong{color:#8853c8}
@@ -468,6 +498,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         <article class="mf-summary-card mf-expense-card"><div class="mf-summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10m-8 0h8V9"/></svg></div><span>Total Expenses</span><b id="homeMonthExpenses">TZS 0</b><small>This month</small></article>
       </div>
     </section>
+    <section class="panel mf-section home-quick-panel" aria-labelledby="homeQuickTitle">
+      <div class="mf-section-heading"><div><h2 id="homeQuickTitle">Quick Actions</h2><p>Record and organise your money quickly</p></div><span class="home-section-icon">${mfIcon("zap",20)}</span></div>
+      <div class="home-quick-actions">
+        <button type="button" class="home-action" data-home-action="income"><span class="home-action-icon income">${mfIcon("arrowDownLeft",20)}</span><span><b>Add Income</b><small>Record money received</small></span><span class="home-action-arrow">›</span></button>
+        <button type="button" class="home-action" data-home-action="expense"><span class="home-action-icon expense">${mfIcon("arrowUpRight",20)}</span><span><b>Add Expense</b><small>Record money spent</small></span><span class="home-action-arrow">›</span></button>
+        <button type="button" class="home-action" data-home-action="debt"><span class="home-action-icon">${mfIcon("handCoins",20)}</span><span><b>Add Debt / Loan</b><small>Track money owed</small></span><span class="home-action-arrow">›</span></button>
+        <button type="button" class="home-action" data-home-action="planned"><span class="home-action-icon">${mfIcon("calendarClock",20)}</span><span><b>Plan a Payment</b><small>Remember what is due</small></span><span class="home-action-arrow">›</span></button>
+      </div>
+    </section>
     <section class="panel mf-chart-panel mf-section">
       <div class="mf-section-heading"><div><h2>Financial Overview</h2><p>Compare income and expenses over time</p></div></div>
       <div class="mf-chart-toolbar" role="group" aria-label="Chart period">
@@ -497,6 +536,21 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <section class="panel mf-section dashboard-panel"><div class="mf-section-heading"><div><h2>Debts &amp; Loans</h2><p>Money you owe and money owed to you</p></div><button class="mf-text-link" id="addDebtBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14m-7-7h14"/></svg> Add</button></div><div class="dashboard-mini-stats"><div class="dashboard-mini-stat"><small>You owe</small><b id="debtOwedTotal">TZS 0</b></div><div class="dashboard-mini-stat"><small>Owed to you</small><b id="debtLentTotal">TZS 0</b></div></div><div class="dashboard-list" id="debtPreview"></div></section>
       <section class="panel mf-section dashboard-panel"><div class="mf-section-heading"><div><h2>Upcoming Payments</h2><p>Payments coming due</p></div><button class="mf-text-link" id="addPaymentBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14m-7-7h14"/></svg> Add</button></div><div class="dashboard-list" id="paymentPreview"></div></section>
     </div>
+    <div class="home-health-grid">
+      <section class="panel mf-section home-health-panel">
+        <div class="mf-section-heading"><div><h2>Financial Health</h2><p>A quick view of this month's recorded finances</p></div><span class="home-section-icon">${mfIcon("heartPulse",20)}</span></div>
+        <div id="homeHealthMetrics" class="home-health-metrics"></div>
+      </section>
+      <section class="panel mf-section home-alert-panel">
+        <div class="mf-section-heading"><div><h2>Financial Alerts</h2><p>Items that may need your attention</p></div><span class="home-alert-count" id="homeAlertCount">0</span></div>
+        <div id="homeFinancialAlerts" class="home-alert-list"></div>
+      </section>
+    </div>
+    <section class="panel mf-section home-ai-promo">
+      <div class="home-ai-symbol">${mfIcon("sparkles",25)}</div>
+      <div class="home-ai-copy"><span class="more-kicker">YOUR PERSONAL MONEY COACH</span><h2>My Finance AI</h2><p>Ask questions and get insights based on your recorded income, expenses, budgets and savings goals.</p></div>
+      <button type="button" class="btn home-ai-button" data-home-action="ai">Ask AI <span aria-hidden="true">→</span></button>
+    </section>
     <section class="panel mf-section dashboard-panel">
       <div class="mf-section-heading"><div><h2>Financial Insights</h2><p>Suggestions based on your own records</p></div><span class="mf-insight-pill">Smart insights</span></div>
       <div id="financialInsights"></div>
@@ -662,6 +716,15 @@ function renderAdvancedDashboard(){
  let insight=inc===0&&exp===0?'Add income and expense records to unlock your monthly financial insights.':inc===0?'You have expenses recorded this month but no income recorded yet.':net<0?'Your recorded spending is higher than your income this month. Review your budgets and upcoming payments.':rate>=80?'Most of this month’s recorded income has been spent. Check category budgets before making new purchases.':'Your recorded income is currently above expenses this month. Keep tracking your savings goals.';
  const homeIncome=document.getElementById('homeMonthIncome'),homeExpenses=document.getElementById('homeMonthExpenses');if(homeIncome)homeIncome.textContent=money(inc);if(homeExpenses)homeExpenses.textContent=money(exp);
  const homeBudgetPreview=document.getElementById('homeBudgetPreview');if(homeBudgetPreview){const budgets=state.budgets||[];homeBudgetPreview.innerHTML=budgets.length?budgets.slice(0,3).map(b=>{const spent=state.transactions.filter(t=>t.type==='expense'&&t.category===b.category&&t.date.startsWith(month)).reduce((a,t)=>a+Number(t.amount||0),0),pct=b.limit?Math.min(100,spent/b.limit*100):0;return '<div class="goal" style="margin:12px 0"><div class="goal-row"><b>'+esc(b.category)+'</b><span>'+money(spent)+' / '+money(b.limit)+'</span></div><div class="track"><div class="fill" style="width:'+pct+'%"></div></div><div class="muted" style="margin-top:5px">'+money(Math.max(0,b.limit-spent))+' remaining</div></div>'}).join(''):'<div class="dashboard-empty">Create a budget to start tracking your category spending.</div>';}
+ const health=document.getElementById('homeHealthMetrics');
+ if(health){const savingsRate=inc>0?Math.max(0,Math.round((inc-exp)/inc*100)):null;const activeGoals=(state.goals||[]).filter(g=>Number(g.target||0)>0);const goalProgress=activeGoals.length?Math.round(activeGoals.reduce((sum,g)=>sum+Math.min(100,Number(g.current||0)/Number(g.target)*100),0)/activeGoals.length):null;health.innerHTML='<div class="home-health-metric"><span>Monthly cash flow</span><b class="'+(net>=0?'positive':'negative')+'">'+money(net)+'</b><small>'+(net>=0?'Income is above expenses':'Expenses are above income')+'</small></div><div class="home-health-metric"><span>Savings rate</span><b>'+(savingsRate===null?'—':savingsRate+'%')+'</b><small>'+(inc?'Based on this month':'Add income records')+'</small></div><div class="home-health-metric"><span>Goal progress</span><b>'+(goalProgress===null?'—':goalProgress+'%')+'</b><small>'+(activeGoals.length?'Average across active goals':'No active goals yet')+'</small></div>'; }
+ const alertBox=document.getElementById('homeFinancialAlerts'),alertCount=document.getElementById('homeAlertCount');
+ if(alertBox){const alerts=[],todayObj=new Date(),todayKey=[todayObj.getFullYear(),String(todayObj.getMonth()+1).padStart(2,'0'),String(todayObj.getDate()).padStart(2,'0')].join('-'),soonObj=new Date(todayObj);soonObj.setDate(soonObj.getDate()+7);const soonKey=[soonObj.getFullYear(),String(soonObj.getMonth()+1).padStart(2,'0'),String(soonObj.getDate()).padStart(2,'0')].join('-');
+ (state.budgets||[]).filter(b=>(b.period||'monthly')==='monthly').forEach(b=>{const spent=budgetSpentFor(b),limit=Number(b.limit||0),pct=limit>0?spent/limit*100:0;if(limit>0&&pct>=80)alerts.push({icon:'alertTriangle',title:pct>=100?'Budget limit reached':'Budget nearly reached',body:esc(b.category)+' · '+Math.round(pct)+'% used ('+money(Math.max(0,limit-spent))+' remaining)',page:'budgets'});});
+ (state.payments||[]).filter(p=>p.status!=='paid'&&p.dueDate).forEach(p=>{if(p.dueDate<todayKey)alerts.push({icon:'calendarClock',title:'Overdue planned payment',body:esc(p.title)+' · '+esc(p.dueDate),page:'planned'});else if(p.dueDate<=soonKey)alerts.push({icon:'calendarClock',title:p.dueDate===todayKey?'Payment due today':'Payment due soon',body:esc(p.title)+' · '+esc(p.dueDate)+' · '+money(p.amount),page:'planned'});});
+ (state.debts||[]).filter(d=>d.status!=='paid'&&d.dueDate&&d.dueDate<todayKey&&Number(d.remaining??d.amount??0)>0).forEach(d=>alerts.push({icon:'alertCircle',title:'Overdue debt or loan',body:esc(d.person||'Debt')+' · '+esc(d.dueDate)+' · '+money(d.remaining??d.amount),page:'debts'}));
+ if(alertCount)alertCount.textContent=alerts.length;alertBox.innerHTML=alerts.length?alerts.slice(0,5).map(a=>'<button type="button" class="home-alert-item" data-alert-page="'+a.page+'"><span>'+mfIcon(a.icon,16)+'</span><span><b>'+a.title+'</b><small>'+a.body+'</small></span></button>').join(''):'<div class="home-alert-empty">'+mfIcon('checkCircle',18)+'<div style="margin-top:6px">No urgent alerts. Your records look up to date.</div></div>';
+ }
  financialInsights.innerHTML='<div class="dashboard-mini-stats"><div class="dashboard-mini-stat"><small>Income this month</small><b>'+money(inc)+'</b></div><div class="dashboard-mini-stat"><small>Expenses this month</small><b>'+money(exp)+'</b></div><div class="dashboard-mini-stat"><small>Net cash flow</small><b>'+money(net)+'</b></div><div class="dashboard-mini-stat"><small>Income spent</small><b>'+rate+'%</b></div></div><div class="insight-card"><b>What this means</b><p>'+insight+'</p></div>';
  advancedGoalPreview.innerHTML=state.goals.length?state.goals.slice(0,3).map(goalHTML).join(''):'<div class="dashboard-empty">Create a savings goal to see your progress here.</div>';
 }
@@ -880,7 +943,15 @@ document.querySelectorAll('[data-tx-filter]').forEach(b=>b.addEventListener('cli
 activityViewAll.addEventListener('click',()=>{activityShowAll=!activityShowAll;renderActivity()});
 activitySearch.addEventListener('input',()=>{activityShowAll=false;renderActivity()});activityPeriod.addEventListener('change',()=>{activityDateFilter=activityPeriod.value;activityShowAll=false;renderActivity()});
 allTable.addEventListener('click',e=>{const edit=e.target.closest('[data-edit-tx]'),del=e.target.closest('[data-delete-tx]');if(edit)beginEditTransaction(edit.dataset.editTx);if(del){const id=del.dataset.deleteTx;if(confirm('Delete this transaction? This cannot be undone.')){state.transactions=state.transactions.filter(x=>String(x.id)!==String(id));if(String(editingTxId)===String(id))resetTransactionForm();save()}}});
-newActivityBtn.addEventListener('click',()=>{resetTransactionForm();activityFormPanel.scrollIntoView({behavior:'smooth',block:'start'});txAmount.focus()});cancelEditTx.addEventListener('click',resetTransactionForm);
+newActivityBtn.addEventListener('click',()=>{resetTransactionForm();activityFormPanel.scrollIntoView({behavior:'smooth',block:'start'});txAmount.focus()});
+document.querySelectorAll('[data-home-action]').forEach(button=>button.addEventListener('click',()=>{
+ const action=button.dataset.homeAction;
+ if(action==='income'||action==='expense'){showPage('transactions');newActivityBtn.click();txType.value=action;updateTransactionPreview();return;}
+ if(action==='debt'){addDebtBtn.click();return;}
+ if(action==='planned'){addPaymentBtn.click();return;}
+ if(action==='ai'){showPage('aiassistant');document.getElementById('mfAiQuestion')?.focus();}
+}));
+document.getElementById('homeFinancialAlerts')?.addEventListener('click',event=>{const button=event.target.closest('[data-alert-page]');if(button)showPage(button.dataset.alertPage);});cancelEditTx.addEventListener('click',resetTransactionForm);
 document.querySelectorAll('[data-open-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.openPage)));quickAdd.onclick=()=>showPage('transactions');
 document.getElementById('moreAppearance').addEventListener('click',()=>{showPage('settings');themeMode.focus()});document.getElementById('moreExport').addEventListener('click',()=>exportBtn.click());document.getElementById('moreSignOut').addEventListener('click',()=>signOutBtn.click());
 txAmount.addEventListener('input',updateTransactionPreview);txType.addEventListener('change',updateTransactionPreview);
