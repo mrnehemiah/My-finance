@@ -54,12 +54,12 @@ main{padding:32px clamp(18px,4vw,58px);max-width:1500px}
 <aside>
   <div class="brand"><div class="mark">M</div> My Finance</div>
   <nav class="nav">
-    <button class="active" data-page="dashboard">▦ Dashboard</button>
-    <button data-page="transactions">↕ Transactions</button>
-    <button data-page="budgets">▤ Budgets</button>
-    <button data-page="savings">◉ Savings goals</button>
-    <button data-page="reports">▥ Reports</button>
-    <button data-page="settings">⚙ Settings</button>
+    <button class="active" data-page="dashboard"><span class="nav-icon">▦</span><span class="nav-label">Dashboard</span></button>
+    <button data-page="transactions"><span class="nav-icon">↕</span><span class="nav-label">Transactions</span></button>
+    <button data-page="budgets"><span class="nav-icon">▤</span><span class="nav-label">Budgets</span></button>
+    <button data-page="savings"><span class="nav-icon">◉</span><span class="nav-label">Savings</span></button>
+    <button data-page="reports"><span class="nav-icon">▥</span><span class="nav-label">Reports</span></button>
+    <button data-page="settings"><span class="nav-icon">⚙</span><span class="nav-label">Settings</span></button>
   </nav>
   <small>PERSONAL FINANCE · PRIVATE WORKSPACE</small>
 </aside>
@@ -93,7 +93,11 @@ main{padding:32px clamp(18px,4vw,58px);max-width:1500px}
 </main></div>
 <script>
 const KEY='myFinancePrototypeV1';
-let state=JSON.parse(localStorage.getItem(KEY)||'null')||{transactions:[],budgets:[],goals:[],currency:'TZS',language:'English',theme:'adaptive'};\nstate.theme=state.theme||'adaptive';\nfunction applyTheme(){const dark=state.theme==='dark'||(state.theme==='adaptive'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';}\napplyTheme();\nwindow.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(state.theme==='adaptive')applyTheme()});
+let state=JSON.parse(localStorage.getItem(KEY)||'null')||{transactions:[],budgets:[],goals:[],currency:'TZS',language:'English',theme:'adaptive'};
+state.theme=state.theme||'adaptive';
+function applyTheme(){const dark=state.theme==='dark'||(state.theme==='adaptive'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';}
+applyTheme();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(state.theme==='adaptive')applyTheme()});
 const money=n=>`${state.currency} ${Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0})}`;
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render()};
 const today=new Date().toISOString().slice(0,10);document.getElementById('txDate').value=today;document.getElementById('dateLine').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
@@ -108,8 +112,10 @@ document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',(
 txForm.onsubmit=e=>{e.preventDefault();state.transactions.push({id:Date.now(),type:txType.value,amount:Number(txAmount.value),category:txCategory.value,date:txDate.value,note:txNote.value.trim()});txForm.reset();txDate.value=today;save()};
 budgetForm.onsubmit=e=>{e.preventDefault();let b={category:budgetCategory.value,limit:Number(budgetLimit.value)};state.budgets=state.budgets.filter(x=>x.category!==b.category);state.budgets.push(b);budgetForm.reset();save()};
 goalForm.onsubmit=e=>{e.preventDefault();state.goals.push({name:goalName.value.trim(),target:Number(goalTarget.value),current:Number(goalCurrent.value||0),date:goalDate.value});goalForm.reset();save()};
-saveSettings.onclick=()=>{state.currency=currency.value;state.language=language.value;state.theme=themeMode.value;applyTheme();save();alert('Settings saved')};currency.value=state.currency;language.value=state.language;themeMode.value=state.theme;\nthemeToggle.onclick=()=>{state.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';themeMode.value=state.theme;applyTheme();localStorage.setItem(KEY,JSON.stringify(state));};
+saveSettings.onclick=()=>{state.currency=currency.value;state.language=language.value;state.theme=themeMode.value;applyTheme();save();alert('Settings saved')};currency.value=state.currency;language.value=state.language;themeMode.value=state.theme;
+themeToggle.onclick=()=>{state.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';themeMode.value=state.theme;applyTheme();localStorage.setItem(KEY,JSON.stringify(state));};
 clearData.onclick=()=>{if(confirm('Delete all My Finance data saved in this browser? This cannot be undone.')){state={transactions:[],budgets:[],goals:[],currency:'TZS',language:'English',theme:'adaptive'};applyTheme();save()}};
-exportBtn.onclick=()=>{let rows=[['type','amount','currency','category','date','description'],...state.transactions.map(t=>[t.type,t.amount,state.currency,t.category,t.date,t.note])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='my-finance-transactions.csv';a.click();URL.revokeObjectURL(a.href)};
+exportBtn.onclick=()=>{let rows=[['type','amount','currency','category','date','description'],...state.transactions.map(t=>[t.type,t.amount,state.currency,t.category,t.date,t.note])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('
+');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='my-finance-transactions.csv';a.click();URL.revokeObjectURL(a.href)};
 render();
 </script></body></html>
