@@ -138,6 +138,79 @@ main{padding:32px clamp(18px,4vw,58px);max-width:1500px}
 .saving-goals-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.saving-goal-card{border:1px solid var(--line);border-radius:17px;padding:16px;background:var(--bg);min-width:0}.saving-goal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.saving-goal-name{display:flex;align-items:center;gap:10px;min-width:0}.saving-goal-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:13px;background:var(--soft-pink);color:var(--pink);font-size:18px}.saving-goal-name b{display:block;font-size:13px;overflow-wrap:anywhere}.saving-goal-name small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.saving-goal-actions{display:flex;gap:5px}.saving-goal-actions button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;padding:5px 8px;font-size:10px;font-weight:700}.saving-goal-values{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:16px 0 8px}.saving-goal-values strong{font-size:15px}.saving-goal-values span{font-size:11px;color:var(--muted)}.saving-track{height:9px;border-radius:99px;background:var(--soft-purple);overflow:hidden}.saving-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#e83e9b,#7438c8)}.saving-goal-foot{display:flex;justify-content:space-between;gap:8px;margin-top:9px;color:var(--muted);font-size:11px}.saving-complete{color:#b83a91;font-weight:800}.saving-add{margin-top:13px;width:100%;padding:9px;border:1px solid #d98ac1;background:var(--soft-pink);color:var(--pink);border-radius:10px;font-size:12px;font-weight:800}.saving-editor,.contribution-panel{margin-top:17px;scroll-margin-top:20px}.contribution-panel{display:none}.contribution-panel.open{display:block}
 @media(max-width:650px){.saving-intro{align-items:flex-start;flex-direction:column}.saving-intro .btn{width:100%}.saving-overview{gap:8px}.saving-stat{padding:13px 10px;border-radius:15px}.saving-stat span,.saving-stat small{font-size:10px}.saving-stat strong{font-size:16px}.saving-goals-grid{grid-template-columns:1fr}}
 
+
+/* Mobile fit and touch-layout corrections */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+.app,main,.page{min-width:0;max-width:100%}
+.page>*{min-width:0;max-width:100%}
+@media(max-width:640px){
+  body{font-size:14px}
+  .app{display:block;width:100%;overflow-x:clip}
+  aside{width:100%;min-width:0;padding:12px 14px 8px;gap:8px}
+  aside>small{display:none}
+  .brand{font-size:17px}
+  main{width:100%;max-width:100%;padding:17px 13px calc(100px + env(safe-area-inset-bottom));margin:0}
+  .top{width:100%;display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-bottom:17px}
+  .top>div:first-child{min-width:0}
+  .top h1{font-size:clamp(20px,6vw,24px);line-height:1.25;overflow-wrap:anywhere}
+  .actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .actions button{width:100%;min-width:0;min-height:42px;padding:9px 7px;font-size:11px;white-space:normal}
+  #signedInAs{grid-column:1/-1;max-width:100%;width:100%;text-align:center;min-height:16px}
+  .home-welcome,.activity-intro,.budget-intro,.saving-intro{align-items:flex-start;flex-direction:column;gap:10px}
+  .home-chip{max-width:100%;white-space:normal}
+  .activity-intro .btn,.budget-intro>.btn,.saving-intro>.btn{width:100%;min-height:43px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .card,.panel{min-width:0;padding:14px;border-radius:16px}
+  .metric{font-size:clamp(17px,5vw,21px);overflow-wrap:anywhere}
+  .metric-label,.hint{overflow-wrap:anywhere}
+  .content,.home-lower{grid-template-columns:minmax(0,1fr);gap:12px}
+  .home-lower>*{min-width:0}
+  .quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .activity-summary,.budget-overview,.saving-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .activity-stat,.budget-overview-card,.saving-stat{min-width:0;padding:12px;border-radius:14px}
+  .activity-stat strong,.budget-overview-card strong,.saving-stat strong{font-size:clamp(15px,4.5vw,20px);overflow-wrap:anywhere}
+  .activity-stat span,.budget-overview-card span,.saving-stat span{font-size:10px}
+  .activity-toolbar{align-items:stretch;flex-direction:column;gap:10px}
+  .activity-filters{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .activity-tab{min-width:0;padding:8px 4px;font-size:11px}
+  .activity-controls{grid-template-columns:minmax(0,1fr);gap:8px}
+  .activity-search,.activity-controls select{width:100%;min-width:0}
+  .activity-row{min-width:0}
+  .activity-details{min-width:0}
+  .activity-right{max-width:42%;white-space:normal}
+  .activity-amount{overflow-wrap:anywhere}
+  .budget-list-head{align-items:flex-start;flex-direction:column;gap:10px}
+  .budget-list-head select{width:100%;max-width:100%}
+  .budget-item,.saving-goal-card{min-width:0}
+  .form-grid{grid-template-columns:minmax(0,1fr);gap:11px}
+  .form-grid .field{grid-column:1/-1!important;min-width:0}
+  .field input,.field select,.activity-controls select{width:100%;min-width:0;max-width:100%;font-size:16px}
+  .form-actions{justify-content:stretch}
+  .form-actions .btn{width:100%;min-height:44px}
+  .panel-head{align-items:flex-start;gap:10px}
+  .panel-head>*{min-width:0}
+  .panel-head .btn{flex:0 0 auto;padding:8px 10px;font-size:11px}
+  .transactions{min-width:520px}
+  .table-wrap,.activity-list{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .more-grid{grid-template-columns:minmax(0,1fr)}
+  .more-link{min-width:0}
+  .more-link>span:nth-child(2){min-width:0;flex:1}
+  .more-link small{overflow-wrap:anywhere}
+  #settings .field{max-width:100%!important}
+  #settings .btn{max-width:100%;white-space:normal}
+  .nav{width:auto;max-width:calc(100% - 20px);box-sizing:border-box}
+}
+@media(max-width:380px){
+  main{padding-left:10px;padding-right:10px}
+  .cards{gap:7px}
+  .card,.panel{padding:11px}
+  .activity-summary,.budget-overview,.saving-overview{grid-template-columns:minmax(0,1fr)}
+  .actions{gap:6px}
+  .actions button{font-size:10px}
+  .nav .nav-label{font-size:9px}
+  .activity-right{max-width:46%}
+}
+
 </style>
 </head>
 <body>
