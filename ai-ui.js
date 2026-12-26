@@ -89,13 +89,65 @@
   const observer=new MutationObserver(()=>{clearTimeout(saveTimer);saveTimer=setTimeout(persist,500);});
   observer.observe(messages,{childList:true,subtree:true,characterData:true});
   form.addEventListener('submit',()=>{if(!activeId)activeId=id();setTimeout(persist,900);});
-  const fileButton=document.createElement('button');fileButton.type='button';fileButton.className='ai-tool-chip';fileButton.textContent='＋ Attach file';fileButton.title='Attachment processing will be connected in a later phase';
-  const picker=document.createElement('input');picker.type='file';picker.multiple=true;picker.accept='image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv';picker.hidden=true;
-  const preview=document.createElement('div');preview.className='ai-attachment-preview';fileButton.addEventListener('click',()=>picker.click());picker.addEventListener('change',()=>{selectedFiles=[...picker.files];preview.innerHTML=selectedFiles.map((f,i)=>'<span class="ai-attachment-pill">📎 '+safe(f.name)+' <button type="button" data-file-remove="'+i+'" aria-label="Remove '+safe(f.name)+'">×</button></span>').join('');});
-  preview.addEventListener('click',e=>{const b=e.target.closest('[data-file-remove]');if(!b)return;selectedFiles.splice(Number(b.dataset.fileRemove),1);const dt=new DataTransfer();selectedFiles.forEach(f=>dt.items.add(f));picker.files=dt.files;picker.dispatchEvent(new Event('change'));});
-  tools.appendChild(fileButton);tools.appendChild(picker);composer.insertBefore(preview,oldForm);
-  const attachmentNote=document.createElement('div');attachmentNote.className='ai-privacy-note';attachmentNote.textContent='File selection preview only — document analysis and sending attachments are not active yet.';attachmentNote.hidden=true;composer.insertBefore(attachmentNote,oldForm);
-  picker.addEventListener('change',()=>{attachmentNote.hidden=!selectedFiles.length;});
+
+  const ATTACH_API_URL='https://br-old-block-boxqidvy-mfattach.compute.c-11.us-east-2.aws.neon.tech';
+  const fileButton=document.createElement('button');fileButton.type='button';fileButton.className='ai-tool-chip';fileButton.textContent='＋ Ambatisha faili';fileButton.title='Pakia na chambua PDF, Word, Excel, CSV, maandishi au picha';
+  const picker=document.createElement('input');picker.type='file';picker.multiple=true;picker.accept='image/jpeg,image/png,image/webp,.pdf,.docx,.xlsx,.csv,.txt';picker.hidden=true;
+  const preview=document.createElement('div');preview.className='ai-attachment-preview';
+  const attachmentNote=document.createElement('div');attachmentNote.className='ai-privacy-note';attachmentNote.hidden=true;attachmentNote.setAttribute('role','status');
+  const sizeLabel=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
+  const renderSelected=()=>{preview.innerHTML=selectedFiles.map((f,i)=>'<span class="ai-attachment-pill">📎 '+safe(f.name)+' · '+sizeLabel(f.size)+' <button type="button" data-file-remove="'+i+'" aria-label="Ondoa '+safe(f.name)+'">×</button></span>').join('');attachmentNote.hidden=!selectedFiles.length;if(selectedFiles.length)attachmentNote.textContent='Faili zitasimbwa kwenye hifadhi binafsi ya akaunti yako na maandishi yake yatasomwa kabla ya AI kujibu.';};
+  fileButton.addEventListener('click',()=>picker.click());
+  picker.addEventListener('change',()=>{const incoming=[...picker.files];if(selectedFiles.length+incoming.length>5){attachmentNote.hidden=false;attachmentNote.textContent='Unaweza kutuma hadi faili 5 kwa ujumbe mmoja.';picker.value='';return;}for(const f of incoming){if(f.size>10*1024*1024){attachmentNote.hidden=false;attachmentNote.textContent='Kila faili lazima liwe chini ya MB 10: '+f.name;continue;}if(!selectedFiles.some(x=>x.name===f.name&&x.size===f.size&&x.lastModified===f.lastModified))selectedFiles.push(f);}renderSelected();picker.value='';});
+  preview.addEventListener('click',e=>{const btn=e.target.closest('[data-file-remove]');if(!btn)return;selectedFiles.splice(Number(btn.dataset.fileRemove),1);renderSelected();});
+  tools.appendChild(fileButton);tools.appendChild(picker);composer.insertBefore(preview,oldForm);composer.insertBefore(attachmentNote,oldForm);
+  window.myFinanceHasSelectedAttachments=()=>selectedFiles.length>0;
+  const extractFileText=async file=>{
+   const ext=file.name.toLowerCase().split('.').pop();
+   if(ext==='txt'||ext==='csv')return await file.text();
+   if(ext==='pdf'){
+    const pdfjs=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
+    const pdf=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let out='';
+    for(let i=1;i<=Math.min(pdf.numPages,30);i++){const page=await pdf.getPage(i),content=await page.getTextContent();out+='\n[Ukurasa '+i+']\n'+content.items.map(x=>x.str||'').join(' ');}
+    return out;
+   }
+   if(ext==='docx'){
+    const mod=await import('https://esm.sh/mammoth@1.9.0?bundle');const mammoth=mod.default||mod;
+    const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});return result.value||'';
+   }
+   if(ext==='xlsx'){
+    const XLSX=await import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs');const book=XLSX.read(await file.arrayBuffer(),{type:'array'});
+    return book.SheetNames.slice(0,12).map(name=>'SHEET: '+name+'\n'+XLSX.utils.sheet_to_csv(book.Sheets[name],{blankrows:false})).join('\n\n');
+   }
+   if(file.type.startsWith('image/')){
+    const mod=await import('https://cdn.jsdelivr.net/npm/tesseract.js@6/dist/tesseract.esm.min.js');const worker=await mod.createWorker('eng');
+    try{const result=await worker.recognize(file);return '[Maandishi yaliyotambuliwa kwenye picha]\n'+(result.data.text||'');}finally{await worker.terminate();}
+   }
+   throw new Error('Muundo wa faili haujaungwa mkono: '+file.name);
+  };
+  window.myFinancePrepareAttachments=async()=>{
+   if(!selectedFiles.length)return {documentText:'',attachmentNames:[]};
+   const files=[...selectedFiles],texts=[],names=[];
+   attachmentNote.hidden=false;attachmentNote.textContent='Inapakia na kusoma faili 1 kati ya '+files.length+'…';fileButton.disabled=true;
+   try{
+    for(let i=0;i<files.length;i++){
+     const file=files[i];attachmentNote.textContent='Inapakia faili '+(i+1)+' kati ya '+files.length+': '+file.name;
+     const token=await window.myFinanceGetToken();
+     const prepared=await fetch(ATTACH_API_URL+'/attachments/upload-url',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({fileName:file.name,contentType:file.type||'application/octet-stream',sizeBytes:file.size}),cache:'no-store'});
+     const info=await prepared.json().catch(()=>({}));if(!prepared.ok)throw new Error(info.error||'Imeshindikana kuandaa upakiaji wa '+file.name);
+     const uploaded=await fetch(info.uploadUrl,{method:'PUT',headers:info.headers,body:file});if(!uploaded.ok)throw new Error('Faili '+file.name+' halikuweza kupakiwa.');
+     const base=window.myFinanceDataApiUrl,headers=await aiHeaders('return=minimal');
+     const saved=await fetch(base+'/ai_attachments',{method:'POST',headers,body:JSON.stringify({id:info.id,object_key:info.key,file_name:file.name,content_type:file.type,size_bytes:file.size,status:'ready'}),cache:'no-store'});
+     if(!saved.ok)throw new Error('Faili limepakiwa lakini taarifa zake hazijahifadhiwa. Jaribu tena.');
+     attachmentNote.textContent='Inasoma maudhui ya '+file.name+'…';
+     const extracted=await extractFileText(file);if(extracted.trim())texts.push('FILE: '+file.name+'\n'+extracted.slice(0,18000));names.push(file.name);
+    }
+    selectedFiles=[];renderSelected();picker.value='';attachmentNote.hidden=false;attachmentNote.textContent='Faili '+names.length+' yamehifadhiwa. AI inachambua maudhui yake.';
+    return {documentText:texts.join('\n\n---\n\n').slice(0,30000),attachmentNames:names};
+   }finally{fileButton.disabled=false;}
+  };
+
   window.addEventListener('beforeunload',persist);
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
