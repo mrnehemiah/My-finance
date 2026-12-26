@@ -91,3 +91,19 @@
 .ai-history-item b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ai-history-item small{white-space:nowrap}
 @media(max-width:650px){.mf-ai-row-actions button{padding:6px 9px}.mf-ai-controls{gap:5px}.mf-ai-controls button{font-size:10px;padding:7px 8px}}
+
+/* Phase 3 — conversation actions and saved responses */
+.mf-ai-history-row{display:grid;gap:4px}
+.mf-ai-row-actions{display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap;padding:0 3px 7px}
+.mf-ai-row-actions button,.mf-ai-saved-item button,.mf-ai-controls button{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:9px;padding:6px 8px;font-size:10px;cursor:pointer}
+.mf-ai-row-actions button:hover,.mf-ai-saved-item button:hover,.mf-ai-controls button:hover{background:var(--soft-purple);color:var(--purple);border-color:#c99be7}
+.mf-ai-controls{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.mf-ai-controls button{background:transparent}
+.mf-ai-saved-panel{position:absolute;z-index:2;inset:70px 12px 12px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:auto;box-shadow:var(--shadow)}
+.mf-ai-saved-panel[hidden]{display:none}
+.mf-ai-saved-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.mf-ai-saved-item{padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:9px;background:var(--panel)}
+.mf-ai-saved-item p{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px}
+.mf-ai-saved-item small{display:block;color:var(--muted);font-size:10px;margin-bottom:8px}
+.mf-ai-saved-item div{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:650px){.mf-ai-row-actions button,.mf-ai-controls button{padding:7px 9px}}
