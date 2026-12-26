@@ -195,7 +195,7 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()
 const money=n=>`${state.currency} ${Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0})}`;
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render()};
 const today=new Date().toISOString().slice(0,10);document.getElementById('txDate').value=today;document.getElementById('dateLine').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
-let activityFilter='all',activityPeriod='all',editingTxId=null;
+let activityFilter='all',activityDateFilter='all',editingTxId=null;
 function totals(){let inc=state.transactions.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),exp=state.transactions.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0),sav=state.goals.reduce((a,g)=>a+g.current,0);return{inc,exp,sav,bal:inc-exp}}
 function table(items){if(!items.length)return '<div class="empty">No transactions yet. Add your first one above.</div>';return `<table class="transactions"><thead><tr><th>DETAILS</th><th>DATE</th><th>AMOUNT</th></tr></thead><tbody>${items.map(t=>`<tr><td><b>${esc(t.note||t.category)}</b><div class="muted">${esc(t.category)} · ${t.type}</div></td><td>${t.date}</td><td class="amount ${t.type==='income'?'in':'out'}">${t.type==='income'?'+':'−'}${money(t.amount)}</td></tr>`).join('')}</tbody></table>`}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -209,10 +209,10 @@ function renderActivity(){
   if(activityFilter!=='all'&&x.type!==activityFilter)return false;
   if(q&&!((x.note||'').toLowerCase().includes(q)||(x.category||'').toLowerCase().includes(q)))return false;
   const d=new Date(x.date+'T00:00:00');
-  if(activityPeriod==='today'&&x.date!==todayKey)return false;
-  if(activityPeriod==='month'&&x.date.slice(0,7)!==todayKey.slice(0,7))return false;
-  if(activityPeriod==='year'&&x.date.slice(0,4)!==todayKey.slice(0,4))return false;
-  if(activityPeriod==='week'){const start=new Date(now);start.setHours(0,0,0,0);start.setDate(start.getDate()-((start.getDay()+6)%7));const end=new Date(start);end.setDate(end.getDate()+7);if(d<start||d>=end)return false}
+  if(activityDateFilter==='today'&&x.date!==todayKey)return false;
+  if(activityDateFilter==='month'&&x.date.slice(0,7)!==todayKey.slice(0,7))return false;
+  if(activityDateFilter==='year'&&x.date.slice(0,4)!==todayKey.slice(0,4))return false;
+  if(activityDateFilter==='week'){const start=new Date(now);start.setHours(0,0,0,0);start.setDate(start.getDate()-((start.getDay()+6)%7));const end=new Date(start);end.setDate(end.getDate()+7);if(d<start||d>=end)return false}
   return true;
  }).sort((a,b)=>b.date.localeCompare(a.date)||(b.id||0)-(a.id||0));
  activityCount.textContent=filtered.length+' transaction'+(filtered.length===1?'':'s')+' found';
@@ -228,7 +228,7 @@ function drawChart(){let months=[];for(let i=5;i>=0;i--){let d=new Date();d.setD
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));let names={dashboard:"Good day. Here's your money.",transactions:"Activity",budgets:"Budgets",savings:"Savings goals",more:"More tools",reports:"Reports",settings:"Settings"};pageTitle.textContent=names[id]||"My Finance";}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 document.querySelectorAll('[data-tx-filter]').forEach(b=>b.addEventListener('click',()=>{activityFilter=b.dataset.txFilter;document.querySelectorAll('[data-tx-filter]').forEach(x=>x.classList.toggle('active',x===b));renderActivity()}));
-activitySearch.addEventListener('input',renderActivity);activityPeriod.addEventListener('change',()=>{activityPeriod=activityPeriod.value;renderActivity()});
+activitySearch.addEventListener('input',renderActivity);activityPeriod.addEventListener('change',()=>{activityDateFilter=activityPeriod.value;renderActivity()});
 allTable.addEventListener('click',e=>{const edit=e.target.closest('[data-edit-tx]'),del=e.target.closest('[data-delete-tx]');if(edit)beginEditTransaction(edit.dataset.editTx);if(del){const id=del.dataset.deleteTx;if(confirm('Delete this transaction? This cannot be undone.')){state.transactions=state.transactions.filter(x=>String(x.id)!==String(id));if(String(editingTxId)===String(id))resetTransactionForm();save()}}});
 newActivityBtn.addEventListener('click',()=>{resetTransactionForm();activityFormPanel.scrollIntoView({behavior:'smooth',block:'start'});txAmount.focus()});cancelEditTx.addEventListener('click',resetTransactionForm);
 document.querySelectorAll('[data-open-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.openPage)));quickAdd.onclick=()=>showPage('transactions');
