@@ -127,11 +127,11 @@ function encryptPush(subscription, payload) {
   const ephemeralJwk = ephemeral.publicKey.export({ format: 'jwk' });
   const senderPublic = Buffer.concat([Buffer.from([4]), fromB64url(ephemeralJwk.x), fromB64url(ephemeralJwk.y)]);
   const sharedSecret = diffieHellman({ privateKey: ephemeral.privateKey, publicKey: receiverKey });
-  const info = Buffer.concat([Buffer.from('WebPush: info\\0'), userPublic, senderPublic]);
+  const info = Buffer.concat([Buffer.from('WebPush: info\0'), userPublic, senderPublic]);
   const ikm = Buffer.from(hkdfSync('sha256', sharedSecret, authSecret, info, 32));
   const salt = randomBytes(16);
-  const cek = Buffer.from(hkdfSync('sha256', ikm, salt, Buffer.from('Content-Encoding: aes128gcm\\0'), 16));
-  const nonce = Buffer.from(hkdfSync('sha256', ikm, salt, Buffer.from('Content-Encoding: nonce\\0'), 12));
+  const cek = Buffer.from(hkdfSync('sha256', ikm, salt, Buffer.from('Content-Encoding: aes128gcm\0'), 16));
+  const nonce = Buffer.from(hkdfSync('sha256', ikm, salt, Buffer.from('Content-Encoding: nonce\0'), 12));
   const plaintext = Buffer.concat([Buffer.from(JSON.stringify(payload)), Buffer.from([2])]);
   const cipher = createCipheriv('aes-128-gcm', cek, nonce);
   const encrypted = Buffer.concat([cipher.update(plaintext), cipher.final(), cipher.getAuthTag()]);
@@ -161,7 +161,7 @@ async function handle(request) {
   const headers = cors(request);
   if (!headers) return new Response('Origin not allowed', { status: 403 });
   const url = new URL(request.url);
-  const path = url.pathname.replace(/\\/+$/, '') || '/';
+  const path = url.pathname.replace(/\/+$/, '') || '/';
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
 
   if (request.method === 'GET' && path === '/config') {
@@ -227,7 +227,7 @@ async function handle(request) {
     if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) return json({ error: 'Email delivery is not configured yet.' }, 503, headers);
     const email = typeof claims.email === 'string' ? claims.email : '';
     const verified = claims.email_verified === true || claims.emailVerified === true;
-    if (!verified || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({ error: 'A verified account email is required.' }, 403, headers);
+    if (!verified || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'A verified account email is required.' }, 403, headers);
     const body = await readJson(request, 4096);
     const subject = String(body.title || 'My Finance update').slice(0, 120);
     const text = String(body.body || 'You have a new financial update.').slice(0, 3000);
