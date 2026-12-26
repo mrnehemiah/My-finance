@@ -338,6 +338,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media(max-width:650px){.activity-intro{align-items:flex-start;flex-direction:column}.activity-intro .btn{width:100%}.activity-total-card{padding:19px;border-radius:19px}.activity-total-card strong{font-size:29px}.activity-summary{gap:9px}.activity-stat{padding:14px 12px}.activity-toolbar{gap:12px}.activity-filters{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.activity-tab{padding:8px 3px;font-size:10px}.activity-controls{grid-template-columns:minmax(0,1fr);gap:8px}.activity-controls select{min-height:43px}.activity-panel{padding:15px}.activity-row{gap:9px}.activity-symbol{width:39px;height:39px;flex-basis:39px;border-radius:13px}.activity-details b{font-size:12px}.activity-details small{font-size:10px}.activity-right{max-width:45%}.activity-amount{font-size:11px}.activity-actions button{font-size:10px;padding:4px 5px}}
 @media(max-width:380px){.activity-summary{grid-template-columns:1fr 1fr}.activity-total-card{padding:16px}.activity-panel{padding:12px}.activity-row{gap:7px}.activity-symbol{width:35px;height:35px;flex-basis:35px}}
 
+
+/* Bottom navigation visibility safeguard — mobile only */
+@media(max-width:640px){
+  #mobileBottomNav.mf-bottom-nav{display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:fixed!important;z-index:1200!important;left:10px!important;right:10px!important;bottom:max(10px,env(safe-area-inset-bottom))!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  #mobileBottomNav.mf-bottom-nav button{display:flex!important;visibility:visible!important;opacity:1!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}
+  body{padding-bottom:0}
+}
+@media(min-width:641px){#mobileBottomNav.mf-bottom-nav{display:none!important}}
 </style>
 </head>
 <body>
