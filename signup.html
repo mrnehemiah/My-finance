@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#7438c8">
+<title>Jiunge na My Finance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fbf7fc;--panel:#fff;--ink:#261b31;--muted:#81758b;--pink:#e83e9b;--purple:#7438c8;--line:#eee4f1;--soft-pink:#fce8f4;--soft-purple:#efe5fa}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;display:grid;place-items:center;background:radial-gradient(ellipse at 10% 8%,#f9c4e4 0,transparent 42%),radial-gradient(ellipse at 90% 90%,#d7c1f5 0,transparent 45%),var(--bg);color:var(--ink);font:14px/1.55 "Plus Jakarta Sans",system-ui,sans-serif}
+.signup-card{width:min(100%,540px);padding:clamp(22px,5vw,38px);border:1px solid var(--line);border-radius:28px;background:var(--panel);box-shadow:0 28px 90px #4c1e6430}
+.brand{display:flex;align-items:center;gap:11px;margin-bottom:26px;font-size:19px;font-weight:850;letter-spacing:-.6px}.brand-mark{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#f18bc4,#9b6ce0);color:#fff;font-size:22px;box-shadow:0 7px 20px #e83e9b40}
+.progress-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;font-weight:850;letter-spacing:.12em;margin-bottom:8px}.progress{height:6px;border-radius:99px;background:var(--soft-purple);overflow:hidden;margin-bottom:23px}.progress span{display:block;width:14.285%;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pink),var(--purple));transition:width .3s}
+.step[hidden]{display:none!important}.step{animation:rise .28s ease both}.kicker{font-size:10px;font-weight:850;letter-spacing:.14em;color:var(--purple);margin-bottom:9px}
+h1,h2{font-size:clamp(25px,5vw,32px);line-height:1.16;letter-spacing:-1.2px;margin:0 0 13px}h1 em,h2 em{display:block;margin-top:4px;font-style:normal;background:linear-gradient(100deg,var(--pink),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lyrics{font-size:16px;line-height:1.65;font-weight:800;letter-spacing:-.25px;color:#6d3b91;margin:15px 0 12px}.explain{font-size:12px;line-height:1.75;color:var(--muted);margin:0 0 18px}
+.art{height:105px;border-radius:19px;margin-bottom:22px;display:flex;align-items:center;justify-content:space-around;color:#fff;font-size:30px;background:radial-gradient(circle at 50% 120%,#f9c2df 0,transparent 50%),linear-gradient(120deg,var(--pink),var(--purple));box-shadow:inset 0 1px 0 #ffffff70,0 12px 25px #9b45b52b}.art span:nth-child(2){font-size:11px;font-weight:900;letter-spacing:.24em}
+.note{display:grid;gap:4px;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(120deg,var(--soft-pink),var(--soft-purple));font-size:11px;color:var(--muted);line-height:1.6}.note b{color:var(--ink);font-size:12px}
+.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:12px;font-weight:750}.field input,.field select{width:100%;min-height:48px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;outline:none}.field input:focus,.field select:focus{border-color:#b987dc;box-shadow:0 0 0 3px #b987dc22}
+.choices{display:grid;gap:8px;margin:12px 0}.choices label{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--bg);cursor:pointer}.choices label:has(input:checked){border-color:#b987dc;background:var(--soft-purple);box-shadow:0 0 0 2px #b987dc20}.choices input,.check input{accent-color:#9b45b5;width:17px;height:17px;flex:0 0 17px}.choices b,.choices small{display:block}.choices b{font-size:12px}.choices small{font-size:10px;color:var(--muted);margin-top:2px}
+.check{display:flex;align-items:flex-start;gap:9px;margin:15px 0;color:var(--muted);font-size:11px;line-height:1.6}.review{display:grid;gap:0;border:1px solid var(--line);border-radius:15px;overflow:hidden;margin:14px 0;background:var(--bg)}.review>div{display:grid;gap:3px;padding:10px 13px;border-bottom:1px solid var(--line)}.review>div:last-child{border:0}.review small{font-size:9px;letter-spacing:.1em;font-weight:850;color:var(--muted)}.review b{font-size:12px;overflow-wrap:anywhere}
+.error{color:#c43d72;font-size:11px;min-height:16px;margin:4px 0}.actions{display:grid;grid-template-columns:105px 1fr;gap:9px;margin-top:20px}.back,.next,.finish{min-height:49px;border-radius:13px;font:inherit;font-weight:800;cursor:pointer}.back{border:1px solid var(--line);background:#fff;color:var(--ink)}.back:disabled{opacity:.35;cursor:not-allowed}.next,.finish{border:0;background:linear-gradient(110deg,var(--pink),var(--purple));color:#fff;box-shadow:0 10px 22px #9b45b52b}.next:disabled{opacity:.65;cursor:wait}.login-link{text-align:center;font-size:11px;color:var(--muted);margin-top:16px}.login-link a,.finish-link{color:var(--purple);font-weight:800;text-decoration:none}
+.success{text-align:center}.success-icon{width:65px;height:65px;display:grid;place-items:center;margin:0 auto 18px;border-radius:21px;background:linear-gradient(135deg,var(--pink),var(--purple));color:white;font-size:31px;box-shadow:0 10px 25px #9b45b544}.success .note{text-align:left;margin:17px 0}.finish{width:100%;margin-top:5px}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}@media(max-width:520px){body{padding:12px}.signup-card{padding:22px 19px;border-radius:23px}.lyrics{font-size:15px}.actions{grid-template-columns:88px 1fr}}@media(prefers-reduced-motion:reduce){.step,.progress span{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<main class="signup-card">
+  <div class="brand"><span class="brand-mark">M</span><span>My Finance</span></div>
+  <div class="progress-meta"><span id="progressLabel">HATUA 1 YA 7</span><span id="progressPercent">14%</span></div>
+  <div class="progress"><span id="progressFill"></span></div>
+  <section class="step" data-step="1">
+    <div class="art"><span>✦</span><span>MY FINANCE</span><span>✧</span></div>
+    <div class="kicker">KARIBU KWENYE SAFARI YAKO</div>
+    <h1>Kila safari ina mwanzo…<em>na yako inaanza hapa.</em></h1>
+    <p class="lyrics">“Ndoto zako zina thamani,<br>mipango yako ina maana.<br>Leo ni siku ya kuanza,<br>kujenga kesho unayoitamani.”</p>
+    <p class="explain">My Finance ni nafasi yako binafsi ya kurekodi mapato, matumizi, bajeti, akiba na madeni. Wewe ndiye unayeongoza safari.</p>
+    <div class="note"><b>Safari ya hatua 7</b><span>Tutakuongoza taratibu. Chukua muda wako; unaweza kurudi hatua iliyotangulia.</span></div>
+  </section>
+  <section class="step" data-step="2" hidden>
+    <div class="kicker">HATUA YA PILI • UTAMBULISHO</div><h2>Kabla hatujaanza…<em>tufahamu wewe ni nani.</em></h2>
+    <p class="lyrics">“Kila hadithi ina jina,<br>kila safari ina msafiri.<br>Tujue tukuitaje,<br>na wapi tukufikie.”</p>
+    <p class="explain">Taarifa hizi hutusaidia kuhusisha akaunti na wewe na kukutumia ujumbe muhimu kuhusu usalama wa akaunti.</p>
+    <div class="field"><label for="fullName">Jina lako kamili</label><input id="fullName" autocomplete="name" maxlength="80" placeholder="Andika jina lako" required></div>
+    <div class="field"><label for="email">Barua pepe</label><input id="email" type="email" autocomplete="email" placeholder="mfano@email.com" required></div>
+  </section>
+  <section class="step" data-step="3" hidden>
+    <div class="kicker">HATUA YA TATU • USALAMA</div><h2>Linda unachokijenga.<em>Usalama kwanza.</em></h2>
+    <p class="lyrics">“Mipango ni yako, siri ni yako,<br>ufunguo wake uwe imara.<br>Linda akaunti yako,<br>ili safari iende salama.”</p>
+    <p class="explain">Tengeneza nenosiri lenye angalau herufi 8. Tumia nenosiri la kipekee ambalo hulitumii kwenye huduma nyingine.</p>
+    <div class="field"><label for="password">Tengeneza nenosiri</label><input id="password" type="password" autocomplete="new-password" minlength="8" required placeholder="Angalau herufi 8"></div>
+    <div class="field"><label for="confirmPassword">Thibitisha nenosiri</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Rudia nenosiri lako"></div><p class="error" id="passwordError" aria-live="polite"></p>
+  </section>
+  <section class="step" data-step="4" hidden>
+    <div class="kicker">HATUA YA NNE • MALENGO</div><h2>Unaelekea wapi?<em>Ndoto yako ndiyo dira.</em></h2>
+    <p class="lyrics">“Kila shilingi ina safari,<br>kila lengo lina sababu.<br>Chagua unachotamani,<br>tupange hatua kwa hatua.”</p>
+    <p class="explain">Chagua lengo kuu unalotaka kufuatilia. Hili ni chaguo la kuanzia tu; unaweza kubadilisha mipango yako wakati wowote.</p>
+    <div class="choices">
+      <label><input type="radio" name="goal" value="Kuweka akiba" checked><span><b>Kuweka akiba</b><small>Jenga akiba hatua kwa hatua</small></span></label>
+      <label><input type="radio" name="goal" value="Kupanga matumizi"><span><b>Kupanga matumizi</b><small>Elewa fedha zinakoenda</small></span></label>
+      <label><input type="radio" name="goal" value="Kusimamia madeni"><span><b>Kusimamia madeni</b><small>Fuatilia madeni na marejesho</small></span></label>
+      <label><input type="radio" name="goal" value="Kufikia malengo yangu"><span><b>Kufikia malengo yangu</b><small>Weka malengo na ufuatilie maendeleo</small></span></label>
+      <label><input type="radio" name="goal" value="Vyote kwa pamoja"><span><b>Vyote kwa pamoja</b><small>Simamia picha nzima ya fedha zako</small></span></label>
+    </div>
+  </section>
+  <section class="step" data-step="5" hidden>
+    <div class="kicker">HATUA YA TANO • MAPENDELEO</div><h2>Safari yako, mtindo wako.<em>Chagua kinachokufaa.</em></h2>
+    <p class="lyrics">“Lugha unayoielewa,<br>sarafu unayoitumia.<br>Uzoefu unaokufaa,<br>ndio njia yetu ya pamoja.”</p>
+    <p class="explain">Chagua lugha na sarafu ya kuanzia. Unaweza kuzibadilisha baadaye kwenye Settings.</p>
+    <div class="field"><label for="language">Lugha ya My Finance</label><select id="language"><option value="Kiswahili" selected>Kiswahili</option><option value="English">English</option></select></div>
+    <div class="field"><label for="currency">Sarafu ya kumbukumbu</label><select id="currency"><option value="TZS" selected>Tanzanian Shilling (TZS)</option><option value="USD">US Dollar (USD)</option><option value="KES">Kenyan Shilling (KES)</option></select></div>
+    <div class="field"><label for="style">Mtindo wa mwongozo</label><select id="style"><option value="Mwongozo wa hatua kwa hatua" selected>Mwongozo wa hatua kwa hatua</option><option value="Rahisi na ya kueleweka">Rahisi na ya kueleweka</option><option value="Maelezo ya kina">Maelezo ya kina</option></select></div>
+    <label class="check"><input id="notifications" type="checkbox" checked><span>Nipokee vikumbusho na taarifa muhimu za My Finance.</span></label>
+  </section>
+  <section class="step" data-step="6" hidden>
+    <div class="kicker">HATUA YA SITA • KAGUA TAARIFA</div><h2>Hadithi yako, chaguo zako.<em>Hakiki kabla ya kuanza.</em></h2>
+    <p class="lyrics">“Kila mwanzo una maandalizi,<br>kila hatua ina maana.<br>Angalia ulichotuchagua,<br>kesho yako inaanza leo.”</p>
+    <p class="explain">Hakikisha taarifa zako ni sahihi. My Finance ni daftari la kumbukumbu za fedha unazoingiza mwenyewe; haiunganishi benki wala kuhamisha fedha.</p>
+    <div class="review">
+      <div><small>JINA KAMILI</small><b id="reviewName">—</b></div><div><small>BARUA PEPE</small><b id="reviewEmail">—</b></div>
+      <div><small>LENGO KUU</small><b id="reviewGoal">—</b></div><div><small>LUGHA NA SARAFU</small><b id="reviewLocale">—</b></div>
+      <div><small>MTINDO WA MWONGOZO</small><b id="reviewStyle">—</b></div><div><small>VIKUMBUSHO</small><b id="reviewNotifications">—</b></div>
+    </div>
+    <label class="check"><input id="terms" type="checkbox"><span>Nathibitisha taarifa nilizoweka na nakubali kuendelea na usajili.</span></label><p class="error" id="createError" aria-live="polite"></p>
+  </section>
+  <section class="step success" data-step="7" hidden>
+    <div class="success-icon">✓</div><div class="kicker">HATUA YA SABA • KARIBU NYUMBANI</div>
+    <h2>Mwanzo mpya.<em>Kesho yenye mpangilio.</em></h2>
+    <p class="lyrics">“Panga leo, jenga kesho,<br>hatua ndogo, safari kubwa.<br>Umeanza safari yako,<br>karibu My Finance.”</p>
+    <p class="explain" id="successText">Akaunti yako imeundwa. Karibu kwenye My Finance.</p>
+    <div class="note"><b>Unachofuata</b><span>Utaingia kwenye Dashibodi yako na kuanza kurekodi mapato, matumizi, bajeti na malengo yako. Hakuna malipo halisi yanayofanyika.</span></div>
+    <button type="button" class="finish" id="finish">Endelea kwenye akaunti</button>
+  </section>
+  <div class="actions" id="actions"><button type="button" class="back" id="back" disabled>Rudi</button><button type="button" class="next" id="next">Anza safari →</button></div>
+  <div class="login-link" id="loginLink">Tayari una akaunti? <a href="./index.html">Ingia</a></div>
+</main>
+<script type="module">
+import {createAuthClient} from "https://esm.sh/@neon/auth@0.9.0?bundle";
+const AUTH_URL="https://ep-delicate-dust-bodukisl.neonauth.c-11.us-east-2.aws.neon.tech/neondb/auth";
+const authClient=createAuthClient(AUTH_URL);
+let step=1;
+const $=id=>document.getElementById(id);
+const value=id=>$(id).value.trim();
+const prefs=()=>({primaryGoal:document.querySelector('input[name="goal"]:checked')?.value||"Kuweka akiba",language:value("language")||"Kiswahili",currency:value("currency")||"TZS",responseStyle:value("style")||"Mwongozo wa hatua kwa hatua",notifications:$("notifications").checked});
+function review(){const p=prefs();$("reviewName").textContent=value("fullName");$("reviewEmail").textContent=value("email");$("reviewGoal").textContent=p.primaryGoal;$("reviewLocale").textContent=p.language+" · "+p.currency;$("reviewStyle").textContent=p.responseStyle;$("reviewNotifications").textContent=p.notifications?"Yamewashwa":"Yamezimwa";}
+function render(){document.querySelectorAll("[data-step]").forEach(el=>el.hidden=Number(el.dataset.step)!==step);const pct=Math.round(step/7*100);$("progressLabel").textContent="HATUA "+step+" YA 7";$("progressPercent").textContent=pct+"%";$("progressFill").style.width=pct+"%";$("back").disabled=step===1||step===7;$("actions").hidden=step===7;$("loginLink").hidden=step===7;$("next").textContent=step===1?"Anza safari →":step===6?"Unda akaunti yangu ✓":"Endelea →";if(step===6)review();}
+function valid(){if(step===2){if(!$("fullName").reportValidity())return false;if(!$("email").reportValidity())return false;}if(step===3){$("passwordError").textContent="";if(!$("password").reportValidity())return false;if($("password").value!==$("confirmPassword").value){$("passwordError").textContent="Nenosiri halifanani. Hakikisha umeandika nenosiri lilelile mara mbili.";return false;}}if(step===6&&!$("terms").checked){$("createError").textContent="Tafadhali thibitisha taarifa zako kabla ya kuendelea.";return false;}return true;}
+async function createAccount(){const button=$("next");$("createError").textContent="";button.disabled=true;button.textContent="Tunatengeneza akaunti…";const email=value("email"),password=$("password").value,name=value("fullName"),preferences=prefs();try{await authClient.signUp.email({email,password,name});localStorage.setItem("myFinanceSignupPreferences:"+email.toLowerCase(),JSON.stringify(preferences));const result=await authClient.getSession();const user=result?.data?.user||result?.data?.session?.user||null;if(user?.id){const key="myFinancePrototypeV1:"+user.id;let data={};try{data=JSON.parse(localStorage.getItem(key)||"{}")||{};}catch{}data={...data,transactions:Array.isArray(data.transactions)?data.transactions:[],budgets:Array.isArray(data.budgets)?data.budgets:[],goals:Array.isArray(data.goals)?data.goals:[],debts:Array.isArray(data.debts)?data.debts:[],payments:Array.isArray(data.payments)?data.payments:[],currency:preferences.currency,language:preferences.language,onboardingPreferences:{primaryGoal:preferences.primaryGoal,responseStyle:preferences.responseStyle,notifications:preferences.notifications,completedAt:new Date().toISOString()}};localStorage.setItem(key,JSON.stringify(data));localStorage.setItem("myFinanceActiveUser",String(user.id));localStorage.removeItem("myFinanceSignupPreferences:"+email.toLowerCase());$("successText").textContent="Akaunti yako imeundwa na taarifa zako za mwanzo zimehifadhiwa. Karibu kwenye My Finance."; }else{$("successText").textContent="Akaunti imeundwa. Ikiwa utaombwa kuthibitisha barua pepe, fuata maelekezo yake, kisha ingia kwenye akaunti yako.";}$("progressLabel").textContent="SAFARI IMEANZA";$("progressPercent").textContent="100%";$("progressFill").style.width="100%";step=7;render();}catch(error){$("createError").textContent=error?.message||"Usajili haujakamilika. Tafadhali jaribu tena.";}finally{button.disabled=false;button.textContent="Unda akaunti yangu ✓";}}
+$("next").addEventListener("click",()=>{if(!valid())return;if(step===6){createAccount();return;}step=Math.min(6,step+1);render();});
+$("back").addEventListener("click",()=>{step=Math.max(1,step-1);render();});
+$("finish").addEventListener("click",()=>{location.href="./index.html";});
+render();
+</script>
+</body></html>
