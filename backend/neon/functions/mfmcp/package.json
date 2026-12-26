@@ -1,0 +1,13 @@
+{
+  "name": "my-finance-mcp",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "@neon/functions": "latest",
+    "@neon/oauth": "^0.3.0",
+    "hono": "^4.11.0",
+    "pg": "^8.16.3",
+    "zod": "^4.1.12"
+  }
+}
