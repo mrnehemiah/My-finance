@@ -7,7 +7,7 @@ self.addEventListener('push',event=>{
 });
 self.addEventListener('notificationclick',event=>{
  event.notification.close();
- const target=new URL(event.notification.data?.url||'/',self.location.origin).href;
+ const target=new URL(event.notification.data?.url||'/?openNotifications=1',self.location.origin).href;
  event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(clients=>{
   for(const client of clients){if(client.url.startsWith(self.location.origin)){client.focus();client.postMessage({type:'MF_NOTIFICATION_CLICK',url:target});return}}
   return self.clients.openWindow(target);
