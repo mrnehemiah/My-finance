@@ -1217,8 +1217,8 @@ function setBusy(busy) {
 }
 let authStateVersion = 0;
 function enterWorkspace(user) {
-  authStateVersion++;
   if (!user?.id) throw new Error("We could not verify your account session. Please sign in again.");
+  authStateVersion++;
   window.myFinanceCurrentUser=user;
   // Reveal the authenticated workspace immediately. State rendering and
   // optional profile/cloud work must never leave the login overlay on screen.
@@ -1260,7 +1260,7 @@ function enterWorkspace(user) {
 }
 switchAuth.addEventListener("click",()=>setMode(mode==="signin"?"signup":"signin"));
 form.addEventListener("submit",async event=>{
-  event.preventDefault(); authStateVersion++; clearMessage(); setBusy(true);
+  event.preventDefault(); clearMessage(); setBusy(true);
   const email = emailInput.value.trim();
   const password = passwordInput.value;
   try {
