@@ -12,7 +12,7 @@
   const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let owner=uid(),saved=read('responses'),meta=read('history-meta'),showArchived=false;
   const metaFor=id=>meta.find(x=>x.id===id)||{id};
-  const saveMeta=()=>write('history-meta',meta);
+  const saveMeta=()=>{write('history-meta',meta);meta.forEach(m=>{if(m.id)window.myFinanceUpdateAiConversationMeta?.(m.id,m).catch(()=>{});});};
   const chatItems=()=>[...messages.querySelectorAll('.mf-ai-message')];
   const getChatTitle=()=>chatItems().find(x=>x.classList.contains('user'))?.innerText?.trim().slice(0,64)||'Conversation';
   const drawer=document.querySelector('.ai-history-drawer');
