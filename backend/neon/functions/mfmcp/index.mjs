@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { createMcpAuth } from "@neon/oauth/mcp";
-import { honoMcp, type McpAuthVariables } from "@neon/oauth/mcp/hono";
+import { honoMcp } from "@neon/oauth/mcp/hono";
 import { attachDatabasePool } from "@neon/functions";
 import { Pool } from "pg";
 import { z } from "zod";
@@ -106,7 +106,7 @@ function createServer(userId) {
   return server;
 }
 
-const app = new Hono<McpAuthVariables>();
+const app = new Hono();
 app.use(honoMcp(mcpAuth, { path: "/mcp" }));
 app.all("/mcp", async (c) => {
   const userId = c.get("auth").sub;
