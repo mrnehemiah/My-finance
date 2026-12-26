@@ -17,6 +17,13 @@ CREATE TABLE IF NOT EXISTS public.ai_action_proposals (
  cancelled_at timestamptz,
  undone_at timestamptz
 );
+
+-- Keep workspace timestamps current so optimistic action previews detect ordinary cloud-sync edits.
+CREATE OR REPLACE FUNCTION public.mf_touch_workspace_updated_at() RETURNS trigger LANGUAGE plpgsql SET search_path=public,pg_temp AS $ BEGIN NEW.updated_at:=clock_timestamp(); RETURN NEW; END $;
+DROP TRIGGER IF EXISTS trg_mf_workspace_updated_at ON public.my_finance_user_data;
+CREATE TRIGGER trg_mf_workspace_updated_at BEFORE UPDATE ON public.my_finance_user_data FOR EACH ROW EXECUTE FUNCTION public.mf_touch_workspace_updated_at();
+REVOKE ALL ON FUNCTION public.mf_touch_workspace_updated_at() FROM PUBLIC;
+
 CREATE INDEX IF NOT EXISTS ai_action_proposals_user_created_idx ON public.ai_action_proposals(user_id,created_at DESC);
 ALTER TABLE public.ai_action_proposals ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS ai_action_proposals_user_read ON public.ai_action_proposals;
@@ -52,7 +59,9 @@ BEGIN
  IF NOT FOUND THEN RAISE EXCEPTION 'Workspace not found'; END IF;
  IF p_expected_updated_at IS NULL OR p_expected_updated_at<>v_updated THEN RAISE EXCEPTION 'Workspace changed. Refresh before preparing this action.' USING ERRCODE='40001'; END IF;
  IF (p_after_data-ARRAY['transactions','budgets','goals','debts','payments','categories']) IS DISTINCT FROM (v_before-ARRAY['transactions','budgets','goals','debts','payments','categories']) THEN RAISE EXCEPTION 'Only financial record sections may be changed by an AI action'; END IF;
+ IF pg_column_size(p_after_data)>2000000 THEN RAISE EXCEPTION 'Proposed workspace is too large'; END IF;
  IF EXISTS(SELECT 1 FROM unnest(ARRAY['transactions','budgets','goals','debts','payments','categories']) k WHERE p_after_data?k AND jsonb_typeof(p_after_data->k)<>'array') THEN RAISE EXCEPTION 'Financial record sections must be arrays'; END IF;
+ IF EXISTS(SELECT 1 FROM jsonb_each(p_after_data) e WHERE e.key=ANY(ARRAY['transactions','budgets','goals','debts','payments','categories']) AND jsonb_typeof(e.value)='array' AND EXISTS(SELECT 1 FROM jsonb_array_elements(e.value) item(value) WHERE jsonb_typeof(item.value)<>'object')) THEN RAISE EXCEPTION 'Every financial record must be a JSON object'; END IF;
  INSERT INTO public.ai_action_proposals(user_id,title,summary,before_data,after_data,expected_updated_at) VALUES(v_user,trim(p_title),trim(p_summary),v_before,p_after_data,v_updated) RETURNING * INTO v_row;
  INSERT INTO public.ai_action_audit(proposal_id,user_id,event_type,before_data,after_data,details) VALUES(v_row.id,v_user,'prepared',v_before,p_after_data,jsonb_build_object('expires_at',v_row.expires_at));
  RETURN v_row;
@@ -69,7 +78,7 @@ BEGIN
  IF v.expires_at<=now() THEN
   UPDATE public.ai_action_proposals SET status='expired' WHERE id=v.id;
   INSERT INTO public.ai_action_audit(proposal_id,user_id,event_type) VALUES(v.id,v_user,'expired');
-  RAISE EXCEPTION 'Proposal expired. Prepare it again.';
+  RETURN jsonb_build_object('success',false,'status','expired','error','Proposal expired. Prepare it again.');
  END IF;
  UPDATE public.my_finance_user_data SET data=v.after_data,updated_at=clock_timestamp() WHERE user_id=v_user AND updated_at=v.expected_updated_at RETURNING updated_at INTO v_new_updated;
  IF NOT FOUND THEN RAISE EXCEPTION 'Workspace changed since preview. No changes were applied; refresh and prepare again.' USING ERRCODE='40001'; END IF;
@@ -99,7 +108,7 @@ BEGIN
  SELECT * INTO v FROM public.ai_action_proposals WHERE id=p_proposal_id AND user_id=v_user FOR UPDATE;
  IF NOT FOUND THEN RAISE EXCEPTION 'Proposal not found'; END IF;
  IF v.status<>'executed' THEN RAISE EXCEPTION 'Only executed proposals can be undone'; END IF;
- UPDATE public.my_finance_user_data SET data=v.before_data,updated_at=clock_timestamp() WHERE user_id=v_user AND updated_at=v.executed_updated_at AND data=v.after_data RETURNING updated_at INTO v_new_updated;
+ UPDATE public.my_finance_user_data SET data=v.before_data,updated_at=clock_timestamp() WHERE user_id=v_user AND data=v.after_data RETURNING updated_at INTO v_new_updated;
  IF NOT FOUND THEN RAISE EXCEPTION 'Workspace has changed since this action. Automatic undo is unsafe; no changes were applied.' USING ERRCODE='40001'; END IF;
  UPDATE public.ai_action_proposals SET status='undone',undone_at=now() WHERE id=v.id;
  INSERT INTO public.ai_action_audit(proposal_id,user_id,event_type,before_data,after_data,details) VALUES(v.id,v_user,'undone',v.after_data,v.before_data,jsonb_build_object('workspace_updated_at',v_new_updated));
