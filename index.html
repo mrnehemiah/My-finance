@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#7438c8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <title>My Finance</title>
 <style>
 :root{--bg:#f5f7f6;--panel:#fff;--ink:#17231e;--muted:#718078;--green:#137a52;--green2:#e7f4ed;--line:#e6ece8;--red:#c84b4b;--shadow:0 12px 32px #193b2810}
@@ -19,6 +19,34 @@ main{padding:30px clamp(18px,4vw,54px);max-width:1450px;width:100%;margin:auto}.
 .notice{padding:12px 14px;background:#fff8e8;border:1px solid #f1e3bf;color:#735b20;border-radius:12px;font-size:12px;margin-top:18px}
 @media(max-width:950px){.cards{grid-template-columns:repeat(2,1fr)}.content{grid-template-columns:1fr}.app{grid-template-columns:1fr}aside{padding:13px 15px;gap:12px}.brand{font-size:17px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px 12px}.nav small{display:none}main{padding:22px 16px}}
 @media(max-width:520px){.cards{gap:9px}.card{padding:14px}.metric{font-size:20px}.top{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions button{flex:1}.form-grid{grid-template-columns:1fr}.top h1{font-size:24px}}
+
+/* My Finance premium pink-purple visual system */
+:root{color-scheme:light;--bg:#fbf7fc;--panel:#fff;--ink:#261b31;--muted:#81758b;--pink:#e83e9b;--purple:#7438c8;--line:#eee4f1;--soft-pink:#fce8f4;--soft-purple:#efe5fa;--shadow:0 14px 38px #54246b0d;--gradient:linear-gradient(115deg,#f1a6d2 0%,#c49be9 100%)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#21172a;--panel:#2c2036;--ink:#f8effb;--muted:#b7a8c0;--pink:#f078bd;--purple:#b18ae8;--line:#493753;--soft-pink:#492b43;--soft-purple:#3d2d50;--shadow:0 14px 38px #09050d55;--gradient:linear-gradient(115deg,#8e477b 0%,#63428f 100%)}
+body{font-family:"Plus Jakarta Sans",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+.app{grid-template-columns:258px minmax(0,1fr)}
+aside{background:linear-gradient(165deg,#2b1735 0%,#4b2459 48%,#352044 100%);padding:28px 18px;gap:30px}
+.brand{font-size:20px;letter-spacing:-.7px}.mark{background:linear-gradient(135deg,#f18bc4,#9b6ce0);box-shadow:0 7px 20px #e83e9b40;border-radius:13px}
+.nav{gap:7px}.nav button{border:1px solid transparent;color:#e5d8eb;border-radius:13px;padding:12px 14px;transition:background .2s,transform .2s}.nav button.active,.nav button:hover{background:linear-gradient(110deg,#e83e9b,#7438c8);color:#fff;box-shadow:0 8px 20px #1c102b35;transform:translateX(2px)}
+main{padding:32px clamp(18px,4vw,58px);max-width:1500px}
+.top{margin-bottom:25px}.top h1{font-size:clamp(23px,2.5vw,30px);letter-spacing:-1.1px;font-weight:750}
+.eyebrow{color:var(--muted);font-weight:650;letter-spacing:.08em;font-size:11px}
+.btn{background:linear-gradient(110deg,#e83e9b,#7438c8);box-shadow:0 7px 18px #9b45b51c;border-radius:12px;padding:11px 16px}.btn:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.btn.secondary{background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:21px;box-shadow:var(--shadow)}
+.cards{gap:16px}.cards>.card:first-child{background:var(--gradient);border:0;color:#382341;min-height:142px;position:relative;overflow:hidden}.cards>.card:first-child:after{content:"";position:absolute;width:150px;height:150px;border:1px solid #ffffff80;border-radius:50%;right:-35px;top:-70px;box-shadow:0 0 0 18px #ffffff20,0 0 0 38px #ffffff12}.cards>.card:first-child .metric-label,.cards>.card:first-child .hint{color:#503451}.cards>.card:first-child .metric{font-size:clamp(25px,3vw,34px);color:#35213d}
+.metric{font-weight:780;letter-spacing:-1px}.positive{color:#c52e86}.negative{color:#8853c8}
+.content{gap:17px;margin-top:18px}.panel h2{font-size:16px;font-weight:750;letter-spacing:-.25px}
+.bar-chart{border-color:var(--line)}.bar{background:linear-gradient(180deg,#f18ac4,#e83e9b);border-radius:8px 8px 3px 3px}.bar.exp{background:linear-gradient(180deg,#b28ae8,#7438c8)}
+.track{background:var(--soft-purple)}.fill{background:linear-gradient(90deg,#e83e9b,#7438c8)}
+.transactions th,.transactions td{border-color:var(--line)}.transactions th{letter-spacing:.05em;font-size:11px}.transactions tbody tr:hover{background:var(--soft-pink)}
+.field input,.field select{background:var(--panel);color:var(--ink);border-color:var(--line);border-radius:12px;padding:12px}
+.notice{background:var(--soft-pink);border-color:var(--line);color:var(--ink);border-radius:14px}
+.empty{border:1px dashed var(--line);border-radius:14px;margin:8px 0}
+.theme-select{min-width:110px}
+@media(max-width:950px){.app{grid-template-columns:1fr}aside{padding:15px 18px 12px;gap:12px}.nav{display:flex;overflow:auto;scrollbar-width:none}.nav button{flex:0 0 auto}.nav small{display:none}main{padding:22px 18px 30px}}
+@media(max-width:640px){aside{padding:13px 15px 10px}.brand{font-size:18px}.nav{position:fixed;z-index:20;left:12px;right:12px;bottom:12px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 36px #24112f2b;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}.nav button{padding:9px 3px;display:flex;flex-direction:column;gap:3px;justify-content:center;text-align:center;font-size:10px;border-radius:11px;white-space:normal;min-width:0}.nav button.active,.nav button:hover{transform:none}.nav button .nav-icon{font-size:17px;line-height:1.2}.nav button .nav-label{font-size:9px}.nav button{color:var(--muted)}.nav button.active{color:#fff}main{padding:20px 14px 105px}.cards{gap:10px}.card,.panel{padding:15px;border-radius:17px}.metric{font-size:20px}.cards>.card:first-child{grid-column:1/-1}.top{gap:12px}.top h1{font-size:23px}.actions{width:100%}.actions button{flex:1}.content{margin-top:12px}.bar-chart{height:160px}}
+@media(prefers-reduced-motion:no-preference){.card,.panel,.btn{transition:transform .2s ease,box-shadow .2s ease}.card:hover,.panel:hover{box-shadow:0 16px 42px #54246b14}}
 </style>
 </head>
 <body>
@@ -36,7 +64,7 @@ main{padding:30px clamp(18px,4vw,54px);max-width:1450px;width:100%;margin:auto}.
   <small>PERSONAL FINANCE · PRIVATE WORKSPACE</small>
 </aside>
 <main>
-  <div class="top"><div><div class="eyebrow" id="dateLine">PERSONAL FINANCE OVERVIEW</div><h1 id="pageTitle">Good day. Here's your money.</h1></div><div class="actions"><button class="btn secondary" id="exportBtn">Export CSV</button><button class="btn" id="quickAdd">+ Add transaction</button></div></div>
+  <div class="top"><div><div class="eyebrow" id="dateLine">PERSONAL FINANCE OVERVIEW</div><h1 id="pageTitle">Good day. Here's your money.</h1></div><div class="actions"><button class="btn secondary" id="themeToggle" type="button" aria-label="Toggle theme">☾ Theme</button><button class="btn secondary" id="exportBtn">Export CSV</button><button class="btn" id="quickAdd">+ Add transaction</button></div></div>
   <section class="page active" id="dashboard">
     <div class="cards">
       <div class="card"><div class="metric-label">Available balance</div><div class="metric" id="balance">TZS 0</div><div class="hint">Income minus expenses</div></div>
@@ -61,11 +89,11 @@ main{padding:30px clamp(18px,4vw,54px);max-width:1450px;width:100%;margin:auto}.
   <section class="page" id="budgets"><div class="panel"><div class="panel-head"><div><h2>Monthly budgets</h2><div class="muted">Set spending limits by category.</div></div></div><form id="budgetForm"><div class="form-grid"><div class="field"><label>Category</label><select id="budgetCategory"><option>Food</option><option>Transport</option><option>Education</option><option>Rent</option><option>Shopping</option><option>Other</option></select></div><div class="field"><label>Monthly limit (TZS)</label><input id="budgetLimit" type="number" min="1" required placeholder="e.g. 100000"></div></div><div class="form-actions"><button class="btn">Save budget</button></div></form><div id="budgetList" style="margin-top:22px"></div></div></section>
   <section class="page" id="savings"><div class="panel"><div class="panel-head"><div><h2>Savings goals</h2><div class="muted">Create a goal and track your progress.</div></div></div><form id="goalForm"><div class="form-grid"><div class="field"><label>Goal name</label><input id="goalName" required placeholder="e.g. Emergency fund"></div><div class="field"><label>Target amount (TZS)</label><input id="goalTarget" type="number" min="1" required placeholder="e.g. 600000"></div><div class="field"><label>Current saved (TZS)</label><input id="goalCurrent" type="number" min="0" value="0"></div><div class="field"><label>Target date (optional)</label><input id="goalDate" type="date"></div></div><div class="form-actions"><button class="btn">Create savings goal</button></div></form><div id="goalList" style="margin-top:22px"></div></div></section>
   <section class="page" id="reports"><div class="panel"><h2>Financial summary</h2><div class="muted">Based on transactions entered in this browser.</div><div id="reportContent" style="margin-top:18px"></div></div></section>
-  <section class="page" id="settings"><div class="panel"><h2>Settings</h2><p class="muted">Personalise your workspace.</p><div class="form-grid"><div class="field"><label>Currency</label><select id="currency"><option value="TZS">Tanzanian Shilling (TZS)</option><option value="USD">US Dollar (USD)</option><option value="KES">Kenyan Shilling (KES)</option></select></div><div class="field"><label>Language</label><select id="language"><option>English</option><option>Kiswahili</option></select></div></div><div class="form-actions"><button class="btn" id="saveSettings">Save settings</button></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><button class="btn secondary" id="clearData">Clear all local data</button></div></section>
+  <section class="page" id="settings"><div class="panel"><h2>Settings</h2><p class="muted">Personalise your workspace.</p><div class="form-grid"><div class="field"><label>Currency</label><select id="currency"><option value="TZS">Tanzanian Shilling (TZS)</option><option value="USD">US Dollar (USD)</option><option value="KES">Kenyan Shilling (KES)</option></select></div><div class="field"><label>Language</label><select id="language"><option>English</option><option>Kiswahili</option></select></div></div><div class="form-actions"><button class="btn" id="saveSettings">Save settings</button></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><div class="field" style="max-width:320px;margin:18px 0"><label for="themeMode">Appearance</label><select id="themeMode"><option value="adaptive">Adaptive (system)</option><option value="light">Light</option><option value="dark">Dark</option></select></div><button class="btn secondary" id="clearData">Clear all local data</button></div></section>
 </main></div>
 <script>
 const KEY='myFinancePrototypeV1';
-let state=JSON.parse(localStorage.getItem(KEY)||'null')||{transactions:[],budgets:[],goals:[],currency:'TZS',language:'English'};
+let state=JSON.parse(localStorage.getItem(KEY)||'null')||{transactions:[],budgets:[],goals:[],currency:'TZS',language:'English',theme:'adaptive'};\nstate.theme=state.theme||'adaptive';\nfunction applyTheme(){const dark=state.theme==='dark'||(state.theme==='adaptive'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';}\napplyTheme();\nwindow.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(state.theme==='adaptive')applyTheme()});
 const money=n=>`${state.currency} ${Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0})}`;
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render()};
 const today=new Date().toISOString().slice(0,10);document.getElementById('txDate').value=today;document.getElementById('dateLine').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
@@ -80,8 +108,8 @@ document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',(
 txForm.onsubmit=e=>{e.preventDefault();state.transactions.push({id:Date.now(),type:txType.value,amount:Number(txAmount.value),category:txCategory.value,date:txDate.value,note:txNote.value.trim()});txForm.reset();txDate.value=today;save()};
 budgetForm.onsubmit=e=>{e.preventDefault();let b={category:budgetCategory.value,limit:Number(budgetLimit.value)};state.budgets=state.budgets.filter(x=>x.category!==b.category);state.budgets.push(b);budgetForm.reset();save()};
 goalForm.onsubmit=e=>{e.preventDefault();state.goals.push({name:goalName.value.trim(),target:Number(goalTarget.value),current:Number(goalCurrent.value||0),date:goalDate.value});goalForm.reset();save()};
-saveSettings.onclick=()=>{state.currency=currency.value;state.language=language.value;save();alert('Settings saved')};currency.value=state.currency;language.value=state.language;
-clearData.onclick=()=>{if(confirm('Delete all My Finance data saved in this browser? This cannot be undone.')){state={transactions:[],budgets:[],goals:[],currency:'TZS',language:'English'};save()}};
+saveSettings.onclick=()=>{state.currency=currency.value;state.language=language.value;state.theme=themeMode.value;applyTheme();save();alert('Settings saved')};currency.value=state.currency;language.value=state.language;themeMode.value=state.theme;\nthemeToggle.onclick=()=>{state.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';themeMode.value=state.theme;applyTheme();localStorage.setItem(KEY,JSON.stringify(state));};
+clearData.onclick=()=>{if(confirm('Delete all My Finance data saved in this browser? This cannot be undone.')){state={transactions:[],budgets:[],goals:[],currency:'TZS',language:'English',theme:'adaptive'};applyTheme();save()}};
 exportBtn.onclick=()=>{let rows=[['type','amount','currency','category','date','description'],...state.transactions.map(t=>[t.type,t.amount,state.currency,t.category,t.date,t.note])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='my-finance-transactions.csv';a.click();URL.revokeObjectURL(a.href)};
 render();
 </script></body></html>
