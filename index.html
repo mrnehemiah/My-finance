@@ -1336,6 +1336,7 @@ try {
   showMessage("We couldn't connect to the sign-in service. Check your internet connection and reload.",true);
   console.error("My Finance auth initialization failed:",error);
 }
+window.mfQuickActionsApi={resetTransactionForm,updateTransactionPreview,get state(){return state;},save};
 </script>
 <script src="./ai-ui.js" defer></script>
 <script src="./ai-conversation.js" defer></script>
@@ -1376,7 +1377,7 @@ function open(detail){
  else return;
  moved=document.getElementById(id);if(!moved)return;
  placeholder=document.createComment('My Finance modal return point');moved.parentNode.insertBefore(placeholder,moved);body.appendChild(moved);moved.style.display='block';title.textContent=heading;subtitle.textContent=sub;
- if(detail.type==='transaction'){resetTransactionForm();document.getElementById('txType').value=detail.transactionType;updateTransactionPreview();document.getElementById('txFormHeading').textContent=heading;document.getElementById('cancelEditTx').hidden=true;}
+ if(detail.type==='transaction'){window.mfQuickActionsApi.resetTransactionForm();document.getElementById('txType').value=detail.transactionType;window.mfQuickActionsApi.updateTransactionPreview();document.getElementById('txFormHeading').textContent=heading;document.getElementById('cancelEditTx').hidden=true;}
  else if(detail.type==='debt')document.getElementById('debtForm').reset();
  else{document.getElementById('plannedForm').reset();document.getElementById('plannedDate').value=new Date().toISOString().slice(0,10);}
  backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');setTimeout(()=>body.querySelector('input:not([type=hidden]),select')?.focus(),40);
@@ -1395,7 +1396,7 @@ document.addEventListener('mf:repayment-modal',e=>{
  const dateWrap=document.createElement('div');dateWrap.className='mf-modal-field';const dateLabel=document.createElement('label');dateLabel.htmlFor='mfRepaymentDate';dateLabel.textContent='Date';const dateInput=document.createElement('input');dateInput.id='mfRepaymentDate';dateInput.name='date';dateInput.type='date';dateInput.required=true;dateInput.value=new Date().toISOString().slice(0,10);dateWrap.append(dateLabel,dateInput);form.appendChild(dateWrap);
  const actions=document.createElement('div');actions.className='mf-modal-actions';const cancel=document.createElement('button');cancel.type='button';cancel.className='quiet';cancel.textContent='Cancel';cancel.addEventListener('click',close);const submit=document.createElement('button');submit.type='submit';submit.className='primary';submit.textContent='Save repayment';actions.append(cancel,submit);form.appendChild(actions);body.replaceChildren(form);
  backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');
- form.addEventListener('submit',event=>{event.preventDefault();const amount=Number(amountInput.value),remaining=Number(info.remaining||0),d=state.debts.find(x=>String(x.id)===String(info.debtId));if(!d||!Number.isFinite(amount)||amount<=0||amount>remaining){amountInput.setCustomValidity('Enter an amount no greater than the outstanding balance.');amountInput.reportValidity();return;}amountInput.setCustomValidity('');d.remaining=remaining-amount;d.repaid=Number(d.repaid||0)+amount;d.status=d.remaining<=0?'paid':'open';d.repayments=Array.isArray(d.repayments)?d.repayments:[];d.repayments.push({amount,date:dateInput.value});save();close();});
+ form.addEventListener('submit',event=>{event.preventDefault();const api=window.mfQuickActionsApi,amount=Number(amountInput.value),remaining=Number(info.remaining||0),d=api?.state?.debts?.find(x=>String(x.id)===String(info.debtId));if(!d||!Number.isFinite(amount)||amount<=0||amount>remaining){amountInput.setCustomValidity('Enter an amount no greater than the outstanding balance.');amountInput.reportValidity();return;}amountInput.setCustomValidity('');d.remaining=remaining-amount;d.repaid=Number(d.repaid||0)+amount;d.status=d.remaining<=0?'paid':'open';d.repayments=Array.isArray(d.repayments)?d.repayments:[];d.repayments.push({amount,date:dateInput.value});api.save();close();});
  setTimeout(()=>amountInput.focus(),40);
 });
 window.mfCloseQuickModal=close;
