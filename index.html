@@ -1339,7 +1339,7 @@ try {
 </script>
 <script src="./ai-ui.js" defer></script>
 <script src="./ai-conversation.js" defer></script>
-<script id="mfQuickModalRuntime">
+<div class="mf-modal-backdrop" id="mfQuickModal" aria-hidden="true"><section class="mf-modal" role="dialog" aria-modal="true" aria-labelledby="mfQuickModalTitle"><header class="mf-modal-head"><div><div class="mf-modal-title" id="mfQuickModalTitle">Add record</div><div class="mf-modal-subtitle" id="mfQuickModalSubtitle">Your personal finance workspace</div></div><button class="mf-modal-close" type="button" id="mfQuickModalClose" aria-label="Close dialog">×</button></header><div class="mf-modal-body" id="mfQuickModalBody"></div></section></div><script id="mfQuickModalRuntime">
 (()=>{'use strict';
 const backdrop=document.getElementById('mfQuickModal'),body=document.getElementById('mfQuickModalBody'),title=document.getElementById('mfQuickModalTitle'),subtitle=document.getElementById('mfQuickModalSubtitle');
 let moved=null,placeholder=null,previousFocus=null;
