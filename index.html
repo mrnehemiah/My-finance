@@ -761,7 +761,7 @@ function enterWorkspace(user) {
     if(!node)return;
     node.textContent=initials;
     node.classList.remove("has-photo");
-    if(profilePhoto && /^https:\\/\\//i.test(profilePhoto)){
+    if(profilePhoto && (profilePhoto.startsWith("https://") || profilePhoto.startsWith("http://"))){
       const img=document.createElement("img");
       img.src=profilePhoto;img.alt=profileName+" profile photo";img.referrerPolicy="no-referrer";
       img.onerror=()=>{img.remove();node.textContent=initials;node.classList.remove("has-photo")};
