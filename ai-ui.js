@@ -110,7 +110,7 @@
     pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
     const pdf=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let out='';
     for(let i=1;i<=Math.min(pdf.numPages,30);i++){const page=await pdf.getPage(i),content=await page.getTextContent();out+='\n[Ukurasa '+i+']\n'+content.items.map(x=>x.str||'').join(' ');}
-    if(!out.trim())throw new Error('PDF hii haina maandishi yanayoweza kuchaguliwa; OCR ya PDF zilizoscaniwa bado haijaunganishwa.');return out;
+    return out;
    }
    if(ext==='docx'){
     const mod=await import('https://esm.sh/mammoth@1.9.0?bundle');const mammoth=mod.default||mod;
@@ -120,21 +120,30 @@
     const XLSX=await import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs');const book=XLSX.read(await file.arrayBuffer(),{type:'array'});
     return book.SheetNames.slice(0,12).map(name=>'SHEET: '+name+'\n'+XLSX.utils.sheet_to_csv(book.Sheets[name],{blankrows:false})).join('\n\n');
    }
-   if(['jpg','jpeg','png','webp'].includes(ext)){
-    const mod=await import('https://cdn.jsdelivr.net/npm/tesseract.js@6/dist/tesseract.esm.min.js');const worker=await mod.createWorker('eng');
-    try{const result=await worker.recognize(file);if(!result.data.text?.trim())throw new Error('Hakuna maandishi yaliyotambulika kwenye picha hii.');return '[Maandishi yaliyotambuliwa kwenye picha]\n'+result.data.text;}finally{await worker.terminate();}
-   }
+   if(['jpg','jpeg','png','webp'].includes(ext))return '';
    throw new Error('Muundo wa faili haujaungwa mkono: '+file.name);
+  };
+
+  const makeVisionImages=async(file,ext)=>{
+   const out=[];
+   const addCanvas=(canvas,name)=>{const data=canvas.toDataURL('image/jpeg',0.78);if(data.length>2600000)throw new Error('Picha ni kubwa mno kwa uchambuzi. Chagua picha ndogo zaidi.');out.push({name,mimeType:'image/jpeg',data});};
+   if(['jpg','jpeg','png','webp'].includes(ext)){
+    const bitmap=await createImageBitmap(file);const scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();addCanvas(canvas,file.name);
+   }else if(ext==='pdf'){
+    const pdfjs=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';const pdf=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+    for(let n=1;n<=Math.min(pdf.numPages,3)&&out.length<3;n++){const page=await pdf.getPage(n);const viewport=page.getViewport({scale:1});const scale=Math.min(1.4,1400/viewport.width);const v=page.getViewport({scale});const canvas=document.createElement('canvas');canvas.width=Math.round(v.width);canvas.height=Math.round(v.height);await page.render({canvasContext:canvas.getContext('2d'),viewport:v}).promise;addCanvas(canvas,file.name+' · ukurasa '+n);}
+   }
+   return out;
   };
   window.myFinancePrepareAttachments=async()=>{
    if(!selectedFiles.length)return {documentText:'',attachmentNames:[]};
-   const files=[...selectedFiles],texts=[],names=[];
+   const files=[...selectedFiles],texts=[],names=[],images=[];
    attachmentNote.hidden=false;attachmentNote.textContent='Inapakia na kusoma faili 1 kati ya '+files.length+'…';fileButton.disabled=true;
    try{
     for(let i=0;i<files.length;i++){
      const file=files[i];attachmentNote.textContent='Inapakia faili '+(i+1)+' kati ya '+files.length+': '+file.name;
      const ext=file.name.toLowerCase().split('.').pop();const typeMap={pdf:'application/pdf',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',csv:'text/csv',txt:'text/plain',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp'};const contentType=typeMap[ext]||file.type;
-     const extracted=await extractFileText(file);if(extracted.trim())texts.push('FILE: '+file.name+'\n'+extracted.slice(0,18000));
+     const extracted=await extractFileText(file);if(extracted.trim())texts.push('FILE: '+file.name+'\n'+extracted.slice(0,18000));if(['jpg','jpeg','png','webp','pdf'].includes(ext)&&images.length<3){const visual=await makeVisionImages(file,ext);images.push(...visual.slice(0,3-images.length));}
      const token=await window.myFinanceGetToken();
      const prepared=await fetch(ATTACH_API_URL+'/attachments/upload-url',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({fileName:file.name,contentType,sizeBytes:file.size}),cache:'no-store'});
      const info=await prepared.json().catch(()=>({}));if(!prepared.ok)throw new Error(info.error||'Imeshindikana kuandaa upakiaji wa '+file.name);
@@ -144,7 +153,7 @@
      names.push(file.name);selectedFiles=selectedFiles.filter(x=>x!==file);renderSelected();
     }
     selectedFiles=[];renderSelected();picker.value='';attachmentNote.hidden=false;attachmentNote.textContent='Faili '+names.length+' yamehifadhiwa. AI inachambua maudhui yake.';
-    return {documentText:texts.join('\n\n---\n\n').slice(0,30000),attachmentNames:names};
+    return {documentText:texts.join('\n\n---\n\n').slice(0,30000),attachmentNames:names,images};
    }finally{fileButton.disabled=false;}
   };
 
