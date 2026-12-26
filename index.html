@@ -370,6 +370,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .help-faq-list summary{cursor:pointer;font-weight:750;color:var(--ink)}.help-faq-list p{color:var(--muted);line-height:1.6;margin:10px 0 0}
 .workspace-tag{display:inline-flex;padding:4px 9px;border-radius:999px;background:var(--soft-purple);color:var(--purple);font-size:10px;font-weight:800}
 @media(max-width:640px){.workspace-record-actions{width:100%;margin-left:54px}.workspace-record-actions button{flex:1}}
+
+/* My Finance AI assistant */
+.mf-ai-panel{padding:0;overflow:hidden}.mf-ai-intro{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}.mf-ai-avatar{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#e83e9b,#7438c8);color:white;font-size:22px}.mf-ai-intro b,.mf-ai-intro small{display:block}.mf-ai-intro small{font-size:11px;color:var(--muted);margin-top:2px}.mf-ai-status{margin-left:auto;font-size:11px;color:#26956a;font-weight:750}.mf-ai-notice{margin:14px 18px 0;padding:11px 13px;border-radius:12px;background:var(--soft-purple);color:var(--muted);font-size:11px;line-height:1.55}.mf-ai-messages{display:grid;gap:12px;max-height:430px;overflow:auto;padding:18px}.mf-ai-message{max-width:88%;padding:13px 15px;border-radius:16px;font-size:13px;line-height:1.65;overflow-wrap:anywhere}.mf-ai-message p{margin:4px 0 0;white-space:pre-wrap}.mf-ai-message.assistant{background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:5px}.mf-ai-message.user{justify-self:end;background:linear-gradient(120deg,#e83e9b,#7438c8);color:white;border-bottom-right-radius:5px}.mf-ai-form{display:flex;gap:10px;padding:0 18px 14px;align-items:end}.mf-ai-form textarea{flex:1;min-width:0;resize:vertical;min-height:50px;max-height:130px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px}.mf-ai-form button{white-space:nowrap}.mf-ai-form button:disabled{opacity:.6;cursor:wait}.mf-ai-examples{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 18px}.mf-ai-examples button{padding:8px 11px;border-radius:99px;background:var(--soft-pink);color:var(--purple);font-size:11px;font-weight:700}.mf-ai-typing{color:var(--muted);font-style:italic}@media(max-width:560px){.mf-ai-form{flex-direction:column;align-items:stretch}.mf-ai-form button{width:100%}.mf-ai-message{max-width:96%}.mf-ai-intro{padding:15px}}
 </style>
 </head>
 <body>
@@ -538,6 +541,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <div class="more-heading"><div><span class="more-kicker">YOUR WORKSPACE</span><h2>More</h2><p>Manage your records, insights and preferences.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24"><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></svg></span></div>
     <div class="more-section"><div class="more-section-title"><span>01</span><div><h3>Reports &amp; Insights</h3><p>Understand where your money goes.</p></div></div><div class="more-grid">
       <button class="more-link" type="button" data-open-page="insights"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg></span><span><b>Smart Suggestions</b><small>Personal ideas from your money history</small></span><span class="more-chevron">›</span></button>
+      <button class="more-link" type="button" data-open-page="aiassistant"><span class="more-link-icon">✦</span><span><b>My Finance AI</b><small>Ask questions about your money and get personal guidance</small></span><span class="more-chevron">›</span></button>
       <button class="more-link" type="button" data-open-page="reports"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16"/><path d="M8 15v-4m4 4V7m4 8V4m4 11v-6"/></svg></span><span><b>Financial Reports</b><small>Income, expenses and trends</small></span><span class="more-chevron">›</span></button>
       <button class="more-link" type="button" data-open-page="transactions"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4"/></svg></span><span><b>Transaction History</b><small>Review and manage your records</small></span><span class="more-chevron">›</span></button>
     </div></div>
@@ -597,6 +601,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <div class="panel"><h2>About My Finance</h2><p class="muted">My Finance is a personal finance record-keeping workspace for tracking income, expenses, budgets, savings goals, debts, repayments and planned purchases. All entries are manually recorded by you.</p><button class="btn secondary" id="helpContactBtn" type="button">Support information</button></div>
   </section>
   <section class="page" id="settings"><div class="panel"><h2>Settings</h2><p class="muted">Personalise your workspace.</p><div class="form-grid"><div class="field"><label>Currency</label><select id="currency"><option value="TZS">Tanzanian Shilling (TZS)</option><option value="USD">US Dollar (USD)</option><option value="KES">Kenyan Shilling (KES)</option></select></div><div class="field"><label>Language</label><select id="language"><option>English</option><option>Kiswahili</option></select></div></div><div class="form-actions"><button class="btn" id="saveSettings">Save settings</button></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><div class="field" style="max-width:320px;margin:18px 0"><label for="themeMode">Appearance</label><select id="themeMode"><option value="adaptive">Adaptive (system)</option><option value="light">Light</option><option value="dark">Dark</option></select></div><button class="btn secondary" id="clearData">Clear all local data</button></div></section>
+  <section class="page" id="aiassistant">
+    <div class="more-heading"><div><span class="more-kicker">YOUR PERSONAL MONEY COACH</span><h2>My Finance AI</h2><p>Ask questions and get guidance from your recorded financial summary.</p></div><span class="more-heading-mark">✦</span></div>
+    <div class="panel mf-ai-panel">
+      <div class="mf-ai-intro"><span class="mf-ai-avatar">✦</span><div><b>My Finance AI</b><small>Powered by Neon AI Gateway · Private session</small></div><span class="mf-ai-status">● Ready</span></div>
+      <div class="mf-ai-notice">AI uses a limited summary of your recorded income, expenses, budgets and savings goals. It does not access bank accounts, passwords or payment details. AI answers can be imperfect; review important decisions carefully.</div>
+      <div id="mfAiMessages" class="mf-ai-messages" aria-live="polite"><div class="mf-ai-message assistant"><b>Habari! 👋</b><p>Mimi ni msaidizi wako wa My Finance. Naweza kukusaidia kuchambua matumizi, kupanga bajeti na kuweka malengo ya akiba. Ungependa kujua nini kuhusu fedha zako?</p></div></div>
+      <form id="mfAiForm" class="mf-ai-form"><textarea id="mfAiQuestion" rows="2" maxlength="1800" placeholder="Uliza kuhusu mapato, matumizi, bajeti au akiba yako..." required></textarea><button class="btn" id="mfAiSend" type="submit">Tuma swali ✦</button></form>
+      <div class="mf-ai-examples"><button type="button" data-ai-prompt="Nisaidie kuchambua matumizi yangu ya mwezi huu.">Chambua matumizi yangu</button><button type="button" data-ai-prompt="Nipangie bajeti inayolingana na mapato yangu.">Nipangie bajeti</button><button type="button" data-ai-prompt="Ninawezaje kuongeza akiba yangu?">Nionyeshe njia za kuweka akiba</button></div>
+    </div>
+  </section>
 </main></div>
 <script>
 const KEY='myFinancePrototypeV1:'+(localStorage.getItem('myFinanceActiveUser')||'guest');
@@ -745,7 +759,7 @@ function renderSuggestions(){
  if(period)period.textContent=now.toLocaleDateString(undefined,{month:'long',year:'numeric'});
  list.innerHTML=cards.map(c=>'<article class="suggestion-card '+(c.warning?'warning':'')+'"><span class="suggestion-icon">'+c.icon+'</span><div><b>'+esc(c.title)+'</b><p>'+esc(c.body)+'</p><span class="suggestion-tag">'+esc(c.tag)+'</span></div></article>').join('');
 }
-function showPage(id){if(id==='insights')renderSuggestions();if(id==='budgets')renderBudgets();if(id==='savings')renderSavings();if(['debts','planned','categories','help'].includes(id))renderWorkspacePages();document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));let names={dashboard:"Good day. Here's your money.",transactions:"Activity",budgets:"Budgets",savings:"Savings goals",more:"More tools",reports:"Reports",insights:"Smart Suggestions",settings:"Settings",debts:"Debts & Loans",planned:"Planned Purchases",categories:"Categories",help:"Help & Support"};pageTitle.textContent=names[id]||"My Finance";}
+function showPage(id){if(id==='insights')renderSuggestions();if(id==='budgets')renderBudgets();if(id==='savings')renderSavings();if(['debts','planned','categories','help'].includes(id))renderWorkspacePages();document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));let names={dashboard:"Good day. Here's your money.",transactions:"Activity",budgets:"Budgets",savings:"Savings goals",more:"More tools",reports:"Reports",insights:"Smart Suggestions",aiassistant:"My Finance AI",settings:"Settings",debts:"Debts & Loans",planned:"Planned Purchases",categories:"Categories",help:"Help & Support"};pageTitle.textContent=names[id]||"My Finance";}
 
 /* Sidebar controls and accessible close behavior */
 const mfSidebar=document.getElementById('mfSidebar');
@@ -826,6 +840,40 @@ const syncStatus = document.getElementById("syncStatus");
 let syncReady = false, syncBusy = false, syncPending = false, syncTimer = null, syncStarted = false;
 function setSyncStatus(text, error=false){if(syncStatus){syncStatus.textContent=text;syncStatus.dataset.state=error?"error":"ok";}}
 async function getSyncToken(){const result=await authClient.token();const token=result?.data?.token;if(!token)throw new Error("Could not obtain a secure session token.");return token;}
+const MF_AI_API_URL="https://br-old-block-boxqidvy-mfai.compute.c-11.us-east-2.aws.neon.tech";
+const mfAiForm=document.getElementById("mfAiForm"),mfAiQuestion=document.getElementById("mfAiQuestion"),mfAiMessages=document.getElementById("mfAiMessages"),mfAiSend=document.getElementById("mfAiSend");
+function mfAiContext(){
+ const tx=Array.isArray(state.transactions)?state.transactions:[],month=new Date().toISOString().slice(0,7);
+ const current=tx.filter(t=>String(t.date||"").startsWith(month)&&Number(t.amount)>0);
+ const total=(type,items=current)=>items.filter(t=>t.type===type).reduce((a,t)=>a+Number(t.amount||0),0);
+ const categoryMap={};current.filter(t=>t.type==="expense").forEach(t=>{const k=String(t.category||"Other");categoryMap[k]=(categoryMap[k]||0)+Number(t.amount||0)});
+ const categories=Object.entries(categoryMap).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([name,amount])=>({name,amount}));
+ const budgets=(state.budgets||[]).filter(b=>(b.period||"monthly")==="monthly").slice(0,10).map(b=>({category:b.category,limit:b.limit,spent:current.filter(t=>t.type==="expense"&&t.category===b.category).reduce((a,t)=>a+Number(t.amount||0),0)}));
+ const goals=(state.goals||[]).slice(0,6).map(g=>({name:g.name||g.title||"Savings goal",target:g.target||g.amount||0,current:g.current||g.saved||0}));
+ const income=total("income"),expenses=total("expense");
+ return {currency:state.currency||"TZS",period:month,income,expenses,balance:income-expenses,categories,budgets,goals,transactionCount:current.length};
+}
+function mfAiBubble(role,content){
+ const node=document.createElement("div");node.className="mf-ai-message "+role;
+ if(role==="assistant"){const strong=document.createElement("b");strong.textContent="My Finance AI";node.appendChild(strong);}
+ const p=document.createElement("p");p.textContent=content;node.appendChild(p);mfAiMessages.appendChild(node);mfAiMessages.scrollTop=mfAiMessages.scrollHeight;return node;
+}
+async function mfAiAsk(question){
+ const q=String(question||"").trim();if(!q)return;
+ mfAiBubble("user",q);mfAiQuestion.value="";mfAiSend.disabled=true;mfAiSend.textContent="Inajibu…";
+ const pending=mfAiBubble("assistant","Ninachambua muhtasari wako…");pending.classList.add("mf-ai-typing");
+ try{
+  const token=await getSyncToken();
+  const response=await fetch(MF_AI_API_URL+"/chat",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({question:q,context:mfAiContext()}),cache:"no-store"});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload.error||"AI haikuweza kujibu. Jaribu tena.");
+  pending.classList.remove("mf-ai-typing");pending.querySelector("p").textContent=payload.answer||"Samahani, hakuna jibu lililorudi.";
+ }catch(error){pending.classList.remove("mf-ai-typing");pending.querySelector("p").textContent=error.message||"Imeshindikana kuwasiliana na AI. Jaribu tena.";}
+ finally{mfAiSend.disabled=false;mfAiSend.textContent="Tuma swali ✦";mfAiQuestion.focus();}
+}
+mfAiForm.addEventListener("submit",e=>{e.preventDefault();mfAiAsk(mfAiQuestion.value);});
+document.querySelectorAll("[data-ai-prompt]").forEach(b=>b.addEventListener("click",()=>mfAiAsk(b.dataset.aiPrompt)));
+
 const avatarPicker=document.getElementById("profilePhotoPicker");
 const avatarUploadButton=document.getElementById("uploadProfilePhoto");
 function showAvatarPhoto(url, initials){
