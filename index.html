@@ -965,6 +965,77 @@ exportBtn.onclick=()=>{let rows=[['type','amount','currency','category','date','
 document.getElementById('addDebtBtn').addEventListener('click',addDebtRecord);document.getElementById('addPaymentBtn').addEventListener('click',addPlannedPayment);
 render();
 </script>
+<script id="myFinanceI18nRuntime">
+(()=>{
+"use strict";
+const translations={
+"Good day. Here's your money.":"Habari za siku. Hizi hapa fedha zako.",
+"Activity":"Shughuli","Budgets":"Bajeti","Savings goals":"Malengo ya akiba","More tools":"Zana zaidi","Reports":"Ripoti","Smart Suggestions":"Mapendekezo mahiri","My Finance AI":"AI ya My Finance","Settings":"Mipangilio","Debts & Loans":"Madeni na mikopo","Planned Purchases":"Manunuzi yaliyopangwa","Categories":"Makundi","Help & Support":"Msaada na huduma",
+"YOUR MONEY JOURNEY":"SAFARI YA FEDHA ZAKO","All your financial activities, together in one place.":"Shughuli zako zote za kifedha, sehemu moja.","New transaction":"Muamala mpya","TOTAL ACTIVITIES":"JUMLA YA SHUGHULI","All recorded financial activities":"Shughuli zote za kifedha zilizorekodiwa","Income":"Mapato","Expenses":"Matumizi","Total recorded income":"Jumla ya mapato yaliyorekodiwa","Total recorded expenses":"Jumla ya matumizi yaliyorekodiwa","All Activities":"Shughuli zote","Your complete financial history":"Historia yako yote ya kifedha","All":"Zote","Transfers":"Uhamisho","Search activities...":"Tafuta shughuli...","All dates":"Tarehe zote","Today":"Leo","This week":"Wiki hii","This month":"Mwezi huu","This year":"Mwaka huu","Add a transaction":"Ongeza muamala","Enter the details manually. No bank or payment connection.":"Jaza taarifa mwenyewe. Hakuna muunganisho wa benki au malipo.","Cancel edit":"Ghairi mabadiliko","Type":"Aina","Expense":"Matumizi","Transfer":"Uhamisho","Amount (TZS)":"Kiasi (TZS)","Category":"Kundi","Date":"Tarehe","Description":"Maelezo","What was this for?":"Hii ilikuwa kwa ajili ya nini?","Calculated totals":"Jumla zilizokokotolewa","Income after save":"Mapato baada ya kuhifadhi","Expenses after save":"Matumizi baada ya kuhifadhi","Balance after save":"Salio baada ya kuhifadhi","Save transaction":"Hifadhi muamala","DETAILS":"MAELEZO","AMOUNT":"KIASI","No transactions yet. Add your first one above.":"Bado hakuna miamala. Ongeza muamala wako wa kwanza hapo juu.",
+"MY MONEY PLAN":"MPANGO WANGU WA FEDHA","Budget":"Bajeti","Simamia bajeti zako kwa urahisi.":"Simamia bajeti zako kwa urahisi.","This month":"Mwezi huu","Jumla ya Bajeti":"Jumla ya bajeti","Umetumia":"Umetumia","Imebaki":"Imebaki","Matumizi yaliyorekodiwa":"Matumizi yaliyorekodiwa","Bajeti iliyobaki":"Bajeti iliyobaki","Budget Categories":"Makundi ya bajeti","Fuatilia matumizi kwa kila kundi.":"Fuatilia matumizi kwa kila kundi.","Choose budget period":"Chagua kipindi cha bajeti","Monthly":"Kila mwezi","Yearly":"Kila mwaka","All budgets":"Bajeti zote","Budget Alerts":"Tahadhari za bajeti","Tahadhari za bajeti zako.":"Tahadhari za bajeti zako.","Hakuna tahadhari kwa sasa.":"Hakuna tahadhari kwa sasa.","Add New Budget":"Ongeza bajeti mpya","Create a budget":"Tengeneza bajeti","Chagua kundi, kipindi na kiwango cha bajeti.":"Chagua kundi, kipindi na kiwango cha bajeti.","Cancel":"Ghairi","Spending limit (TZS)":"Kikomo cha matumizi (TZS)","Save budget":"Hifadhi bajeti",
+"YOUR FINANCIAL FUTURE":"BAADAYE YAKO YA KIFEDHA","Savings":"Akiba","Build your future, one contribution at a time.":"Jenga maisha yako ya baadaye, hatua moja ya kuweka akiba kwa wakati.","TOTAL SAVINGS":"JUMLA YA AKIBA","Across all your savings goals":"Katika malengo yako yote ya akiba","Overall progress":"Maendeleo ya jumla","Goals in progress":"Malengo yanayoendelea","Goals you're working on":"Malengo unayoyafanyia kazi","Remaining to reach goals":"Kiasi kilichobaki kufikia malengo","Across all active goals":"Katika malengo yote yanayoendelea","Savings Goals":"Malengo ya akiba","Keep track of what you're saving for.":"Fuatilia unachoweka akiba kwa ajili yake.","Add goal":"Ongeza lengo","Recent Contributions":"Michango ya hivi karibuni","Your latest manually recorded savings.":"Akiba zako za hivi karibuni ulizorekodi mwenyewe.","Create a savings goal":"Tengeneza lengo la akiba","Set a target and optional date to stay focused.":"Weka kiasi unacholenga na tarehe ya hiari ili kuendelea kuwa makini.","Goal name":"Jina la lengo","Target amount (TZS)":"Kiasi unacholenga (TZS)","Already saved (TZS)":"Kiasi kilichowekwa (TZS)","Target date (optional)":"Tarehe ya lengo (hiari)","Create savings goal":"Tengeneza lengo la akiba","Add to your savings":"Ongeza kwenye akiba yako","Record a deposit or correction for a selected goal.":"Rekodi amana au marekebisho ya lengo ulilochagua.","Amount (TZS)":"Kiasi (TZS)","Note (optional)":"Maelezo (hiari)","Save contribution":"Hifadhi mchango","Close":"Funga",
+"Financial summary":"Muhtasari wa kifedha","Based on transactions saved in your My Finance workspace.":"Kulingana na miamala iliyohifadhiwa kwenye akaunti yako ya My Finance.","Net balance":"Salio halisi","Financial Insights":"Maarifa ya kifedha","Suggestions based on your own records":"Mapendekezo kulingana na rekodi zako","Monthly Financial Report":"Ripoti ya kifedha ya mwezi","Your income, spending, savings and progress in one report.":"Mapato, matumizi, akiba na maendeleo yako katika ripoti moja.","View report":"Tazama ripoti",
+"PERSONAL MONEY COACH":"MSHAURI WAKO BINAFSI WA FEDHA","Smart Suggestions":"Mapendekezo mahiri","Practical ideas based on your recorded income and spending.":"Mawazo ya vitendo kulingana na mapato na matumizi uliyorekodi.","Your financial suggestions":"Mapendekezo yako ya kifedha","Generated from your own transaction history. No bank connection or AI service required.":"Yametokana na historia ya miamala yako. Hakuna muunganisho wa benki au huduma ya AI unaohitajika.","How suggestions are calculated":"Jinsi mapendekezo yanavyokokotolewa","My Finance reviews recorded income, expenses, spending categories, budgets and savings goals. Suggestions improve as you add more records. They are estimates to help you plan, not guaranteed financial outcomes.":"My Finance huchambua mapato, matumizi, makundi ya matumizi, bajeti na malengo ya akiba uliyorekodi. Mapendekezo huboreka kadiri unavyoongeza rekodi. Haya ni makadirio ya kukusaidia kupanga, si matokeo yaliyohakikishwa.",
+"YOUR WORKSPACE":"ENEO LAKO LA KAZI","More":"Zaidi","Manage your records, insights and preferences.":"Dhibiti rekodi, maarifa na mapendeleo yako.","Reports & Insights":"Ripoti na maarifa","Understand where your money goes.":"Elewa fedha zako zinakoenda.","Personal ideas from your money history":"Mawazo binafsi kutoka historia ya fedha zako","Financial Reports":"Ripoti za kifedha","Income, expenses and trends":"Mapato, matumizi na mwenendo","Currency and language":"Sarafu na lugha","Appearance":"Muonekano","Adaptive (system)":"Otomatiki (mfumo)","Light":"Mwanga","Dark":"Giza","Clear all local data":"Futa data yote ya kifaa hiki","Personalise your workspace.":"Binafsisha eneo lako la kazi.","Language":"Lugha","Currency":"Sarafu","Save settings":"Hifadhi mipangilio","Settings saved":"Mipangilio imehifadhiwa","Delete all My Finance data saved in this browser? This cannot be undone.":"Ufute data yote ya My Finance iliyohifadhiwa kwenye kivinjari hiki? Hatua hii haiwezi kutenduliwa.",
+"Welcome back":"Karibu tena","Create your account":"Tengeneza akaunti yako","Set up your secure My Finance account.":"Sanidi akaunti yako salama ya My Finance.","Sign in securely to continue to your financial workspace.":"Ingia kwa usalama ili kuendelea na eneo lako la fedha.","Sign in":"Ingia","Create account":"Tengeneza akaunti","Already have an account?":"Tayari una akaunti?","New to My Finance?":"Mgeni wa My Finance?","Forgot password":"Umesahau nenosiri?","Please wait…":"Subiri tafadhali…","Email or password is incorrect. Check your details and try again.":"Barua pepe au nenosiri si sahihi. Hakiki taarifa zako kisha ujaribu tena.","No savings goals yet.":"Bado hakuna malengo ya akiba.","Create your first savings goal.":"Tengeneza lengo lako la kwanza la akiba.","No debts or loans recorded yet.":"Bado hakuna madeni au mikopo iliyorekodiwa.","No upcoming payments. Add a planned payment or purchase.":"Hakuna malipo yajayo. Ongeza malipo au ununuzi uliopanga.","No urgent alerts. Your records look up to date.":"Hakuna tahadhari za haraka. Rekodi zako zinaonekana kuwa za sasa.","No budget set":"Hakuna bajeti iliyowekwa","Add a category budget to start tracking monthly spending.":"Ongeza bajeti ya kundi ili kuanza kufuatilia matumizi ya kila mwezi.","View all activities":"Tazama shughuli zote","Show fewer activities":"Onyesha shughuli chache","Edit":"Hariri","Delete":"Futa","Save":"Hifadhi","Update":"Sasisha","Help & Support":"Msaada na huduma","Help":"Msaada","Sign out":"Toka","Export":"Hamisha","Search":"Tafuta","Loading":"Inapakia","Upcoming Payments":"Malipo yajayo","Debts & Loans":"Madeni na mikopo","Financial Health":"Afya ya kifedha","Financial Alerts":"Tahadhari za kifedha","A quick view of this month's recorded finances":"Muhtasari wa fedha zilizorekodiwa mwezi huu","Items that may need your attention":"Mambo yanayoweza kuhitaji uangalizi wako","Income this month":"Mapato ya mwezi huu","Expenses this month":"Matumizi ya mwezi huu","Net cash flow":"Mtiririko halisi wa fedha","Savings rate":"Kiwango cha akiba","Goal progress":"Maendeleo ya lengo","Monthly cash flow":"Mtiririko wa fedha wa mwezi","No active goals yet":"Bado hakuna malengo yanayoendelea","What this means":"Hii ina maana gani","Add income and expense records to unlock your monthly financial insights.":"Ongeza rekodi za mapato na matumizi ili kuona maarifa yako ya kifedha ya mwezi.","Your recorded spending is higher than your income this month. Review your budgets and upcoming payments.":"Matumizi uliyorekodi ni makubwa kuliko mapato yako mwezi huu. Pitia bajeti na malipo yajayo.","Your recorded income is currently above expenses this month. Keep tracking your savings goals.":"Mapato uliyorekodi kwa sasa ni makubwa kuliko matumizi mwezi huu. Endelea kufuatilia malengo yako ya akiba."
+};
+const reverse=new Map(Object.entries(translations).map(([en,sw])=>[sw,en]));
+const originals=new WeakMap();
+let active=String(window.myFinanceState?.language||"");
+function translateValue(value,lang){
+ if(lang!=="Kiswahili")return value;
+ if(translations[value])return translations[value];
+ let out=value;
+ for(const [en,sw] of Object.entries(translations)){
+  if(en.length>5&&out.includes(en))out=out.split(en).join(sw);
+ }
+ return out;
+}
+function translateNode(node,lang){
+ if(node.nodeType===Node.TEXT_NODE){
+  if(!originals.has(node))originals.set(node,node.nodeValue);
+  const original=originals.get(node),next=lang==="Kiswahili"?translateValue(original,lang):original;
+  if(node.nodeValue!==next)node.nodeValue=next;
+ }else if(node.nodeType===Node.ELEMENT_NODE){
+  const attrs=["placeholder","aria-label","title"];
+  for(const attr of attrs)if(node.hasAttribute(attr)){
+   const key=attr+":"+attr;
+   let store=node.__mfI18nAttrs||(node.__mfI18nAttrs={});
+   if(!(key in store))store[key]=node.getAttribute(attr);
+   const original=store[key],next=lang==="Kiswahili"?translateValue(original,lang):original;
+   if(node.getAttribute(attr)!==next)node.setAttribute(attr,next);
+  }
+  if(node.tagName==="OPTION"||node.tagName==="BUTTON"||node.tagName==="LABEL"||node.tagName==="P"||node.tagName==="H1"||node.tagName==="H2"||node.tagName==="H3"||node.tagName==="SMALL"||node.tagName==="SPAN"||node.tagName==="DIV"||node.tagName==="B"||node.tagName==="STRONG"){
+   for(const child of node.childNodes)translateNode(child,lang);
+  }else for(const child of node.childNodes)if(child.nodeType===Node.TEXT_NODE)translateNode(child,lang);
+ }
+}
+function applyLanguage(lang){
+ active=lang==="Kiswahili"?"Kiswahili":"English";
+ document.documentElement.lang=active==="Kiswahili"?"sw":"en";
+ translateNode(document.body,active);
+ const selector=document.getElementById("language");if(selector&&selector.value!==active)selector.value=active;
+ const side=document.getElementById("sidebarLanguageLabel");if(side)side.textContent=active;
+}
+window.myFinanceApplyLanguage=applyLanguage;
+document.addEventListener("DOMContentLoaded",()=>applyLanguage(window.myFinanceState?.language||"English"));
+const languageSelect=document.getElementById("language");
+if(languageSelect)languageSelect.addEventListener("change",()=>{
+ const lang=languageSelect.value==="Kiswahili"?"Kiswahili":"English";
+ if(window.myFinanceState)window.myFinanceState.language=lang;
+ applyLanguage(lang);
+ if(typeof window.myFinanceSave==="function")window.myFinanceSave();
+});
+const observer=new MutationObserver(records=>{
+ for(const record of records){
+  for(const node of record.addedNodes)translateNode(node,active);
+  if(record.type==="characterData")translateNode(record.target,active);
+  if(record.type==="attributes")translateNode(record.target,active);
+ }
+});
+observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","aria-label","title"]});
+})();
+</script>
 <script type="module">
 import { createAuthClient } from "https://esm.sh/@neon/auth@0.9.0?bundle";
 const AUTH_URL = "https://ep-delicate-dust-bodukisl.neonauth.c-11.us-east-2.aws.neon.tech/neondb/auth";
