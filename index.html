@@ -1215,8 +1215,10 @@ function setBusy(busy) {
   submit.disabled = busy;
   submit.textContent = busy ? "Please wait…" : (mode === "signup" ? "Create account" : "Sign in");
 }
+let authStateVersion = 0;
 function enterWorkspace(user) {
   if (!user?.id) throw new Error("We could not verify your account session. Please sign in again.");
+  authStateVersion++;
   window.myFinanceCurrentUser=user;
   // Reveal the authenticated workspace immediately. State rendering and
   // optional profile/cloud work must never leave the login overlay on screen.
@@ -1348,13 +1350,24 @@ function showSupportInfo(){const dialog=document.getElementById('mfHelpDialog');
 document.getElementById('moreContactSupport').addEventListener('click',showSupportInfo);
 document.getElementById('helpContactBtn').addEventListener('click',showSupportInfo);
 
+const startupAuthVersion = authStateVersion;
 try {
   const result = await authClient.getSession();
-  if (result?.data?.user) enterWorkspace(result.data.user);
-  else { gate.hidden=false; setMode("signin"); }
+  // Ignore this startup response if a newer sign-in or authenticated
+  // transition happened while the session request was still pending.
+  if (startupAuthVersion !== authStateVersion) {
+    // A newer auth action owns the current screen state.
+  } else {
+    const user = result?.data?.user || result?.data?.session?.user || null;
+    if (user) enterWorkspace(user);
+    else { gate.hidden=false; setMode("signin"); }
+  }
 } catch(error) {
-  gate.hidden=false;
-  showMessage("We couldn't connect to the sign-in service. Check your internet connection and reload.",true);
+  // A stale startup failure must never reopen the login gate over the app.
+  if (startupAuthVersion === authStateVersion) {
+    gate.hidden=false;
+    showMessage("We couldn't connect to the sign-in service. Check your internet connection and reload.",true);
+  }
   console.error("My Finance auth initialization failed:",error);
 }
 window.mfQuickActionsApi={resetTransactionForm,updateTransactionPreview,get state(){return state;},save};
