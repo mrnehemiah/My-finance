@@ -269,6 +269,47 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
 
   .mf-home-identity{min-width:0}.mf-brand-line{display:flex;align-items:center;gap:9px;margin-bottom:18px;color:var(--text)}.mf-brand-line strong{font-size:15px;font-weight:800;letter-spacing:-.3px}.mf-brand-symbol{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#f3a4d3,#9b78ef);color:#fff;font-weight:900;box-shadow:0 5px 14px rgba(174,105,206,.22)}
+
+/* Collapsible premium 3D sidebar */
+.app{display:block;min-height:100vh}
+.mf-app-header{height:58px;display:flex;align-items:center;gap:14px;padding:0 clamp(18px,4vw,58px);max-width:1500px;margin:0 auto 8px}
+.mf-menu-trigger{width:42px;height:42px;display:grid;align-content:center;justify-items:center;gap:5px;border-radius:14px;background:linear-gradient(145deg,#fff,#f3e7fa);border:1px solid #ead8f3;box-shadow:0 7px 18px #48205b18;transition:transform .2s,box-shadow .2s}
+.mf-menu-trigger:hover{transform:translateY(-2px);box-shadow:0 10px 24px #48205b2b}
+.mf-menu-trigger span{display:block;width:18px;height:2px;border-radius:4px;background:#7438c8}
+.mf-header-brand{font-size:15px;font-weight:850;letter-spacing:-.35px;color:var(--ink)}
+.mf-sidebar{position:fixed;z-index:1200;left:16px;top:16px;bottom:16px;width:260px;padding:18px 15px 16px;border-radius:27px;display:flex;flex-direction:column;gap:18px;overflow:auto;color:#fff;background:radial-gradient(ellipse at 5% 10%,#77449b88,transparent 36%),radial-gradient(ellipse at 100% 80%,#e83e9b2b,transparent 42%),linear-gradient(150deg,#21102f 0%,#351746 48%,#241033 100%);border:1px solid #e77bc955;box-shadow:18px 22px 65px #170b2490,inset 1px 1px 0 #ffffff24,inset -1px -1px 0 #00000045;transform:perspective(1000px) rotateY(-13deg) translateX(-115%);transform-origin:left center;opacity:0;visibility:hidden;transition:transform .48s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility .3s}
+.mf-sidebar:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:repeating-linear-gradient(135deg,#ffffff06 0 1px,transparent 1px 9px);opacity:.45}
+.mf-sidebar>*{position:relative}
+.mf-sidebar.is-open{transform:perspective(1000px) rotateY(0) translateX(0);opacity:1;visibility:visible}
+.mf-sidebar-scrim{position:fixed;z-index:1190;inset:0;background:#160d20a6;backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.mf-sidebar-scrim.is-visible{opacity:1;visibility:visible}
+.mf-sidebar-close{align-self:flex-end;width:32px;height:32px;border-radius:11px;background:#ffffff12;border:1px solid #ffffff25;color:#fff;font-size:24px;line-height:1}
+.mf-profile-card{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:13px 11px;border-radius:19px;background:linear-gradient(145deg,#45245c,#30153f);border:1px solid #ed72bd;box-shadow:0 8px 22px #09041155,inset 0 1px 0 #ffffff20;color:#fff}
+.mf-profile-avatar{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#f3a4d3,#a77be8);font-weight:900;color:#351746;box-shadow:0 5px 14px #e83e9b40}
+.mf-profile-copy{min-width:0;display:grid;gap:3px}.mf-profile-copy strong{font-size:13px}.mf-profile-copy small{font-size:10px;color:#d8c4e2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:145px}
+.mf-profile-chevron{margin-left:auto;font-size:25px;color:#f4a2d0}
+.mf-side-nav{display:grid;gap:9px;overflow:visible}
+.mf-side-nav button{width:100%;min-height:49px;display:flex;align-items:center;gap:13px;padding:10px 13px;border:1px solid #ffffff0d;border-radius:16px;background:linear-gradient(145deg,#ffffff0b,#ffffff04);color:#eadff1;text-align:left;box-shadow:inset 0 1px 0 #ffffff0b,0 5px 13px #10071920;transition:transform .2s,background .2s,box-shadow .2s}
+.mf-side-nav button:hover{transform:translateX(3px);background:#ffffff17}
+.mf-side-nav button.active{color:#fff;background:linear-gradient(120deg,#8f5ac3,#643b9d);border-color:#c99ae9;box-shadow:0 0 0 1px #c99ae944,0 0 22px #a86ce878,inset 0 1px 0 #ffffff55}
+.mf-side-nav .nav-icon{width:29px;height:29px;flex-basis:29px;border-radius:10px;background:#ffffff13}
+.mf-side-nav .nav-icon svg{width:20px;height:20px}
+.mf-side-nav .nav-label{font-size:13px;font-weight:750}
+.mf-sidebar-bottom{margin-top:auto;display:grid;gap:8px;padding-top:10px}
+.mf-sidebar-action{width:100%;min-height:43px;display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:14px;background:#ffffff0b;border:1px solid #ffffff12;color:#f5eafa;text-align:left;font-size:12px;font-weight:700}
+.mf-sidebar-action>span{width:25px;text-align:center;font-size:17px;color:#f19bce}
+.mf-sidebar-action small{margin-left:auto;color:#d4b6e3;font-size:9px;letter-spacing:.08em}
+.mf-sidebar-action:hover{background:#ffffff18}
+.mf-sidebar-action.mf-logout{color:#ffd5e8;border-color:#e85a9b35}
+.mf-help-dialog{position:fixed;z-index:1300;inset:0;display:grid;place-items:center;padding:20px;background:#170d22a8;backdrop-filter:blur(5px)}
+.mf-help-dialog[hidden]{display:none}
+.mf-help-card{position:relative;width:min(100%,420px);padding:27px;border-radius:24px;background:var(--panel);color:var(--ink);box-shadow:0 25px 80px #09041166}
+.mf-help-card>button:first-child{position:absolute;right:16px;top:13px;background:transparent;color:var(--muted);font-size:25px}
+.mf-help-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:var(--soft-purple);color:var(--purple);font-weight:900;font-size:22px}
+.mf-help-card h2{margin:14px 0 8px}.mf-help-card p{font-size:13px;line-height:1.65;color:var(--muted)}
+@media(max-width:640px){.mf-sidebar{left:10px;top:10px;bottom:10px;width:280px;max-width:calc(100vw - 24px);padding:16px 13px;border-radius:25px}.mf-app-header{height:54px;padding:0 14px;margin-bottom:5px}.mf-menu-trigger{width:40px;height:40px}.mf-header-brand{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.mf-sidebar,.mf-sidebar-scrim,.mf-menu-trigger{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -291,18 +332,31 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </div>
 </div>
 <div class="app">
-<aside>
-  <div class="brand"><div class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.5 9.2 6l3 7 2.1-4.5 5.7 9" /><path d="M4 20h16"/></svg></div> My Finance</div>
-  <nav class="nav" aria-label="Main navigation">
+<div class="mf-sidebar-scrim" id="sidebarScrim" aria-hidden="true"></div>
+<aside class="mf-sidebar" id="mfSidebar" aria-label="Main sidebar" aria-hidden="true">
+  <button class="mf-sidebar-close" id="sidebarClose" type="button" aria-label="Close navigation">×</button>
+  <button class="mf-profile-card" id="profileOpen" type="button">
+    <span class="mf-profile-avatar">MF</span>
+    <span class="mf-profile-copy"><strong>My Profile</strong><small id="sidebarUserEmail">Personal account</small></span>
+    <span class="mf-profile-chevron">›</span>
+  </button>
+  <nav class="nav mf-side-nav" aria-label="Main navigation">
     <button class="active" data-page="dashboard" aria-label="Home"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span class="nav-label">Home</span></button>
     <button data-page="transactions" aria-label="Activity"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4"/></svg></span><span class="nav-label">Activity</span></button>
     <button data-page="budgets" aria-label="Budget"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8V4m4 11v-6"/></svg></span><span class="nav-label">Budget</span></button>
     <button data-page="savings" aria-label="Savings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8c-1.5-3-5-3-7 0-2-3-5.5-3-7 0-2.5 5 4 10 7 12 3-2 9.5-7 7-12Z"/><path d="M12 8v8m-3-4h6"/></svg></span><span class="nav-label">Savings</span></button>
     <button data-page="more" aria-label="More"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span><span class="nav-label">More</span></button>
   </nav>
-  <small>PERSONAL FINANCE · PRIVATE WORKSPACE</small>
+  <div class="mf-sidebar-bottom">
+    <button class="mf-sidebar-action" id="sidebarSettings" type="button"><span>⚙</span>Settings</button>
+    <button class="mf-sidebar-action" id="sidebarHelp" type="button"><span>ⓘ</span>Help &amp; Support</button>
+    <button class="mf-sidebar-action mf-language-toggle" id="sidebarLanguage" type="button"><span>文</span><b id="sidebarLanguageLabel">English</b><small>EN / SW</small></button>
+    <button class="mf-sidebar-action mf-logout" id="sidebarLogout" type="button"><span>↪</span>Logout</button>
+  </div>
 </aside>
 <main>
+  <header class="mf-app-header"><button class="mf-menu-trigger" id="sidebarOpen" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button><span class="mf-header-brand">My Finance</span></header>
+  <div class="mf-help-dialog" id="mfHelpDialog" hidden role="dialog" aria-modal="true" aria-labelledby="mfHelpTitle"><div class="mf-help-card"><button id="mfHelpClose" type="button" aria-label="Close">×</button><span class="mf-help-icon">?</span><h2 id="mfHelpTitle">Help &amp; Support</h2><p>My Finance helps you record income, expenses, budgets, savings goals, debts and planned payments. Your records are managed in your personal workspace.</p><p>For account or technical issues, use the support contact provided by your service administrator.</p><button class="btn secondary" id="mfHelpDone" type="button">Close</button></div></div>
   <div class="mf-legacy-controls" aria-hidden="true" style="display:none"><span id="dateLine">PERSONAL FINANCE OVERVIEW</span><h1 id="pageTitle">My Finance</h1><span id="signedInAs"></span><button id="themeToggle" type="button"></button><button id="exportBtn" type="button"></button><button id="signOutBtn" type="button"></button><button id="quickAdd" type="button"></button></div>
   <section class="page active" id="dashboard">
     <div class="mf-home-heading">
@@ -553,6 +607,47 @@ function renderSuggestions(){
  list.innerHTML=cards.map(c=>'<article class="suggestion-card '+(c.warning?'warning':'')+'"><span class="suggestion-icon">'+c.icon+'</span><div><b>'+esc(c.title)+'</b><p>'+esc(c.body)+'</p><span class="suggestion-tag">'+esc(c.tag)+'</span></div></article>').join('');
 }
 function showPage(id){if(id==='insights')renderSuggestions();if(id==='budgets')renderBudgets();if(id==='savings')renderSavings();document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));let names={dashboard:"Good day. Here's your money.",transactions:"Activity",budgets:"Budgets",savings:"Savings goals",more:"More tools",reports:"Reports",insights:"Smart Suggestions",settings:"Settings"};pageTitle.textContent=names[id]||"My Finance";}
+
+/* Sidebar controls and accessible close behavior */
+const mfSidebar=document.getElementById('mfSidebar');
+const mfSidebarScrim=document.getElementById('sidebarScrim');
+const mfSidebarOpen=document.getElementById('sidebarOpen');
+const mfSidebarClose=document.getElementById('sidebarClose');
+function setSidebarOpen(open){
+  mfSidebar.classList.toggle('is-open',open);
+  mfSidebarScrim.classList.toggle('is-visible',open);
+  mfSidebar.setAttribute('aria-hidden',String(!open));
+  mfSidebarOpen.setAttribute('aria-expanded',String(open));
+  document.body.style.overflow=open?'hidden':'';
+  if(open) mfSidebarClose.focus(); else mfSidebarOpen.focus();
+}
+mfSidebarOpen.addEventListener('click',()=>setSidebarOpen(!mfSidebar.classList.contains('is-open')));
+mfSidebarClose.addEventListener('click',()=>setSidebarOpen(false));
+mfSidebarScrim.addEventListener('click',()=>setSidebarOpen(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mfSidebar.classList.contains('is-open'))setSidebarOpen(false)});
+document.querySelectorAll('.mf-side-nav button').forEach(b=>b.addEventListener('click',()=>setSidebarOpen(false)));
+document.getElementById('profileOpen').addEventListener('click',()=>{showPage('settings');setSidebarOpen(false)});
+document.getElementById('sidebarSettings').addEventListener('click',()=>{showPage('settings');setSidebarOpen(false)});
+document.getElementById('sidebarLogout').addEventListener('click',()=>document.getElementById('signOutBtn').click());
+const mfHelpDialog=document.getElementById('mfHelpDialog');
+function closeMfHelp(){mfHelpDialog.hidden=true}
+document.getElementById('sidebarHelp').addEventListener('click',()=>{setSidebarOpen(false);mfHelpDialog.hidden=false;document.getElementById('mfHelpDone').focus()});
+document.getElementById('mfHelpClose').addEventListener('click',closeMfHelp);
+document.getElementById('mfHelpDone').addEventListener('click',closeMfHelp);
+mfHelpDialog.addEventListener('click',e=>{if(e.target===mfHelpDialog)closeMfHelp()});
+document.getElementById('sidebarLanguage').addEventListener('click',()=>{
+  const next=(state.language||'English')==='English'?'Kiswahili':'English';
+  state.language=next;
+  const languageSelect=document.getElementById('language');
+  if(languageSelect)languageSelect.value=next;
+  document.getElementById('sidebarLanguageLabel').textContent=next;
+  save();
+});
+const sidebarEmail=document.getElementById('sidebarUserEmail');
+const signedInNode=document.getElementById('signedInAs');
+if(sidebarEmail&&signedInNode){const syncSidebarIdentity=()=>{sidebarEmail.textContent=signedInNode.textContent||'Personal account'};new MutationObserver(syncSidebarIdentity).observe(signedInNode,{childList:true,subtree:true,characterData:true});syncSidebarIdentity();}
+document.getElementById('sidebarLanguageLabel').textContent=state.language||'English';
+
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 newGoalBtn.addEventListener('click',()=>{resetGoalForm();goalEditor.scrollIntoView({behavior:'smooth',block:'start'});goalName.focus()});cancelGoalEdit.addEventListener('click',resetGoalForm);
 goalList.addEventListener('click',e=>{const edit=e.target.closest('[data-edit-goal]'),del=e.target.closest('[data-delete-goal]'),add=e.target.closest('[data-add-saving]');if(edit)editGoal(edit.dataset.editGoal);if(add)openContribution(add.dataset.addSaving);if(del){const id=del.dataset.deleteGoal;if(confirm('Delete this savings goal and its contribution history?')){state.goals=state.goals.filter(g=>String(g.id)!==String(id));if(String(editingGoalId)===String(id))resetGoalForm();if(String(contributingGoalId)===String(id))closeContribution();save()}}});
