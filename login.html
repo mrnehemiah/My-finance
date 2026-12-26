@@ -111,7 +111,7 @@ function setMode(next){
   passwordHint.textContent=signup?"Choose a password with at least 8 characters.":"Use your My Finance account password.";
 }
 function setBusy(value){submit.disabled=value;submit.textContent=value?"Please wait…":(mode==="signup"?"Create account":"Sign in")}
-function hasOAuthRequest(){const p=new URLSearchParams(location.search);return p.has("sig")&&p.has("ba_param")}
+function hasOAuthRequest(){const p=new URLSearchParams(location.search);return p.has("client_id")&&p.has("response_type")&&p.has("sig")&&p.has("ba_param")}
 async function resumeOAuth(){
   if(!hasOAuthRequest())return false;
   try{const result=await auth.oauth2.continue({selected:true});if(result?.error)throw result.error;return true}
