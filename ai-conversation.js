@@ -48,7 +48,7 @@
     if(m.title)button.querySelector('b').textContent=(m.pinned?'📌 ':'')+m.title;
     else if(m.pinned)button.querySelector('b').textContent='📌 '+button.querySelector('b').textContent.replace(/^📌 /,'');
     const actions=document.createElement('div');actions.className='mf-ai-row-actions';
-    [['rename','Rename'],['pin',m.pinned?'Unpin':'Pin'],['archive',m.archived?'Restore':'Archive'],['delete','Delete']].forEach(([action,label])=>{const b=document.createElement('button');b.type='button';b.dataset.phase3Action=action;b.dataset.id=id;b.textContent=label;b.setAttribute('aria-label',label+' conversation');actions.appendChild(b)});
+    [['rename','Rename'],['pin',m.pinned?'Unpin':'Pin'],['archive',m.archived?'Restore':'Archive'],['delete','Hide']].forEach(([action,label])=>{const b=document.createElement('button');b.type='button';b.dataset.phase3Action=action;b.dataset.id=id;b.textContent=label;b.setAttribute('aria-label',label+' conversation');actions.appendChild(b)});
     row.appendChild(actions);
    });
   };
