@@ -426,7 +426,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .suggestion-icon svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <link rel="stylesheet" href="./ai-ui.css">
-</head>
+<style>
+.mf-ai-toolkit{margin:18px 0 4px;padding:16px;border:1px solid #eadcf8;border-radius:18px;background:linear-gradient(135deg,#fffaff,#f8f3ff)}
+.mf-ai-toolkit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;color:#55258c}.mf-ai-toolkit-head span{font-size:12px;color:#8b73a6}
+.mf-ai-tool-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.mf-ai-tool-grid button{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:11px;border:1px solid #eee3f8;border-radius:13px;background:#fff;color:#43245e;transition:transform .18s,border-color .18s,box-shadow .18s}
+.mf-ai-tool-grid button:hover{transform:translateY(-2px);border-color:#bd91eb;box-shadow:0 8px 20px #7b42a514}
+.mf-ai-tool-grid button>span{font-size:20px;color:#9a55d2;font-weight:800}.mf-ai-tool-grid button b{font-size:12px;line-height:1.3}.mf-ai-tool-grid button small{font-size:10px;color:#8a7a98}
+@media(max-width:900px){.mf-ai-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.mf-ai-toolkit{padding:12px}.mf-ai-tool-grid{gap:7px}.mf-ai-tool-grid button{padding:9px}}
+</style></head>
 <body>
 <div class="auth-gate" id="authGate" role="main" aria-label="My Finance sign in" hidden>
   <div class="auth-card">
@@ -684,7 +693,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <div class="mf-ai-notice">AI uses a limited summary of your recorded income, expenses, budgets and savings goals. It does not access bank accounts, passwords or payment details. AI answers can be imperfect; review important decisions carefully.</div>
       <div id="mfAiMessages" class="mf-ai-messages" aria-live="polite"><div class="mf-ai-message assistant"><b>Habari! 👋</b><p>Mimi ni msaidizi wako wa My Finance. Naweza kukusaidia kuchambua matumizi, kupanga bajeti na kuweka malengo ya akiba. Ungependa kujua nini kuhusu fedha zako?</p></div></div>
       <form id="mfAiForm" class="mf-ai-form"><textarea id="mfAiQuestion" rows="2" maxlength="1800" placeholder="Uliza kuhusu mapato, matumizi, bajeti au akiba yako..." required></textarea><button class="btn" id="mfAiSend" type="submit">Tuma swali ✦</button></form>
-      <div class="mf-ai-examples"><button type="button" data-ai-prompt="Nisaidie kuchambua matumizi yangu ya mwezi huu.">Chambua matumizi yangu</button><button type="button" data-ai-prompt="Nipangie bajeti inayolingana na mapato yangu.">Nipangie bajeti</button><button type="button" data-ai-prompt="Ninawezaje kuongeza akiba yangu?">Nionyeshe njia za kuweka akiba</button></div>
+      <div class="mf-ai-examples"><button type="button" data-ai-prompt="Nisaidie kuchambua matumizi yangu ya mwezi huu.">Chambua matumizi yangu</button><button type="button" data-ai-prompt="Nipangie bajeti inayolingana na mapato yangu.">Nipangie bajeti</button><button type="button" data-ai-prompt="Ninawezaje kuongeza akiba yangu?">Nionyeshe njia za kuweka akiba</button></div><div class="mf-ai-toolkit" aria-label="Zana za My Finance AI"><div class="mf-ai-toolkit-head"><b>AI Financial Toolkit</b><span>Zana 10 za uchambuzi</span></div><div class="mf-ai-tool-grid">
+<button type="button" data-ai-prompt="Tumia Financial Calculator: nihesabie muhtasari wa mapato, matumizi na salio langu."><span>∑</span><b>Financial Calculator</b><small>Hesabu za fedha</small></button>
+<button type="button" data-ai-prompt="Tumia Budget Planner: chambua bajeti zangu, matumizi dhidi ya mipaka na pendekeza mpango unaowezekana."><span>▤</span><b>Budget Planner</b><small>Mpango wa bajeti</small></button>
+<button type="button" data-ai-prompt="Tumia Savings Planner: tengeneza mpango wa akiba unaozingatia malengo na ziada ya mapato yangu."><span>◈</span><b>Savings Planner</b><small>Malengo ya akiba</small></button>
+<button type="button" data-ai-prompt="Tumia Debt Manager: chambua madeni ninayodaiwa na ninayodai, salio na tarehe za kulipa."><span>⇄</span><b>Debt Manager</b><small>Madeni na mikopo</small></button>
+<button type="button" data-ai-prompt="Tumia Financial Reports: andaa ripoti ya mapato, matumizi, bajeti, akiba na madeni yangu."><span>▥</span><b>Financial Reports</b><small>Ripoti za fedha</small></button>
+<button type="button" data-ai-prompt="Tumia Document Analyzer: chambua nyaraka nilizoweka, linganisha namba na bainisha makosa."><span>▧</span><b>Document Analyzer</b><small>Uchambuzi wa nyaraka</small></button>
+<button type="button" data-ai-prompt="Tumia Spending Insights: tambua maeneo ninayotumia fedha nyingi na mabadiliko ya matumizi."><span>◉</span><b>Spending Insights</b><small>Maarifa ya matumizi</small></button>
+<button type="button" data-ai-prompt="Tumia Goal Tracker: kagua maendeleo ya malengo yangu na kiasi kilichobaki."><span>◎</span><b>Goal Tracker</b><small>Ufuatiliaji wa malengo</small></button>
+<button type="button" data-ai-prompt="Tumia Financial Forecasting: kadiria mwenendo wa mapato, matumizi na salio kwa miezi mitatu ijayo."><span>⌁</span><b>Financial Forecasting</b><small>Makadirio ya fedha</small></button>
+<button type="button" data-ai-prompt="Tumia Data Visualization: onyesha muundo wa matumizi, mapato, bajeti na malengo kwa jedwali na chati zinazofaa."><span>▥</span><b>Data Visualization</b><small>Chati na takwimu</small></button>
+</div></div>
     </div>
   </section>
 </main></div>
@@ -1076,9 +1096,12 @@ function mfAiContext(){
  const categoryMap={};current.filter(t=>t.type==="expense").forEach(t=>{const k=String(t.category||"Other");categoryMap[k]=(categoryMap[k]||0)+Number(t.amount||0)});
  const categories=Object.entries(categoryMap).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([name,amount])=>({name,amount}));
  const budgets=(state.budgets||[]).filter(b=>(b.period||"monthly")==="monthly").slice(0,10).map(b=>({category:b.category,limit:b.limit,spent:current.filter(t=>t.type==="expense"&&t.category===b.category).reduce((a,t)=>a+Number(t.amount||0),0)}));
- const goals=(state.goals||[]).slice(0,6).map(g=>({name:g.name||g.title||"Savings goal",target:g.target||g.amount||0,current:g.current||g.saved||0}));
+ const goals=(state.goals||[]).slice(0,12).map(g=>({name:g.name||g.title||"Savings goal",target:g.target||g.amount||0,current:g.current||g.saved||0,dueDate:g.dueDate||g.targetDate||""}));
  const income=total("income"),expenses=total("expense");
- return {currency:state.currency||"TZS",period:month,income,expenses,balance:income-expenses,categories,budgets,goals,transactionCount:current.length};
+ const monthHistory=Array.from({length:6},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-(5-i));const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");const items=tx.filter(t=>String(t.date||"").startsWith(key));return {month:key,income:total("income",items),expenses:total("expense",items)};});
+ const debts=(state.debts||[]).slice(0,50).map(d=>({person:d.person,direction:d.direction,amount:Number(d.amount||0),remaining:Number(d.remaining??d.amount??0),repaid:Number(d.repaid||0),dueDate:d.dueDate||"",status:d.status||"open"}));
+ const plannedPayments=(state.payments||[]).slice(0,50).map(p=>({title:p.title,amount:Number(p.amount||0),dueDate:p.dueDate||"",category:p.category||"",status:p.status||"planned"}));
+ return {currency:state.currency||"TZS",period:month,income,expenses,balance:income-expenses,categories,budgets,goals,debts,plannedPayments,monthHistory,transactionCount:current.length};
 }
 function mfAiBubble(role,content){
  const node=document.createElement("div");node.className="mf-ai-message "+role;
@@ -1096,7 +1119,7 @@ async function mfAiAsk(question){
   const response=await fetch(MF_AI_API_URL+"/chat",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({question:q,context:mfAiContext(),documentText:attachments.documentText,attachmentNames:attachments.attachmentNames,images:attachments.images||[]}),cache:"no-store"});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.error||"AI haikuweza kujibu. Jaribu tena.");
-  pending.classList.remove("mf-ai-typing");pending.querySelector("p").textContent=payload.answer||"Samahani, hakuna jibu lililorudi.";
+  pending.classList.remove("mf-ai-typing");pending.querySelector("p").textContent=(payload.answer||"Samahani, hakuna jibu lililorudi.")+(payload.toolLabel?"\\n\\nZana: "+payload.toolLabel:"")+(payload.fallbackUsed?"\\nMfumo umetumia modeli mbadala baada ya jaribio la kwanza.":"");
  }catch(error){if(pending){pending.classList.remove("mf-ai-typing");pending.querySelector("p").textContent=error.message||"Imeshindikana kuwasiliana na AI. Jaribu tena.";}else mfAiBubble("assistant",error.message||"Imeshindikana kupakia au kusoma faili. Jaribu tena.");}
  finally{mfAiSend.disabled=false;mfAiSend.textContent="Tuma swali ✦";mfAiQuestion.focus();}
 }
