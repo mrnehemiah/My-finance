@@ -1006,9 +1006,7 @@ function translateNode(node,lang){
    const original=store[key],next=lang==="Kiswahili"?translateValue(original,lang):original;
    if(node.getAttribute(attr)!==next)node.setAttribute(attr,next);
   }
-  if(node.tagName==="OPTION"||node.tagName==="BUTTON"||node.tagName==="LABEL"||node.tagName==="P"||node.tagName==="H1"||node.tagName==="H2"||node.tagName==="H3"||node.tagName==="SMALL"||node.tagName==="SPAN"||node.tagName==="DIV"||node.tagName==="B"||node.tagName==="STRONG"){
-   for(const child of node.childNodes)translateNode(child,lang);
-  }else for(const child of node.childNodes)if(child.nodeType===Node.TEXT_NODE)translateNode(child,lang);
+  for(const child of node.childNodes)translateNode(child,lang);
  }
 }
 function applyLanguage(lang){
