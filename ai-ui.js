@@ -133,15 +133,16 @@
    try{
     for(let i=0;i<files.length;i++){
      const file=files[i];attachmentNote.textContent='Inapakia faili '+(i+1)+' kati ya '+files.length+': '+file.name;
+     const ext=file.name.toLowerCase().split('.').pop();const typeMap={pdf:'application/pdf',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',csv:'text/csv',txt:'text/plain',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp'};const contentType=typeMap[ext]||file.type;
+     const extracted=await extractFileText(file);if(extracted.trim())texts.push('FILE: '+file.name+'\n'+extracted.slice(0,18000));
      const token=await window.myFinanceGetToken();
-     const prepared=await fetch(ATTACH_API_URL+'/attachments/upload-url',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({fileName:file.name,contentType:file.type||'application/octet-stream',sizeBytes:file.size}),cache:'no-store'});
+     const prepared=await fetch(ATTACH_API_URL+'/attachments/upload-url',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({fileName:file.name,contentType,sizeBytes:file.size}),cache:'no-store'});
      const info=await prepared.json().catch(()=>({}));if(!prepared.ok)throw new Error(info.error||'Imeshindikana kuandaa upakiaji wa '+file.name);
      const uploaded=await fetch(info.uploadUrl,{method:'PUT',headers:info.headers,body:file});if(!uploaded.ok)throw new Error('Faili '+file.name+' halikuweza kupakiwa.');
      const base=window.myFinanceDataApiUrl,headers=await aiHeaders('return=minimal');
-     const saved=await fetch(base+'/ai_attachments',{method:'POST',headers,body:JSON.stringify({id:info.id,object_key:info.key,file_name:file.name,content_type:file.type,size_bytes:file.size,status:'ready'}),cache:'no-store'});
+     const saved=await fetch(base+'/ai_attachments',{method:'POST',headers,body:JSON.stringify({id:info.id,object_key:info.key,file_name:file.name,content_type:info.contentType,size_bytes:file.size,status:'ready'}),cache:'no-store'});
      if(!saved.ok)throw new Error('Faili limepakiwa lakini taarifa zake hazijahifadhiwa. Jaribu tena.');
-     attachmentNote.textContent='Inasoma maudhui ya '+file.name+'…';
-     const extracted=await extractFileText(file);if(extracted.trim())texts.push('FILE: '+file.name+'\n'+extracted.slice(0,18000));names.push(file.name);
+     names.push(file.name);selectedFiles=selectedFiles.filter(x=>x!==file);renderSelected();
     }
     selectedFiles=[];renderSelected();picker.value='';attachmentNote.hidden=false;attachmentNote.textContent='Faili '+names.length+' yamehifadhiwa. AI inachambua maudhui yake.';
     return {documentText:texts.join('\n\n---\n\n').slice(0,30000),attachmentNames:names};
