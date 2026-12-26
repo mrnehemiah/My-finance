@@ -98,6 +98,7 @@
   }
   question.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();form.requestSubmit()}});
   window.addEventListener('myfinance:cloud-loaded',()=>{saved=read('responses');meta=read('history-meta');renderSaved();decorateHistory()});
+  window.addEventListener('myfinance:ai-history-synced',()=>{meta=read('history-meta');decorateHistory()});
   const accountObserver=new MutationObserver(()=>{const next=uid();if(next!==owner){owner=next;saved=read('responses');meta=read('history-meta');showArchived=false;if(list)list.innerHTML='';renderSaved();}});accountObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
   window.addEventListener('beforeunload',()=>{write('responses',saved);write('history-meta',meta)});
   decorateResponses();decorateHistory();renderSaved();
