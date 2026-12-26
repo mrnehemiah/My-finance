@@ -2,6 +2,7 @@ import {
   createCipheriv, createPrivateKey, createPublicKey, diffieHellman,
   hkdfSync, randomBytes, sign, verify, generateKeyPairSync,
 } from 'node:crypto';
+import { connect as tlsConnect } from 'node:tls';
 
 const APP_ORIGINS = new Set((process.env.APP_ORIGINS || 'https://mrnehemiah.github.io').split(',').map(x => x.trim()).filter(Boolean));
 const DATA_API_URL = process.env.DATA_API_URL;
@@ -159,6 +160,26 @@ async function sendPush(subscription, payload) {
   return response.status;
 }
 
+function createSmtpChannel(socket) {
+ let buffer='';const waiters=[];
+ const fail=e=>{while(waiters.length)waiters.shift().reject(e)};
+ const flush=()=>{while(waiters.length){const lines=buffer.split('\r\n');let end=-1;for(let i=0;i<lines.length-1;i++){if(/^\d{3} /.test(lines[i])){end=i;break}}if(end<0)return;const response=lines.slice(0,end+1).join('\r\n');buffer=lines.slice(end+1).join('\r\n');waiters.shift().resolve(response)}};
+ socket.on('data',chunk=>{buffer+=chunk.toString('utf8');flush()});socket.on('error',fail);socket.on('close',()=>fail(new Error('Gmail SMTP connection closed unexpectedly.')));socket.setTimeout(15000,()=>{const e=new Error('Gmail SMTP timed out.');fail(e);socket.destroy(e)});
+ return {read:()=>new Promise((resolve,reject)=>{waiters.push({resolve,reject});flush()}),write:value=>socket.write(value)};
+}
+async function sendGmailSmtp({to,subject,text}){
+ const username=String(process.env.GMAIL_USER||'').trim(),appPassword=String(process.env.GMAIL_APP_PASSWORD||'').replace(/\s+/g,''),fromHeader=String(process.env.EMAIL_FROM||'').replace(/[\r\n]/g,' ').trim();
+ if(!username||!appPassword||!fromHeader)throw new Error('Gmail SMTP credentials are not configured.');
+ const socket=tlsConnect({host:'smtp.gmail.com',port:465,servername:'smtp.gmail.com',rejectUnauthorized:true}),channel=createSmtpChannel(socket);
+ try{
+  await new Promise((resolve,reject)=>{socket.once('secureConnect',resolve);socket.once('error',reject)});
+  const expect=async(command,accepted)=>{if(command)channel.write(command+'\r\n');const response=await channel.read(),code=Number(response.slice(0,3));if(!accepted.includes(code))throw new Error('Gmail SMTP rejected a command ('+code+').');return response};
+  await expect(null,[220]);await expect('EHLO myfinance.local',[250]);await expect('AUTH LOGIN',[334]);await expect(Buffer.from(username).toString('base64'),[334]);await expect(Buffer.from(appPassword).toString('base64'),[235]);await expect('MAIL FROM:<'+username+'>',[250]);await expect('RCPT TO:<'+to+'>',[250,251]);await expect('DATA',[354]);
+  const encodedSubject='=?UTF-8?B?'+Buffer.from(subject,'utf8').toString('base64')+'?=',encodedBody=Buffer.from(text,'utf8').toString('base64').match(/.{1,76}/g)?.join('\r\n')||'';
+  const message=['From: '+fromHeader,'To: '+to,'Subject: '+encodedSubject,'MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',encodedBody].join('\r\n').replace(/(^|\r\n)\./g,'$1..');
+  channel.write(message+'\r\n.\r\n');const sent=await channel.read();if(Number(sent.slice(0,3))!==250)throw new Error('Gmail SMTP did not accept the message.');await expect('QUIT',[221]);return true;
+ }finally{socket.end()}
+}
 async function handle(request) {
   const headers = cors(request);
   if (!headers) return new Response('Origin not allowed', { status: 403 });
@@ -168,7 +189,7 @@ async function handle(request) {
 
   if (request.method === 'GET' && path === '/config') {
     const keys = vapidKeys();
-    return json({ vapidPublicKey: keys.publicKey, pushEnabled: true, emailEnabled: !!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM) }, 200, headers);
+    return json({ vapidPublicKey: keys.publicKey, pushEnabled: true, emailEnabled: !!(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD && process.env.EMAIL_FROM) }, 200, headers);
   }
 
   const claims = await verifySession(request);
@@ -226,31 +247,21 @@ async function handle(request) {
   }
 
   if (request.method === 'POST' && path === '/email') {
-    if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) return json({ error: 'Email delivery is not configured yet.' }, 503, headers);
-    const email = typeof claims.email === 'string' ? claims.email : '';
-    const verified = claims.email_verified === true || claims.emailVerified === true;
-    if (!verified || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'A verified account email is required.' }, 403, headers);
-    const body = await readJson(request, 4096);
-    const subject = String(body.title || 'My Finance update').slice(0, 120);
-    const text = String(body.body || 'You have a new financial update.').slice(0, 3000);
-    const reservation = await dataRequest('rpc/reserve_my_finance_notification_email_slot', token, 'POST', {});
-    const reservationId = typeof reservation === 'string' ? reservation : Array.isArray(reservation) ? reservation[0] : null;
-    if (!reservationId) return json({ error: 'Email rate limit reached. Try again later.' }, 429, { ...headers, 'Retry-After': '3600' });
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [email], subject, text }),
-      signal: AbortSignal.timeout(10000),
-    });
-    const providerResult = await response.json().catch(() => ({}));
-    try {
-      await dataRequest('my_finance_notification_email_log', token, 'PATCH', {
-        status: response.ok ? 'sent' : 'failed',
-        provider_message_id: response.ok ? String(providerResult.id || '').slice(0, 256) : null,
-      }, { id: `eq.${reservationId}` }, 'return=minimal');
-    } catch (error) { console.error('[mfnotify] Could not update email delivery log', error?.message || error); }
-    if (!response.ok) return json({ error: 'Email provider rejected the message.' }, 502, headers);
-    return json({ ok: true }, 200, headers);
+    if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD || !process.env.EMAIL_FROM) return json({ error: 'Gmail SMTP is not configured yet.' }, 503, headers);
+    const email=typeof claims.email==='string'?claims.email:'',verified=claims.email_verified===true||claims.emailVerified===true;
+    if(!verified||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:'A verified account email is required.'},403,headers);
+    const body=await readJson(request,4096),subject=String(body.title||'My Finance update').replace(/[\r\n]/g,' ').slice(0,120),text=String(body.body||'You have a new financial update.').slice(0,3000);
+    const reservation=await dataRequest('rpc/reserve_my_finance_notification_email_slot',token,'POST',{}),reservationId=typeof reservation==='string'?reservation:Array.isArray(reservation)?reservation[0]:null;
+    if(!reservationId)return json({error:'Email rate limit reached. Try again later.'},429,{...headers,'Retry-After':'3600'});
+    try{
+      await sendGmailSmtp({to:email,subject,text});
+      await dataRequest('my_finance_notification_email_log',token,'PATCH',{status:'sent',provider_message_id:null},{id:`eq.${reservationId}`},'return=minimal');
+    }catch(error){
+      try{await dataRequest('my_finance_notification_email_log',token,'PATCH',{status:'failed',provider_message_id:null},{id:`eq.${reservationId}`},'return=minimal')}catch(logError){console.error('[mfnotify] Could not update email delivery log',logError?.message||logError)}
+      console.error('[mfnotify] Gmail SMTP delivery failed',error?.message||error);
+      return json({error:'Gmail email delivery failed. Check the sender configuration.'},502,headers);
+    }
+    return json({ok:true},200,headers);
   }
 
   return json({ error: 'Not found' }, 404, headers);
