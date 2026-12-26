@@ -1090,18 +1090,30 @@ window.myFinanceGetToken=getSyncToken;window.myFinanceDataApiUrl=DATA_API_URL;
 const MF_AI_API_URL="https://my-finance-ai.myfinance-ai.workers.dev";
 const mfAiForm=document.getElementById("mfAiForm"),mfAiQuestion=document.getElementById("mfAiQuestion"),mfAiMessages=document.getElementById("mfAiMessages"),mfAiSend=document.getElementById("mfAiSend");
 function mfAiContext(){
- const tx=Array.isArray(state.transactions)?state.transactions:[],month=new Date().toISOString().slice(0,7);
- const current=tx.filter(t=>String(t.date||"").startsWith(month)&&Number(t.amount)>0);
- const total=(type,items=current)=>items.filter(t=>t.type===type).reduce((a,t)=>a+Number(t.amount||0),0);
- const categoryMap={};current.filter(t=>t.type==="expense").forEach(t=>{const k=String(t.category||"Other");categoryMap[k]=(categoryMap[k]||0)+Number(t.amount||0)});
- const categories=Object.entries(categoryMap).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([name,amount])=>({name,amount}));
- const budgets=(state.budgets||[]).filter(b=>(b.period||"monthly")==="monthly").slice(0,10).map(b=>({category:b.category,limit:b.limit,spent:current.filter(t=>t.type==="expense"&&t.category===b.category).reduce((a,t)=>a+Number(t.amount||0),0)}));
- const goals=(state.goals||[]).slice(0,12).map(g=>({name:g.name||g.title||"Savings goal",target:g.target||g.amount||0,current:g.current||g.saved||0,dueDate:g.dueDate||g.targetDate||""}));
- const income=total("income"),expenses=total("expense");
- const monthHistory=Array.from({length:6},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-(5-i));const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");const items=tx.filter(t=>String(t.date||"").startsWith(key));return {month:key,income:total("income",items),expenses:total("expense",items)};});
- const debts=(state.debts||[]).slice(0,50).map(d=>({person:d.person,direction:d.direction,amount:Number(d.amount||0),remaining:Number(d.remaining??d.amount??0),repaid:Number(d.repaid||0),dueDate:d.dueDate||"",status:d.status||"open"}));
- const plannedPayments=(state.payments||[]).slice(0,50).map(p=>({title:p.title,amount:Number(p.amount||0),dueDate:p.dueDate||"",category:p.category||"",status:p.status||"planned"}));
- return {currency:state.currency||"TZS",period:month,income,expenses,balance:income-expenses,categories,budgets,goals,debts,plannedPayments,monthHistory,transactionCount:current.length};
+ const tx=Array.isArray(state.transactions)?state.transactions:[],now=new Date();
+ const monthKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+ const currentMonth=monthKey(now),current=tx.filter(t=>String(t.date||"").startsWith(currentMonth)&&Number(t.amount)>0);
+ const sum=(items,type)=>items.filter(t=>t.type===type).reduce((a,t)=>a+Number(t.amount||0),0);
+ const income=sum(current,"income"),expenses=sum(current,"expense");
+ const allTimeIncome=sum(tx,"income"),allTimeExpenses=sum(tx,"expense");
+ const categoryTotals={};
+ current.filter(t=>t.type==="expense").forEach(t=>{const name=String(t.category||"Other");categoryTotals[name]=(categoryTotals[name]||0)+Number(t.amount||0)});
+ const categories=Object.entries(categoryTotals).sort((a,b)=>b[1]-a[1]).slice(0,20).map(([name,amount])=>({name,amount}));
+ const categoryCatalog=[...new Set([...(typeof defaultCategories!=="undefined"?defaultCategories:[]),...(state.categories||[]).map(c=>c.name)])].filter(Boolean).map(name=>{const custom=(state.categories||[]).find(c=>c.name===name);return {name,type:custom?.type||"both",source:custom?"custom":"default"};}).slice(0,60);
+ const budgets=(state.budgets||[]).slice(0,50).map(b=>{
+  const period=b.period||"monthly",periodTx=tx.filter(t=>t.type==="expense"&&(period==="yearly"?String(t.date||"").startsWith(String(now.getFullYear())):String(t.date||"").startsWith(currentMonth)));
+  return {category:b.category,period,limit:Number(b.limit||0),spent:periodTx.filter(t=>t.category===b.category).reduce((a,t)=>a+Number(t.amount||0),0)};
+ });
+ const goals=(state.goals||[]).slice(0,30).map(g=>{
+  const contributions=(Array.isArray(g.contributions)?g.contributions:[]).slice(-20).map(c=>({amount:Number(c.amount||0),date:String(c.date||""),note:String(c.note||"").slice(0,120)}));
+  return {id:String(g.id??""),name:g.name||g.title||"Savings goal",target:Number(g.target||0),current:Number(g.current||g.saved||0),dueDate:g.date||g.dueDate||g.targetDate||"",contributionCount:(g.contributions||[]).length,contributions};
+ });
+ const savingsContributions=goals.flatMap(g=>g.contributions.map(c=>({goal:g.name,...c}))).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,30);
+ const debts=(state.debts||[]).slice(0,100).map(d=>({id:String(d.id??""),person:String(d.person||"").slice(0,80),direction:d.direction,amount:Number(d.amount||0),remaining:Number(d.remaining??d.amount??0),repaid:Number(d.repaid||0),dueDate:d.dueDate||"",status:d.status||"open",repayments:(Array.isArray(d.repayments)?d.repayments:[]).slice(-10).map(r=>({amount:Number(r.amount||0),date:String(r.date||"")}))}));
+ const plannedPayments=(state.payments||[]).slice(0,100).map(p=>({id:String(p.id??""),title:String(p.title||"").slice(0,120),amount:Number(p.amount||0),dueDate:p.dueDate||"",category:p.category||"",status:p.status||"planned"}));
+ const monthHistory=Array.from({length:12},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-(11-i),1),key=monthKey(d),items=tx.filter(t=>String(t.date||"").startsWith(key));return {month:key,income:sum(items,"income"),expenses:sum(items,"expense"),transactionCount:items.length};});
+ const recentTransactions=[...tx].filter(t=>Number(t.amount)>0).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||Number(b.id||0)-Number(a.id||0)).slice(0,40).map(t=>({date:String(t.date||""),type:t.type,category:String(t.category||"Other").slice(0,80),amount:Number(t.amount||0)}));
+ return {contextVersion:2,currency:state.currency||"TZS",period:currentMonth,income,expenses,balance:income-expenses,transactionCount:current.length,allTime:{income:allTimeIncome,expenses:allTimeExpenses,balance:allTimeIncome-allTimeExpenses,transactionCount:tx.length},categories,categoryCatalog,budgets,goals,savingsContributions,debts,plannedPayments,monthHistory,recentTransactions,dataSections:["Home","Activity","Budget","Categories","Savings","Debts & Loans","Planned Purchases","Reports & Insights","Financial History"],generatedAt:now.toISOString()};
 }
 function mfAiBubble(role,content){
  const node=document.createElement("div");node.className="mf-ai-message "+role;
@@ -1124,6 +1136,8 @@ async function mfAiAsk(question){
  finally{mfAiSend.disabled=false;mfAiSend.textContent="Tuma swali ✦";mfAiQuestion.focus();}
 }
 mfAiForm.addEventListener("submit",e=>{e.preventDefault();mfAiAsk(mfAiQuestion.value);});
+window.addEventListener("myfinance:data-changed",()=>window.dispatchEvent(new CustomEvent("myfinance:ai-context-updated",{detail:{updatedAt:new Date().toISOString()}})));
+window.addEventListener("myfinance:cloud-loaded",()=>window.dispatchEvent(new CustomEvent("myfinance:ai-context-updated",{detail:{updatedAt:new Date().toISOString(),source:"cloud"}})));
 document.querySelectorAll("[data-ai-prompt]").forEach(b=>b.addEventListener("click",()=>mfAiAsk(b.dataset.aiPrompt)));
 
 const avatarPicker=document.getElementById("profilePhotoPicker");
