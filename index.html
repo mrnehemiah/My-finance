@@ -697,7 +697,7 @@ applyTheme();
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(state.theme==='adaptive')applyTheme()});
 const money=n=>`${state.currency} ${Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0})}`;
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render();window.dispatchEvent(new Event('myfinance:data-changed'))};
-window.addEventListener('myfinance:cloud-loaded',event=>{if(event.detail&&typeof event.detail==='object'){state=event.detail;state.transactions=Array.isArray(state.transactions)?state.transactions:[];state.budgets=Array.isArray(state.budgets)?state.budgets:[];state.goals=Array.isArray(state.goals)?state.goals:[];state.goals.forEach((g,i)=>{if(!g.id)g.id=Date.now()+i;if(!Array.isArray(g.contributions))g.contributions=[]});localStorage.setItem(KEY,JSON.stringify(state));applyTheme();render()}});
+window.addEventListener('myfinance:cloud-loaded',event=>{if(event.detail&&typeof event.detail==='object'){state=event.detail;state.transactions=Array.isArray(state.transactions)?state.transactions:[];state.budgets=Array.isArray(state.budgets)?state.budgets:[];state.goals=Array.isArray(state.goals)?state.goals:[];state.goals.forEach((g,i)=>{if(!g.id)g.id=Date.now()+i;if(!Array.isArray(g.contributions))g.contributions=[]});localStorage.setItem(KEY,JSON.stringify(state));applyTheme();render();window.myFinanceApplyLanguage?.(state.language||"English")}});
 const today=new Date().toISOString().slice(0,10);document.getElementById('txDate').value=today;document.getElementById('dateLine').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
 let activityFilter='all',activityDateFilter='all',activityShowAll=false,editingTxId=null,editingBudgetKey=null,budgetView='monthly',editingGoalId=null,contributingGoalId=null;
 function totals(){let inc=state.transactions.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),exp=state.transactions.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0),sav=state.goals.reduce((a,g)=>a+g.current,0);return{inc,exp,sav,bal:inc-exp}}
@@ -918,6 +918,7 @@ mfHelpDialog.addEventListener('click',e=>{if(e.target===mfHelpDialog)closeMfHelp
 document.getElementById('sidebarLanguage').addEventListener('click',()=>{
   const next=(state.language||'English')==='English'?'Kiswahili':'English';
   state.language=next;
+  window.myFinanceApplyLanguage?.(next);
   const languageSelect=document.getElementById('language');
   if(languageSelect)languageSelect.value=next;
   document.getElementById('sidebarLanguageLabel').textContent=next;
@@ -958,7 +959,7 @@ txAmount.addEventListener('input',updateTransactionPreview);txType.addEventListe
 txForm.onsubmit=e=>{e.preventDefault();const record={type:txType.value,amount:Number(txAmount.value),category:txCategory.value,date:txDate.value,note:txNote.value.trim()};if(editingTxId!==null){const i=state.transactions.findIndex(t=>String(t.id)===String(editingTxId));if(i>=0)state.transactions[i]={...state.transactions[i],...record}}else state.transactions.push({id:Date.now(),createdAt:new Date().toISOString(),...record});resetTransactionForm();save()};
 budgetForm.onsubmit=e=>{e.preventDefault();const b={category:budgetCategory.value,period:budgetPeriod.value,limit:Number(budgetLimit.value)};if(editingBudgetKey){const [p,cat]=editingBudgetKey.split('|');state.budgets=state.budgets.filter(x=>!((x.period||'monthly')===p&&x.category===cat))}state.budgets=state.budgets.filter(x=>!((x.period||'monthly')===b.period&&x.category===b.category));state.budgets.push(b);resetBudgetForm();save()};
 goalForm.onsubmit=e=>{e.preventDefault();const data={name:goalName.value.trim(),target:Number(goalTarget.value),current:Number(goalCurrent.value||0),date:goalDate.value};if(editingGoalId!==null){const i=state.goals.findIndex(g=>String(g.id)===String(editingGoalId));if(i>=0)state.goals[i]={...state.goals[i],...data}}else state.goals.push({id:Date.now(),...data,contributions:[]});resetGoalForm();save()};
-saveSettings.onclick=()=>{state.currency=currency.value;state.language=language.value;state.theme=themeMode.value;applyTheme();save();alert('Settings saved')};currency.value=state.currency;language.value=state.language;themeMode.value=state.theme;
+saveSettings.onclick=()=>{state.currency=currency.value;state.language=language.value;window.myFinanceApplyLanguage?.(state.language);state.theme=themeMode.value;applyTheme();save();alert('Settings saved')};currency.value=state.currency;language.value=state.language;themeMode.value=state.theme;
 themeToggle.onclick=()=>{state.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';themeMode.value=state.theme;applyTheme();localStorage.setItem(KEY,JSON.stringify(state));};
 clearData.onclick=()=>{if(confirm('Delete all My Finance data saved in this browser? This cannot be undone.')){state={transactions:[],budgets:[],goals:[],debts:[],payments:[],currency:'TZS',language:'English',theme:'adaptive'};applyTheme();save()}};
 exportBtn.onclick=()=>{let rows=[['type','amount','currency','category','date','description'],...state.transactions.map(t=>[t.type,t.amount,state.currency,t.category,t.date,t.note])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='my-finance-transactions.csv';a.click();URL.revokeObjectURL(a.href)};
@@ -981,7 +982,7 @@ const translations={
 };
 const reverse=new Map(Object.entries(translations).map(([en,sw])=>[sw,en]));
 const originals=new WeakMap();
-let active=String(window.myFinanceState?.language||"");
+let active=String(state.language||"");
 function translateValue(value,lang){
  if(lang!=="Kiswahili")return value;
  if(translations[value])return translations[value];
@@ -1018,13 +1019,13 @@ function applyLanguage(lang){
  const side=document.getElementById("sidebarLanguageLabel");if(side)side.textContent=active;
 }
 window.myFinanceApplyLanguage=applyLanguage;
-document.addEventListener("DOMContentLoaded",()=>applyLanguage(window.myFinanceState?.language||"English"));
+document.addEventListener("DOMContentLoaded",()=>applyLanguage(state.language||"English"));
 const languageSelect=document.getElementById("language");
 if(languageSelect)languageSelect.addEventListener("change",()=>{
  const lang=languageSelect.value==="Kiswahili"?"Kiswahili":"English";
- if(window.myFinanceState)window.myFinanceState.language=lang;
+ state.language=lang;
  applyLanguage(lang);
- if(typeof window.myFinanceSave==="function")window.myFinanceSave();
+ save();
 });
 const observer=new MutationObserver(records=>{
  for(const record of records){
