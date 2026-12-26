@@ -1339,7 +1339,26 @@ try {
 </script>
 <script src="./ai-ui.js" defer></script>
 <script src="./ai-conversation.js" defer></script>
-<div class="mf-modal-backdrop" id="mfQuickModal" aria-hidden="true"><section class="mf-modal" role="dialog" aria-modal="true" aria-labelledby="mfQuickModalTitle"><header class="mf-modal-head"><div><div class="mf-modal-title" id="mfQuickModalTitle">Add record</div><div class="mf-modal-subtitle" id="mfQuickModalSubtitle">Your personal finance workspace</div></div><button class="mf-modal-close" type="button" id="mfQuickModalClose" aria-label="Close dialog">×</button></header><div class="mf-modal-body" id="mfQuickModalBody"></div></section></div><script id="mfQuickModalRuntime">
+<style id="mfQuickModalStyles">
+.mf-modal-backdrop{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:22px;background:#21112d88;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.mf-modal-backdrop.open{display:flex;animation:mfFadeIn .18s ease}
+.mf-modal{width:min(100%,650px);max-height:min(88dvh,820px);overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:24px;box-shadow:0 28px 90px #170b2580;animation:mfModalIn .22s cubic-bezier(.2,.8,.2,1)}
+.mf-modal-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 21px;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.mf-modal-title{font-size:17px;font-weight:800;letter-spacing:-.45px}.mf-modal-subtitle{font-size:11px;color:var(--muted);margin-top:3px}
+.mf-modal-close{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:var(--soft-purple);color:var(--purple);font-size:22px;display:grid;place-items:center}
+.mf-modal-body{padding:19px}.mf-modal-body>.panel{padding:0;border:0;box-shadow:none;margin:0;background:transparent}
+.mf-modal-body .panel-head{display:none}.mf-modal-body .form-grid{gap:15px}.mf-modal-body .field input,.mf-modal-body .field select{min-height:47px}
+.mf-modal-body .form-actions{position:sticky;bottom:-19px;margin:20px -19px -19px;padding:14px 19px;background:var(--panel);border-top:1px solid var(--line)}
+.mf-modal-body .form-actions .btn{min-height:46px;min-width:150px}.mf-modal-body .notice{margin-top:16px}
+.mf-modal-field{display:grid;gap:7px;margin:14px 0}.mf-modal-field label{font-size:12px;color:var(--muted);font-weight:700}
+.mf-modal-field input,.mf-modal-field select,.mf-modal-field textarea{width:100%;min-height:47px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit}
+.mf-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.mf-modal-actions button{min-height:44px;padding:10px 16px;border-radius:12px;font-weight:750}
+.mf-modal-actions .primary{color:#fff;background:linear-gradient(110deg,#e83e9b,#7438c8);box-shadow:0 7px 18px #9b45b51c}.mf-modal-actions .quiet{background:var(--soft-purple);color:var(--purple)}
+@keyframes mfFadeIn{from{opacity:0}to{opacity:1}}@keyframes mfModalIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.mf-modal-backdrop{align-items:flex-end;padding:0}.mf-modal{width:100%;max-height:92dvh;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:mfSheetIn .24s ease}.mf-modal-head{padding:16px 17px}.mf-modal-body{padding:16px}.mf-modal-body .form-actions{bottom:-16px;margin:18px -16px -16px;padding:13px 16px}.mf-modal-body .form-actions .btn{width:100%}.mf-modal-body .form-grid{grid-template-columns:1fr}.mf-modal-actions{display:grid;grid-template-columns:1fr 1fr}}
+@keyframes mfSheetIn{from{transform:translateY(35px);opacity:.7}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.mf-modal-backdrop,.mf-modal{animation:none!important}}
+</style><div class="mf-modal-backdrop" id="mfQuickModal" aria-hidden="true"><section class="mf-modal" role="dialog" aria-modal="true" aria-labelledby="mfQuickModalTitle"><header class="mf-modal-head"><div><div class="mf-modal-title" id="mfQuickModalTitle">Add record</div><div class="mf-modal-subtitle" id="mfQuickModalSubtitle">Your personal finance workspace</div></div><button class="mf-modal-close" type="button" id="mfQuickModalClose" aria-label="Close dialog">×</button></header><div class="mf-modal-body" id="mfQuickModalBody"></div></section></div><script id="mfQuickModalRuntime">
 (()=>{'use strict';
 const backdrop=document.getElementById('mfQuickModal'),body=document.getElementById('mfQuickModalBody'),title=document.getElementById('mfQuickModalTitle'),subtitle=document.getElementById('mfQuickModalSubtitle');
 let moved=null,placeholder=null,previousFocus=null;
