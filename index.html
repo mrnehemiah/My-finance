@@ -1086,16 +1086,18 @@ function mfAiBubble(role,content){
  const p=document.createElement("p");p.textContent=content;node.appendChild(p);mfAiMessages.appendChild(node);mfAiMessages.scrollTop=mfAiMessages.scrollHeight;return node;
 }
 async function mfAiAsk(question){
- const q=String(question||"").trim();if(!q)return;
- mfAiBubble("user",q);mfAiQuestion.value="";mfAiSend.disabled=true;mfAiSend.textContent="Inajibu…";
- const pending=mfAiBubble("assistant","Ninachambua muhtasari wako…");pending.classList.add("mf-ai-typing");
+ let q=String(question||"").trim();if(!q&&!window.myFinanceHasSelectedAttachments?.())return;if(!q)q="Chambua faili nililoweka na unieleze mambo muhimu.";
+ mfAiQuestion.value="";mfAiSend.disabled=true;mfAiSend.textContent="Inachambua…";let pending=null;
  try{
+  const attachments=await window.myFinancePrepareAttachments?.()||{documentText:"",attachmentNames:[]};
+  mfAiBubble("user",q+(attachments.attachmentNames.length?"\n\n📎 "+attachments.attachmentNames.join(", "):""));
+  pending=mfAiBubble("assistant","Ninachambua muhtasari na faili zako…");pending.classList.add("mf-ai-typing");
   const token=await getSyncToken();
-  const response=await fetch(MF_AI_API_URL+"/chat",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({question:q,context:mfAiContext()}),cache:"no-store"});
+  const response=await fetch(MF_AI_API_URL+"/chat",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({question:q,context:mfAiContext(),documentText:attachments.documentText,attachmentNames:attachments.attachmentNames}),cache:"no-store"});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.error||"AI haikuweza kujibu. Jaribu tena.");
   pending.classList.remove("mf-ai-typing");pending.querySelector("p").textContent=payload.answer||"Samahani, hakuna jibu lililorudi.";
- }catch(error){pending.classList.remove("mf-ai-typing");pending.querySelector("p").textContent=error.message||"Imeshindikana kuwasiliana na AI. Jaribu tena.";}
+ }catch(error){if(pending){pending.classList.remove("mf-ai-typing");pending.querySelector("p").textContent=error.message||"Imeshindikana kuwasiliana na AI. Jaribu tena.";}else mfAiBubble("assistant",error.message||"Imeshindikana kupakia au kusoma faili. Jaribu tena.");}
  finally{mfAiSend.disabled=false;mfAiSend.textContent="Tuma swali ✦";mfAiQuestion.focus();}
 }
 mfAiForm.addEventListener("submit",e=>{e.preventDefault();mfAiAsk(mfAiQuestion.value);});
