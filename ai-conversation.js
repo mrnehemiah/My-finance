@@ -10,7 +10,7 @@
   const write=(name,value)=>{const k=storage(name);if(k)try{localStorage.setItem(k,JSON.stringify(value))}catch{}};
   const makeId=()=> 'saved-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
   const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let saved=read('responses'),meta=read('history-meta'),showArchived=false;
+  let owner=uid(),saved=read('responses'),meta=read('history-meta'),showArchived=false;
   const metaFor=id=>meta.find(x=>x.id===id)||{id};
   const saveMeta=()=>write('history-meta',meta);
   const chatItems=()=>[...messages.querySelectorAll('.mf-ai-message')];
@@ -98,6 +98,7 @@
   }
   question.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();form.requestSubmit()}});
   window.addEventListener('myfinance:cloud-loaded',()=>{saved=read('responses');meta=read('history-meta');renderSaved();decorateHistory()});
+  const accountObserver=new MutationObserver(()=>{const next=uid();if(next!==owner){owner=next;saved=read('responses');meta=read('history-meta');showArchived=false;if(list)list.innerHTML='';renderSaved();}});accountObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
   window.addEventListener('beforeunload',()=>{write('responses',saved);write('history-meta',meta)});
   decorateResponses();decorateHistory();renderSaved();
  };
