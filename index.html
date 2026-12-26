@@ -949,6 +949,44 @@ document.getElementById("signOutBtn").addEventListener("click",async()=>{
     button.disabled=false;
   }
 });
+
+const defaultCategories=['Food','Transport','Education','Rent','Shopping','Salary / Allowance','Business','Bills','Health','Utilities','Other'];
+function allCategoryNames(){return [...new Set([...defaultCategories,...state.categories.map(c=>c.name)])]}
+function refreshCategorySelects(){
+ const tx=document.getElementById('txCategory'),budget=document.getElementById('budgetCategory'),planned=document.getElementById('plannedCategory');
+ [[tx,'all'],[budget,'expense'],[planned,'all']].forEach(([el,type])=>{if(!el)return;const old=el.value;const opts=allCategoryNames().filter(n=>{const c=state.categories.find(x=>x.name===n);return !c||c.type==='both'||c.type===type||type==='all'});el.innerHTML=opts.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(opts.includes(old))el.value=old;});
+}
+function renderWorkspacePages(){
+ refreshCategorySelects();
+ const debts=state.debts||[],payments=state.payments||[];
+ const open=debts.filter(d=>d.status!=='paid'&&Number(d.remaining??d.amount??0)>0);
+ const owed=open.filter(d=>d.direction==='owe').reduce((a,d)=>a+Number(d.remaining??d.amount??0),0),lent=open.filter(d=>d.direction==='lent').reduce((a,d)=>a+Number(d.remaining??d.amount??0),0);
+ const owedEl=document.getElementById('debtsOwedTotal'),lentEl=document.getElementById('debtsLentTotal');if(owedEl)owedEl.textContent=money(owed);if(lentEl)lentEl.textContent=money(lent);
+ const debtList=document.getElementById('debtRecords');
+ if(debtList)debtList.innerHTML=debts.length?debts.map(d=>{const remaining=Number(d.remaining??d.amount??0),paid=remaining<=0||d.status==='paid';return '<div class="dashboard-item"><span class="dashboard-icon">'+(d.direction==='owe'?'↗':'↙')+'</span><span class="dashboard-item-main"><b>'+esc(d.person||'Debt')+'</b><small>'+(d.direction==='owe'?'You owe':'Owes you')+' · Due '+esc(d.dueDate||'not set')+(d.note?' · '+esc(d.note):'')+'</small><small><span class="workspace-tag">'+(paid?'Paid':'Open')+'</span> · Repaid '+money(d.repaid||0)+'</small></span><span class="workspace-balance">'+money(remaining)+'</span><span class="workspace-record-actions">'+(!paid?'<button type="button" data-debt-repay="'+esc(d.id)+'">Record repayment</button>':'')+'<button type="button" data-debt-delete="'+esc(d.id)+'" class="danger">Delete</button></span></div>'}).join(''):'<div class="empty">No debt or loan records yet. Add your first record above.</div>';
+ const openPlans=payments.filter(p=>p.status!=='paid'),plannedTotal=openPlans.reduce((a,p)=>a+Number(p.amount||0),0);
+ const pc=document.getElementById('plannedCount'),pt=document.getElementById('plannedTotal');if(pc)pc.textContent=payments.length;if(pt)pt.textContent=money(plannedTotal);
+ const plannedList=document.getElementById('plannedRecords');
+ if(plannedList)plannedList.innerHTML=payments.length?payments.slice().sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).map(p=>'<div class="dashboard-item"><span class="dashboard-icon">◷</span><span class="dashboard-item-main"><b>'+esc(p.title||'Planned item')+'</b><small>'+esc(p.category||'General')+' · '+esc(p.dueDate||'No date')+(p.note?' · '+esc(p.note):'')+'</small><small><span class="workspace-tag">'+(p.status==='paid'?'Completed':'Planned')+'</span></small></span><span class="workspace-balance">'+money(p.amount)+'</span><span class="workspace-record-actions">'+(p.status!=='paid'?'<button type="button" data-plan-complete="'+esc(p.id)+'">Mark complete</button>':'')+'<button type="button" data-plan-delete="'+esc(p.id)+'" class="danger">Delete</button></span></div>').join(''):'<div class="empty">No planned purchases yet. Add a purchase or upcoming payment.</div>';
+ const categoryList=document.getElementById('categoryRecords');
+ if(categoryList)categoryList.innerHTML=allCategoryNames().map(n=>{const c=state.categories.find(x=>x.name===n),type=c?.type||'both';return '<div class="dashboard-item"><span class="dashboard-icon">▦</span><span class="dashboard-item-main"><b>'+esc(n)+'</b><small>'+(type==='both'?'Income & expenses':type==='income'?'Income only':'Expenses only')+(c?' · Custom category':' · Default category')+'</small></span>'+(c?'<span class="workspace-record-actions"><button type="button" class="danger" data-category-delete="'+esc(n)+'">Delete</button></span>':'<span class="workspace-tag">Default</span>')+'</div>'}).join('');
+}
+function openWorkspaceEditor(id){const el=document.getElementById(id);if(el){el.style.display='block';el.scrollIntoView({behavior:'smooth',block:'start'})}}
+function closeWorkspaceEditor(id){const el=document.getElementById(id);if(el)el.style.display='none'}
+document.getElementById('newDebtBtn').addEventListener('click',()=>{debtForm.reset();openWorkspaceEditor('debtEditor');debtPerson.focus()});
+document.getElementById('cancelDebtEdit').addEventListener('click',()=>closeWorkspaceEditor('debtEditor'));
+document.getElementById('debtForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number(debtAmount.value);if(!Number.isFinite(amount)||amount<=0)return;state.debts.push({id:Date.now(),person:debtPerson.value.trim(),direction:debtDirection.value,amount,remaining:amount,repaid:0,dueDate:debtDueDate.value,note:debtNote.value.trim(),status:'open',createdAt:new Date().toISOString()});debtForm.reset();closeWorkspaceEditor('debtEditor');save()});
+document.getElementById('debtRecords').addEventListener('click',e=>{const repay=e.target.closest('[data-debt-repay]'),del=e.target.closest('[data-debt-delete]');if(repay){const d=state.debts.find(x=>String(x.id)===repay.dataset.debtRepay);if(!d)return;const remaining=Number(d.remaining??d.amount??0),amount=Number(prompt('Enter repayment amount ('+state.currency+'). Outstanding: '+remaining,remaining));if(!Number.isFinite(amount)||amount<=0)return;if(amount>remaining){alert('Repayment cannot exceed the outstanding balance.');return}d.remaining=remaining-amount;d.repaid=Number(d.repaid||0)+amount;d.status=d.remaining<=0?'paid':'open';d.repayments=Array.isArray(d.repayments)?d.repayments:[];d.repayments.push({amount,date:today});save()}if(del){if(!confirm('Delete this debt record and its repayment history?'))return;state.debts=state.debts.filter(x=>String(x.id)!==del.dataset.debtDelete);save()}});
+document.getElementById('newPlannedBtn').addEventListener('click',()=>{plannedForm.reset();plannedDate.value=today;openWorkspaceEditor('plannedEditor');plannedTitle.focus()});
+document.getElementById('cancelPlannedEdit').addEventListener('click',()=>closeWorkspaceEditor('plannedEditor'));
+document.getElementById('plannedForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number(plannedAmount.value);if(!Number.isFinite(amount)||amount<=0)return;state.payments.push({id:Date.now(),title:plannedTitle.value.trim(),amount,dueDate:plannedDate.value,category:plannedCategory.value,note:plannedNote.value.trim(),status:'planned',createdAt:new Date().toISOString()});plannedForm.reset();closeWorkspaceEditor('plannedEditor');save()});
+document.getElementById('plannedRecords').addEventListener('click',e=>{const complete=e.target.closest('[data-plan-complete]'),del=e.target.closest('[data-plan-delete]');if(complete){const p=state.payments.find(x=>String(x.id)===complete.dataset.planComplete);if(p){p.status='paid';p.completedAt=new Date().toISOString();save()}}if(del){if(!confirm('Delete this planned purchase?'))return;state.payments=state.payments.filter(x=>String(x.id)!==del.dataset.planDelete);save()}});
+document.getElementById('categoryForm').addEventListener('submit',e=>{e.preventDefault();const name=newCategoryName.value.trim(),type=newCategoryType.value;if(!name)return;if(allCategoryNames().some(x=>x.toLowerCase()===name.toLowerCase())){alert('That category already exists.');return}state.categories.push({name,type,createdAt:new Date().toISOString()});categoryForm.reset();save()});
+document.getElementById('categoryRecords').addEventListener('click',e=>{const del=e.target.closest('[data-category-delete]');if(!del)return;const name=del.dataset.categoryDelete,used=state.transactions.some(x=>x.category===name)||state.budgets.some(x=>x.category===name)||state.payments.some(x=>x.category===name);if(used){alert('This category is already used in your records. Keep it to preserve your history.');return}if(!confirm('Delete category "'+name+'"?'))return;state.categories=state.categories.filter(x=>x.name!==name);save()});
+function showSupportInfo(){const dialog=document.getElementById('mfHelpDialog');if(dialog)dialog.hidden=false}
+document.getElementById('moreContactSupport').addEventListener('click',showSupportInfo);
+document.getElementById('helpContactBtn').addEventListener('click',showSupportInfo);
+
 try {
   const result = await authClient.getSession();
   if (result?.data?.user) enterWorkspace(result.data.user);
