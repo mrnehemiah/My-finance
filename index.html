@@ -1463,12 +1463,12 @@ function open(detail){
  else{document.getElementById('plannedForm').reset();document.getElementById('plannedDate').value=new Date().toISOString().slice(0,10);}
  backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');setTimeout(()=>body.querySelector('input:not([type=hidden]),select')?.focus(),40);
 }
-document.addEventListener('mf:quick-modal',e=>open(e.detail||{}));
-document.addEventListener('mf:quick-modal-saved',close);
+window.addEventListener('mf:quick-modal',e=>open(e.detail||{}));
+window.addEventListener('mf:quick-modal-saved',close);
 document.getElementById('mfQuickModalClose').addEventListener('click',close);
 backdrop.addEventListener('click',e=>{if(e.target===backdrop)close();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&backdrop.classList.contains('open'))close();});
-document.addEventListener('mf:repayment-modal',e=>{
+window.addEventListener('mf:repayment-modal',e=>{
  const info=e.detail||{};close();previousFocus=document.activeElement;
  title.textContent='Record repayment';subtitle.textContent='Enter the amount received or paid. Your balance updates after saving.';
  const form=document.createElement('form');form.id='mfRepaymentForm';
