@@ -346,6 +346,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   body{padding-bottom:0}
 }
 @media(min-width:641px){#mobileBottomNav.mf-bottom-nav{display:none!important}}
+
+/* Budget page — approved pink/purple layout */
+.budget-page-header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:2px 0 18px}.budget-page-header h2{font-size:25px;letter-spacing:-.9px;margin:3px 0}.budget-page-header p{margin:0}.budget-header-actions{display:flex;align-items:center;gap:9px}.budget-month-chip,.budget-notification{height:40px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--ink);font-size:12px;font-weight:750}.budget-notification{width:40px;padding:0;font-size:19px;color:var(--purple)}
+.budget-hero{position:relative;overflow:hidden;padding:21px;border-radius:21px;color:#fff;background:linear-gradient(125deg,#e94c9d 0%,#b34bc1 52%,#7542cb 100%);box-shadow:0 13px 30px #9b45b52b;margin-bottom:12px}.budget-hero:after{content:"";position:absolute;width:180px;height:180px;border:1px solid #ffffff55;border-radius:50%;right:-60px;top:-105px;box-shadow:0 0 0 20px #ffffff12,0 0 0 42px #ffffff0c;pointer-events:none}.budget-hero-top,.budget-hero-progress-label,.budget-hero-foot{display:flex;justify-content:space-between;align-items:center;gap:10px}.budget-hero-top{font-size:12px;color:#fff}.budget-hero-top span:last-child{opacity:.85}.budget-hero>strong{display:block;font-size:clamp(27px,5vw,35px);letter-spacing:-1.1px;margin:8px 0 15px}.budget-hero-progress-label{font-size:11px;color:#fff}.budget-hero-progress-label b{font-weight:800}.budget-hero-track{height:9px;border-radius:99px;background:#ffffff55;overflow:hidden;margin:8px 0 10px}.budget-hero-track span{display:block;height:100%;width:0;border-radius:99px;background:#fff;transition:width .3s ease}.budget-hero-foot{font-size:11px;color:#fff}.budget-hero-foot b{font-size:13px}.budget-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}.budget-overview-card{padding:15px;border-radius:16px}.budget-overview-card strong{font-size:clamp(17px,3vw,22px)}.budget-overview-card:first-child strong{color:#c52e86}.budget-overview-card:nth-child(2) strong{color:#8853c8}.budget-list-panel{margin:0 0 16px}.budget-list-head{margin-bottom:13px}.budget-list-head h2{font-size:16px}.budget-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.budget-category-icon{font-size:18px}.budget-alert-panel{padding:17px;border:1px solid var(--line);border-radius:18px;background:var(--panel);box-shadow:var(--shadow);margin:0 0 15px}.budget-alert-heading{display:flex;align-items:center;gap:11px;margin-bottom:10px}.budget-alert-heading h2{font-size:15px;margin:0}.budget-alert-heading p{margin:2px 0 0}.budget-alert-icon,.budget-alert-dot{width:32px;height:32px;display:grid;place-items:center;border-radius:11px;background:var(--soft-pink);color:#c52e86;font-weight:900}.budget-alert-list{display:grid;gap:9px}.budget-alert-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.budget-alert-dot{width:27px;height:27px;flex:0 0 27px}.budget-alert-row b,.budget-alert-row small{display:block}.budget-alert-row b{font-size:12px}.budget-alert-row small{font-size:11px;color:var(--muted);margin-top:2px}.budget-add-bottom{width:100%;min-height:48px;margin:0 0 17px}.budget-editor{margin-top:0}
+@media(max-width:650px){.budget-page-header{align-items:flex-start}.budget-page-header h2{font-size:23px}.budget-header-actions{gap:6px}.budget-month-chip{padding:0 9px;font-size:10px}.budget-notification{width:37px;height:37px}.budget-hero{padding:19px;border-radius:19px}.budget-overview{gap:8px}.budget-overview-card{padding:13px 11px}.budget-overview-card span,.budget-overview-card small{font-size:10px}.budget-cards{grid-template-columns:1fr}.budget-list-head{align-items:flex-start;flex-direction:row}.budget-list-head select{width:auto;max-width:118px;padding:9px 7px}.budget-item{padding:14px}.budget-alert-panel{padding:15px}}
 </style>
 </head>
 <body>
@@ -466,11 +471,29 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <div class="panel activity-form-panel" id="activityFormPanel"><div class="panel-head"><div><h2 id="txFormHeading">Add a transaction</h2><div class="muted">Enter the details manually. No bank or payment connection.</div></div><button class="btn secondary" id="cancelEditTx" type="button" hidden>Cancel edit</button></div>
 <form id="txForm"><div class="form-grid"><div class="field"><label for="txType">Type</label><select id="txType"><option value="expense">Expense</option><option value="income">Income</option><option value="transfer">Transfer</option></select></div><div class="field"><label for="txAmount">Amount (TZS)</label><input id="txAmount" type="number" min="1" step="1" required placeholder="e.g. 50000"></div><div class="field"><label for="txCategory">Category</label><select id="txCategory"><option>Food</option><option>Transport</option><option>Education</option><option>Rent</option><option>Shopping</option><option>Salary / Allowance</option><option>Business</option><option>Other</option></select></div><div class="field"><label for="txDate">Date</label><input id="txDate" type="date" required></div><div class="field" style="grid-column:1/-1"><label for="txNote">Description</label><input id="txNote" maxlength="90" placeholder="What was this for?"></div></div><div class="notice transaction-live-total" id="transactionLiveTotal" aria-live="polite"><strong>Calculated totals</strong><div class="transaction-live-grid"><span>Income after save <b id="previewIncome">TZS 0</b></span><span>Expenses after save <b id="previewExpenses">TZS 0</b></span><span>Balance after save <b id="previewBalance">TZS 0</b></span></div></div><div class="form-actions"><button class="btn" id="saveTxButton">Save transaction</button></div></form></div></section>
   <section class="page" id="budgets">
-    <div class="budget-intro"><div><div class="eyebrow">PLAN WITH PURPOSE</div><h2>Give every shilling a plan</h2><p class="muted">Set monthly or yearly spending limits and keep track of your progress.</p></div><button class="btn" id="newBudgetBtn" type="button">＋ Add budget</button></div>
-    <div class="budget-overview"><div class="budget-overview-card"><span>Budget limits</span><strong id="budgetTotal">TZS 0</strong><small id="budgetPeriodLabel">This month</small></div><div class="budget-overview-card"><span>Spent so far</span><strong id="budgetSpent">TZS 0</strong><small>Recorded expenses</small></div><div class="budget-overview-card"><span>Remaining</span><strong id="budgetRemaining">TZS 0</strong><small id="budgetRemainingHint">Available to spend</small></div></div>
-    <div class="panel budget-list-panel"><div class="budget-list-head"><div><h2>Your category budgets</h2><p class="muted">Progress updates from the expenses you enter.</p></div><select id="budgetViewPeriod" aria-label="Choose budget period"><option value="monthly">Monthly budgets</option><option value="yearly">Yearly budgets</option><option value="all">All budgets</option></select></div><div id="budgetList" class="budget-cards"></div></div>
-    <div class="panel budget-editor" id="budgetEditor"><div class="panel-head"><div><h2 id="budgetFormTitle">Create a budget</h2><div class="muted">Choose a category, period and spending limit.</div></div><button class="btn secondary" id="cancelBudgetEdit" type="button" hidden>Cancel</button></div>
-      <form id="budgetForm"><div class="form-grid"><div class="field"><label for="budgetCategory">Category</label><select id="budgetCategory"><option>Food</option><option>Transport</option><option>Education</option><option>Rent</option><option>Shopping</option><option>Salary / Allowance</option><option>Business</option><option>Other</option></select></div><div class="field"><label for="budgetPeriod">Budget period</label><select id="budgetPeriod"><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></div><div class="field"><label for="budgetLimit">Spending limit (TZS)</label><input id="budgetLimit" type="number" min="1" step="1" required placeholder="e.g. 100000"></div></div><div class="form-actions"><button class="btn" id="saveBudgetButton">Save budget</button></div></form>
+    <div class="budget-page-header">
+      <div><div class="eyebrow">MY MONEY PLAN</div><h2>Budget</h2><p class="muted">Simamia bajeti zako kwa urahisi.</p></div>
+      <div class="budget-header-actions"><span class="budget-month-chip"><span aria-hidden="true">▦</span><span id="budgetCurrentMonth">This month</span></span><span class="budget-notification" aria-label="Budget notifications">♧</span></div>
+    </div>
+    <div class="budget-hero">
+      <div class="budget-hero-top"><span>Jumla ya Bajeti</span><span id="budgetPeriodLabel">This month</span></div>
+      <strong id="budgetTotal">TZS 0</strong>
+      <div class="budget-hero-progress-label"><span>Umetumia <b id="budgetHeroSpent">TZS 0</b></span><b id="budgetHeroPercent">0%</b></div>
+      <div class="budget-hero-track"><span id="budgetHeroProgress"></span></div>
+      <div class="budget-hero-foot"><span>Imebaki</span><b id="budgetRemaining">TZS 0</b></div>
+    </div>
+    <div class="budget-overview">
+      <div class="budget-overview-card"><span>Umetumia</span><strong id="budgetSpent">TZS 0</strong><small>Matumizi yaliyorekodiwa</small></div>
+      <div class="budget-overview-card"><span>Imebaki</span><strong id="budgetRemainingCopy">TZS 0</strong><small id="budgetRemainingHint">Bajeti iliyobaki</small></div>
+    </div>
+    <div class="budget-list-panel">
+      <div class="budget-list-head"><div><h2>Budget Categories</h2><p class="muted">Fuatilia matumizi kwa kila kundi.</p></div><select id="budgetViewPeriod" aria-label="Choose budget period"><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="all">All budgets</option></select></div>
+      <div id="budgetList" class="budget-cards"></div>
+    </div>
+    <div class="budget-alert-panel"><div class="budget-alert-heading"><span class="budget-alert-icon">!</span><div><h2>Budget Alerts</h2><p class="muted">Tahadhari za bajeti zako.</p></div></div><div id="budgetAlerts" class="budget-alert-list"><p class="muted">Hakuna tahadhari kwa sasa.</p></div></div>
+    <button class="btn budget-add-bottom" id="newBudgetBtn" type="button">＋ Add New Budget</button>
+    <div class="panel budget-editor" id="budgetEditor"><div class="panel-head"><div><h2 id="budgetFormTitle">Create a budget</h2><div class="muted">Chagua kundi, kipindi na kiwango cha bajeti.</div></div><button class="btn secondary" id="cancelBudgetEdit" type="button" hidden>Cancel</button></div>
+      <form id="budgetForm"><div class="form-grid"><div class="field"><label for="budgetCategory">Category</label><select id="budgetCategory"><option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Education</option><option>Rent</option><option>Salary / Allowance</option><option>Business</option><option>Other</option></select></div><div class="field"><label for="budgetPeriod">Budget period</label><select id="budgetPeriod"><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></div><div class="field"><label for="budgetLimit">Spending limit (TZS)</label><input id="budgetLimit" type="number" min="1" step="1" required placeholder="e.g. 100000"></div></div><div class="form-actions"><button class="btn" id="saveBudgetButton">Save budget</button></div></form>
     </div>
   </section>
   <section class="page" id="savings">
@@ -569,18 +592,34 @@ function budgetSpentFor(b){
 }
 function renderBudgets(){
  const visible=state.budgets.filter(b=>budgetView==='all'||(b.period||'monthly')===budgetView);
- const totalsByPeriod=state.budgets.filter(b=>(b.period||'monthly')==='monthly');
- const yearly=budgetView==='yearly',active=budgetView==='all'?visible:visible;
- const limit=active.reduce((s,b)=>s+Number(b.limit||0),0),spent=active.reduce((s,b)=>s+budgetSpentFor(b),0),remaining=limit-spent;
- budgetTotal.textContent=money(limit);budgetSpent.textContent=money(spent);budgetRemaining.textContent=(remaining<0?'−':'')+money(Math.abs(remaining));
- budgetPeriodLabel.textContent=budgetView==='all'?'All budget periods':yearly?'This year':'This month';
- budgetRemainingHint.textContent=remaining<0?'Over budget by '+money(-remaining):'Available to spend';
- if(!visible.length){budgetList.innerHTML='<div class="empty">No '+(budgetView==='all'?'budgets':budgetView+' budgets')+' yet. Create one to start planning.</div>';return}
- budgetList.innerHTML=visible.map(b=>{
-  const period=b.period||'monthly',spentNow=budgetSpentFor(b),limitNow=Number(b.limit||0),pct=limitNow?spentNow/limitNow*100:0,remainingNow=limitNow-spentNow;
-  const key=period+'|'+b.category;
-  return '<article class="budget-item"><div class="budget-item-top"><div class="budget-category"><span class="budget-category-icon"><svg viewBox="0 0 24 24"><path d="M12 3 20 12 12 21 4 12 12 3Z"/><path d="M12 8v8m-4-4h8"/></svg></span><span><b>'+esc(b.category)+'</b><small>'+(period==='yearly'?'Yearly limit':'Monthly limit')+'</small></span></div><div class="budget-actions"><button type="button" data-edit-budget="'+esc(key)+'">Edit</button><button type="button" data-delete-budget="'+esc(key)+'">Delete</button></div></div><div class="budget-numbers"><strong>'+money(spentNow)+' <span style="font-weight:500;color:var(--muted)">of '+money(limitNow)+'</span></strong><span>'+pct.toFixed(0)+'%</span></div><div class="budget-progress"><div class="budget-progress-fill '+(pct>100?'over':'')+'" style="width:'+Math.min(100,pct)+'%"></div></div><div class="budget-foot"><span class="'+(remainingNow<0?'budget-warning':'budget-good')+'">'+(remainingNow<0?'Over by '+money(-remainingNow):money(remainingNow)+' left')+'</span><span>'+(pct>100?'Limit exceeded':pct>=80?'Approaching limit':'On track')+'</span></div></article>';
- }).join('');
+ const limit=visible.reduce((sum,b)=>sum+Number(b.limit||0),0);
+ const spent=visible.reduce((sum,b)=>sum+budgetSpentFor(b),0);
+ const remaining=limit-spent,pct=limit>0?Math.min(100,spent/limit*100):0;
+ const periodLabel=budgetView==='all'?'All budget periods':budgetView==='yearly'?'This year':'This month';
+ budgetTotal.textContent=money(limit);budgetSpent.textContent=money(spent);
+ budgetRemaining.textContent=(remaining<0?'−':'')+money(Math.abs(remaining));
+ document.getElementById('budgetRemainingCopy').textContent=(remaining<0?'−':'')+money(Math.abs(remaining));
+ document.getElementById('budgetHeroSpent').textContent=money(spent);
+ document.getElementById('budgetHeroPercent').textContent=Math.round(limit>0?spent/limit*100:0)+'%';
+ document.getElementById('budgetHeroProgress').style.width=pct+'%';
+ document.getElementById('budgetPeriodLabel').textContent=periodLabel;
+ document.getElementById('budgetRemainingHint').textContent=remaining<0?'Over budget by '+money(-remaining):'Bajeti iliyobaki';
+ document.getElementById('budgetCurrentMonth').textContent=new Intl.DateTimeFormat('en',{month:'long',year:'numeric'}).format(new Date());
+ if(!visible.length){
+   budgetList.innerHTML='<div class="empty">Bado hujaweka bajeti. Bonyeza Add New Budget kuanza.</div>';
+ }else{
+   budgetList.innerHTML=visible.map(b=>{
+    const period=b.period||'monthly',spentNow=budgetSpentFor(b),limitNow=Number(b.limit||0),ratio=limitNow?spentNow/limitNow*100:0,remainingNow=limitNow-spentNow,key=period+'|'+b.category;
+    const icons={Food:'🍽',Transport:'🚗',Shopping:'🛍',Bills:'🧾',Education:'📚',Rent:'🏠','Salary / Allowance':'💵',Business:'💼',Other:'✦'};
+    const status=ratio>100?'Limit exceeded':ratio>=80?'Approaching limit':'On track';
+    return '<article class="budget-item"><div class="budget-item-top"><div class="budget-category"><span class="budget-category-icon">'+(icons[b.category]||'✦')+'</span><span><b>'+esc(b.category)+'</b><small>'+(period==='yearly'?'Yearly budget':'Monthly budget')+'</small></span></div><div class="budget-actions"><button type="button" data-edit-budget="'+esc(key)+'">Edit</button><button type="button" data-delete-budget="'+esc(key)+'">Delete</button></div></div><div class="budget-numbers"><strong>'+money(spentNow)+' <span style="font-weight:500;color:var(--muted)">of '+money(limitNow)+'</span></strong><span>'+Math.round(ratio)+'%</span></div><div class="budget-progress"><div class="budget-progress-fill '+(ratio>100?'over':'')+'" style="width:'+Math.min(100,ratio)+'%"></div></div><div class="budget-foot"><span class="'+(remainingNow<0?'budget-warning':'budget-good')+'">'+(remainingNow<0?'Over by '+money(-remainingNow):money(remainingNow)+' left')+'</span><span>'+status+'</span></div></article>';
+   }).join('');
+ }
+ const alerts=visible.map(b=>({b,spent:budgetSpentFor(b),limit:Number(b.limit||0)})).filter(x=>x.limit>0&&x.spent/x.limit>=.8);
+ document.getElementById('budgetAlerts').innerHTML=alerts.length?alerts.map(x=>{
+   const p=Math.round(x.spent/x.limit*100);
+   return '<div class="budget-alert-row"><span class="budget-alert-dot">!</span><span><b>'+esc(x.b.category)+'</b><small>'+(p>=100?'Umevuka bajeti kwa '+money(x.spent-x.limit):'Umetumia '+p+'% ya bajeti yako')+'</small></span></div>';
+ }).join(''):'<p class="muted">Hakuna tahadhari kwa sasa. Bajeti zako ziko ndani ya viwango.</p>';
 }
 function resetBudgetForm(){editingBudgetKey=null;budgetForm.reset();budgetFormTitle.textContent='Create a budget';saveBudgetButton.textContent='Save budget';cancelBudgetEdit.hidden=true}
 function editBudget(key){const [period,category]=key.split('|');const b=state.budgets.find(x=>(x.period||'monthly')===period&&x.category===category);if(!b)return;editingBudgetKey=key;budgetCategory.value=b.category;budgetPeriod.value=period;budgetLimit.value=b.limit;budgetFormTitle.textContent='Edit '+category+' budget';saveBudgetButton.textContent='Update budget';cancelBudgetEdit.hidden=false;budgetEditor.scrollIntoView({behavior:'smooth',block:'start'})}
