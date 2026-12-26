@@ -60,6 +60,7 @@ const safeHost = value => { try { const u = new URL(value); return u.host; } cat
 const showMessage = (text,error=true) => { $("message").textContent=text; $("message").style.background=error?"#fff0f5":"#f4eafb"; $("message").classList.add("show"); };
 const setBusy = busy => { $("allow").disabled=busy; $("deny").disabled=busy; $("allow").textContent=busy?"Please wait…":"Approve access"; };
 let validRequest = Boolean(oauthQuery && params.has("sig") && params.has("ba_param"));
+$("allow").disabled=true;
 let sessionReady = false;
 async function initialize(){
   if(!validRequest){$("clientName").textContent="Invalid authorization request";$("clientHost").textContent="The signed request details are missing."; $("scopes").textContent="No permissions can be approved."; $("allow").disabled=true; $("deny").disabled=true; showMessage("Open this page from the application that requested access. Do not manually create or edit consent links.");return;}
@@ -69,23 +70,34 @@ async function initialize(){
     if(!user){location.replace("./login.html"+location.search);return;}
     sessionReady=true;
     const clientId=params.get("client_id");
+    let clientVerified=false;
     if(clientId){
       try{
-        const response=await fetch(ISSUER+"/oauth2/public-client?client_id="+encodeURIComponent(clientId),{credentials:"include",headers:{Accept:"application/json"}});
-        if(response.ok){
-          const info=await response.json();
-          const client=info?.client||info?.data||info;
-          $("clientName").textContent=client?.client_name||client?.name||"Application requesting access";
-          const clientHost=safeHost(client?.client_uri);
-          $("clientHost").textContent=clientHost||"Application identity supplied by its OAuth registration";
-          if(client?.logo_uri){const img=document.createElement("img");img.src=client.logo_uri;img.alt="";img.referrerPolicy="no-referrer";img.style.cssText="width:45px;height:45px;object-fit:contain;border-radius:12px";$("clientIcon").replaceWith(img);}
-        }else{$("clientName").textContent="Application requesting access";$("clientHost").textContent="Client details could not be verified.";}
-      }catch{$("clientName").textContent="Application requesting access";$("clientHost").textContent="Client details could not be loaded.";}
-    }else{$("clientName").textContent="Application requesting access";$("clientHost").textContent="No client identifier was provided.";}
-    const redirect=params.get("redirect_uri")||"";
-    const redirectHost=safeHost(redirect);
-    $("redirectHost").textContent=redirectHost||"Not provided";
-    if(redirectHost==="localhost"||redirectHost==="127.0.0.1"||redirectHost==="[::1]")$("localWarning").hidden=false;
+        const {data:client,error}=await auth.oauth2.publicClient({query:{client_id:clientId}});
+        if(error||!client)throw error||new Error("Client metadata is unavailable.");
+        clientVerified=true;
+        $("clientName").textContent=client.client_name||"Application requesting access";
+        const clientHost=safeHost(client.client_uri);
+        $("clientHost").textContent=clientHost||"Application identity supplied by its OAuth registration";
+        if(client.logo_uri){const img=document.createElement("img");img.src=client.logo_uri;img.alt="";img.referrerPolicy="no-referrer";img.style.cssText="width:45px;height:45px;object-fit:contain;border-radius:12px";$("clientIcon").replaceWith(img);}
+        const redirectUris=Array.isArray(client.redirect_uris)?client.redirect_uris:[];
+        const redirectHosts=[...new Set(redirectUris.map(safeHost).filter(Boolean))];
+        $("redirectHost").textContent=redirectHosts.join(", ")||"Not provided by the client";
+        const isLoopback=value=>{try{const host=new URL(value).hostname;return host==="localhost"||host==="127.0.0.1"||host==="[::1]";}catch{return false;}};
+        if(redirectUris.length&&redirectUris.every(isLoopback))$("localWarning").hidden=false;
+        $("allow").disabled=false;
+      }catch{
+        $("clientName").textContent="Application requesting access";
+        $("clientHost").textContent="Client details could not be verified.";
+        $("allow").disabled=true;
+        showMessage("We couldn't verify the requesting application. Approval is disabled; you can deny this request.");
+      }
+    }else{
+      $("clientName").textContent="Application requesting access";
+      $("clientHost").textContent="No client identifier was provided.";
+      $("redirectHost").textContent="Not provided";
+      $("allow").disabled=true;
+    }
     const scopeList=(params.get("scope")||"").split(/\s+/).filter(Boolean);
     $("scopes").replaceChildren();
     if(scopeList.length){for(const scope of scopeList){const tag=document.createElement("span");tag.className="scope";tag.textContent=scope;$("scopes").append(tag);}}
