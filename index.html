@@ -1253,8 +1253,8 @@ function renderAdvancedDashboard(){
   const goalProgress=activeGoals.length?Math.round(activeGoals.reduce((sum,g)=>sum+Math.min(100,Math.max(0,Number(g.current||0))/Number(g.target)*100),0)/activeGoals.length):null;
   const monthContributions=(state.goals||[]).reduce((sum,g)=>sum+(Array.isArray(g.contributions)?g.contributions.filter(x=>String(x.date||'').startsWith(month)).reduce((n,x)=>n+Math.max(0,Number(x.amount)||0),0):0),0);
   const budgetRows=(state.budgets||[]).filter(b=>['monthly','yearly'].includes(b.period||'monthly')&&Number(b.limit||0)>0);
-  const budgetTotal=budgetRows.reduce((n,b)=>n+Number(b.limit||0),0),budgetSpent=budgetRows.reduce((n,b)=>n+budgetSpentFor(b),0);
-  const budgetPct=budgetTotal?Math.round(budgetSpent/budgetTotal*100):null;
+  const budgetsWithinLimit=budgetRows.filter(b=>budgetSpentFor(b)<=Number(b.limit||0)).length;
+  const budgetsOverLimit=budgetRows.length-budgetsWithinLimit;
   const debtRows=(state.debts||[]).filter(d=>d.status!=='paid');
   const outstandingOwed=debtRows.filter(d=>d.direction==='owe').reduce((n,d)=>n+Math.max(0,Number(d.remaining??d.amount??0)),0);
   const outstandingLent=debtRows.filter(d=>d.direction==='lent').reduce((n,d)=>n+Math.max(0,Number(d.remaining??d.amount??0)),0);
@@ -1267,7 +1267,7 @@ function renderAdvancedDashboard(){
    metric('Cash-flow margin',inc?Math.round(net/inc*100)+'%':'—',inc?'Net cash flow as a share of income':'Add income records',inc&&net<0?'negative':'')+
    metric('Savings contributions',money(monthContributions),monthContributions?'Recorded goal contributions this month':'No contributions recorded this month')+
    metric('Goal progress',goalProgress===null?'—':goalProgress+'%',activeGoals.length?'Average progress across active goals':'No active goals yet')+
-   metric('Budget discipline',budgetPct===null?'—':budgetPct+'% used',budgetRows.length?budgetRows.length+' monthly/yearly budgets · '+(budgetPct>100?'Over combined limits':'Within combined limits'):'No active budgets to assess',budgetPct!==null&&budgetPct>100?'negative':'')+
+   metric('Budget discipline',budgetRows.length?budgetsWithinLimit+'/'+budgetRows.length+' within limit':'—',budgetRows.length?(budgetsOverLimit?budgetsOverLimit+' budget(s) over their own period limit':'All tracked budgets within their limits'):'No active budgets to assess',budgetsOverLimit?'negative':'')+
    metric('Outstanding debt',money(outstandingOwed),'Money you still owe'+(outstandingLent?' · Lent: '+money(outstandingLent):''),outstandingOwed>0?'negative':'');
   const stabilityBox=document.getElementById('mfHealthStability');
   if(stabilityBox)stabilityBox.innerHTML=stability===null
