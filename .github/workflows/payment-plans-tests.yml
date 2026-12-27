@@ -1,0 +1,41 @@
+name: Plan for Payment tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - feature/plan-for-payment-partial-payments
+    paths:
+      - "index.html"
+      - "payment-plans.js"
+      - "payment-plans-core.js"
+      - "notifications.js"
+      - "tests/**"
+      - ".github/workflows/payment-plans-tests.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "payment-plans.js"
+      - "payment-plans-core.js"
+      - "notifications.js"
+      - "tests/**"
+      - ".github/workflows/payment-plans-tests.yml"
+
+jobs:
+  payment-plan-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          node --check payment-plans.js
+          node --check payment-plans-core.js
+          node --check notifications.js
+      - name: Test payment plan calculations and page scripts
+        run: node --test tests/*.test.cjs
