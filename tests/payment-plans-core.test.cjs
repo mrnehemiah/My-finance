@@ -36,3 +36,9 @@ test("custom recurrence and yearly leap-day recurrence are calculated safely", (
   assert.equal(core.nextDueDate({ dueDate: "2026-12-27", recurrence: "custom", customInterval: 3, customUnit: "day" }), "2026-12-30");
   assert.equal(core.nextDueDate({ dueDate: "2026-12-27", recurrence: "none" }), null);
 });
+test("legacy completed payment plans remain completed and have no outstanding balance", () => {
+  const plan = { amount: 25000, status: "paid" };
+  assert.equal(core.paidTotal(plan), 25000);
+  assert.equal(core.remaining(plan), 0);
+  assert.equal(core.status(plan, "2026-12-27"), "paid");
+});
