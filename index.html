@@ -2163,12 +2163,7 @@ window.mfCloseQuickModal=close;
    wrapped.__developerProfileWrapped=true;
    window.showPage=wrapped;
  }
- const openProfile=()=>window.showPage?.('developer-profile');
- document.querySelectorAll('#about [data-open-page="developer-profile"]').forEach(el=>{
-   if(el.dataset.developerProfileBound==='true')return;
-   el.dataset.developerProfileBound='true';
-   el.addEventListener('click',event=>{event.preventDefault();openProfile();});
- });
+
  setLanguage('English');
 })();
 </script>
