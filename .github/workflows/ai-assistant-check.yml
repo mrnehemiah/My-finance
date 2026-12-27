@@ -9,7 +9,7 @@ on:
       - "migrations/*ai_feedback*.sql"
       - ".github/workflows/ai-assistant-check.yml"
   push:
-    branches: [main]
+    branches: ["**"]
     paths:
       - "index.html"
       - "ai-*.js"
