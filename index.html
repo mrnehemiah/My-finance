@@ -1878,7 +1878,7 @@ window.mfCloseQuickModal=close;
 (()=>{'use strict';
  const api=window.mfQuickActionsApi;
  if(!api||!document.getElementById('plannedForm'))return;
- const state=api.state,form=document.getElementById('plannedForm'),goalSelect=document.getElementById('plannedSavingsGoal');
+ const form=document.getElementById('plannedForm'),goalSelect=document.getElementById('plannedSavingsGoal');
  const amountInput=document.getElementById('plannedAmount'),dateInput=document.getElementById('plannedDate');
  const records=()=>Array.isArray(api.state.payments)?api.state.payments:(api.state.payments=[]);
  const goals=()=>Array.isArray(api.state.goals)?api.state.goals:(api.state.goals=[]);
@@ -1903,7 +1903,7 @@ window.mfCloseQuickModal=close;
   const items=records().filter(p=>p.type==='purchase').slice().sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||''));
   const cards=Array.from(list.querySelectorAll('.dashboard-item'));
   items.forEach(p=>{
-   const card=cards.find(el=>el.querySelector('[data-plan-complete="'+CSS.escape(String(p.id))+'"],[data-plan-delete="'+CSS.escape(String(p.id))+'"]'));
+   const card=cards.find(el=>Array.from(el.querySelectorAll('[data-plan-complete],[data-plan-delete]')).some(btn=>btn.dataset.planComplete===String(p.id)||btn.dataset.planDelete===String(p.id)));
    const g=linkedGoal(p);if(!card||!g)return;
    const current=Math.max(0,Number(g.current||0)),target=Math.max(0,Number(g.target||p.amount||0)),pct=target?Math.min(100,current/target*100):0;
    const section=document.createElement('div');section.className='mf-purchase-progress';
@@ -1977,6 +1977,7 @@ window.mfCloseQuickModal=close;
    api.state.payments=records().filter(x=>String(x.id)!==String(p.id));api.save();
   }
  },true);
+ window.addEventListener('myfinance:data-changed',()=>{refreshGoalOptions();renderPurchaseSummary();addProgressRows();});
  refreshGoalOptions();renderPurchaseSummary();
 })();
 </script>
