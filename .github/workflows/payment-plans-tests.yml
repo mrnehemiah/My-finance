@@ -9,6 +9,7 @@ on:
     paths:
       - "index.html"
       - "payment-plans.js"
+      - "financial-intelligence.js"
       - "payment-plans-core.js"
       - "notifications.js"
       - "tests/**"
@@ -35,6 +36,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check payment-plans.js
+          node --check financial-intelligence.js
           node --check payment-plans-core.js
           node --check notifications.js
       - name: Test payment plan calculations and page scripts

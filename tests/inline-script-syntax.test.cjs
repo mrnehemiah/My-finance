@@ -20,3 +20,31 @@ test("all inline JavaScript in index.html parses", () => {
     );
   });
 });
+
+test("Savings form handler accepts goals, contributions and planned purchases", () => {
+  const html = fs.readFileSync("index.html", "utf8");
+  assert.match(html, /!\['plannedForm','goalForm','contributionForm'\]\.includes\(form\.id\)/);
+  assert.match(html, /if\(form\.id==='goalForm'\)/);
+  assert.match(html, /if\(form\.id==='contributionForm'\)/);
+});
+
+test("Plan for Payment only records externally completed payments", () => {
+  const script = fs.readFileSync("payment-plans.js", "utf8");
+  assert.doesNotMatch(script, /ppRecordSource/);
+  assert.doesNotMatch(script, /payment-expense-/);
+  assert.doesNotMatch(script, /source==="main"\s*&&\s*amount/);
+  assert.match(script, /source:"external"/);
+  assert.match(script, /recordOnly:true/);
+  assert.match(script, /does not send or move money/i);
+});
+
+test("Financial Intelligence centre JavaScript parses and stays record-only", () => {
+  const source = fs.readFileSync("financial-intelligence.js", "utf8");
+  assert.doesNotThrow(() => new vm.Script(source, { filename: "financial-intelligence.js" }));
+  assert.match(source, /state\.assets/);
+  assert.match(source, /state\.investments/);
+  assert.match(source, /function monthlyAverage/);
+  assert.match(source, /function calculateScenario/);
+  assert.match(source, /Savings goals and planned purchases are not added again as assets/);
+  assert.doesNotMatch(source, /payment gateway|initiatePayment|transferMoney|sendMoney/i);
+});
