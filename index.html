@@ -592,6 +592,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .mf-calendar-day:focus-visible,.mf-calendar-toolbar button:focus-visible,.mf-calendar-agenda-item:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
 @media(max-width:520px){.mf-calendar-summary{grid-template-columns:1fr 1fr}.mf-calendar-toolbar{align-items:flex-start}.mf-calendar-filters{order:3;width:100%}.mf-calendar-filters button{flex:1}}
 </style>
+<style id="mfPaymentReminderCenterStyles">
+.mf-payment-reminders{margin:0 0 16px;padding:15px;border:1px solid var(--line);border-radius:18px;background:var(--panel);box-shadow:0 8px 24px #5b3c8b0b}
+.mf-payment-reminders-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.mf-payment-reminders-head h2{font-size:16px;margin:0}.mf-payment-reminders-head p{font-size:11px;color:var(--muted);margin:4px 0 0}
+.mf-reminder-count{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 8px;border-radius:99px;background:var(--soft-purple);color:var(--purple);font-size:11px;font-weight:850}
+.mf-reminder-list{display:grid;gap:8px}.mf-reminder-item{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid var(--line);border-radius:13px;background:var(--bg);min-width:0}
+.mf-reminder-mark{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#d69a38}.mf-reminder-item.overdue .mf-reminder-mark{background:#df5575}.mf-reminder-item.today .mf-reminder-mark{background:#d69a38}.mf-reminder-item.upcoming .mf-reminder-mark{background:#8b68d8}
+.mf-reminder-copy{flex:1;min-width:0;display:grid;gap:3px}.mf-reminder-copy b{font-size:12px;overflow-wrap:anywhere}.mf-reminder-copy small{font-size:10px;color:var(--muted);line-height:1.45}
+.mf-reminder-amount{font-size:11px;font-weight:850;white-space:nowrap}.mf-reminder-dismiss{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:9px;padding:6px 8px;font-size:10px;font-weight:750}
+.mf-reminder-empty{padding:13px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:11px;text-align:center}
+@media(max-width:520px){.mf-payment-reminders{padding:12px}.mf-reminder-item{gap:8px;padding:9px}.mf-reminder-amount{font-size:10px}.mf-reminder-dismiss{padding:6px}}
+</style>
 </head>
 <body>
 <div class="auth-gate" id="authGate" role="main" aria-label="My Finance sign in" hidden>
@@ -2808,6 +2820,7 @@ function update(){
   {title:'Data confidence',body:'Insights use recorded entries only. Forecasts and estimates are not presented as actual balances.'}
  ].map(x=>'<div class="mf-intelligence-item"><b>'+safe(x.title)+'</b>'+safe(x.body)+'</div>').join('');
  if($('mfHomeIntelligence'))$('mfHomeIntelligence').setAttribute('aria-live','polite');
+ renderPaymentReminders();
  renderCalendar();
  renderExtendedAnalytics();
  applyDashboardVisibility();
@@ -2839,6 +2852,23 @@ function monthEvents(){
  for(let day=1;day<=last;day++)all.push(...eventList(localDateKey(new Date(y,m,day))));
  return all.filter(e=>calendarFilter==='all'||e.kind===calendarFilter).sort((a,b)=>a.date.localeCompare(b.date)||a.sort-b.sort);
 }
+const reminderDismissKey='myFinancePaymentReminderDismissed:'+((localStorage.getItem('myFinanceActiveUser')||'guest'));
+function readDismissedReminders(){try{return JSON.parse(localStorage.getItem(reminderDismissKey)||'[]')}catch{return []}}
+function renderPaymentReminders(){
+ let host=$('mfPaymentReminderCenter');
+ if(!host){const calendar=$('mfFinancialCalendar');if(!calendar)return;host=document.createElement('section');host.id='mfPaymentReminderCenter';host.className='mf-payment-reminders';host.setAttribute('aria-labelledby','mfPaymentReminderTitle');calendar.parentNode.insertBefore(host,calendar)}
+ const now=new Date(),today=localDateKey(now),limit=localDateKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()+30)),dismissed=readDismissedReminders();
+ const entries=[];
+ (state.payments||[]).filter(p=>p.status!=='paid'&&p.dueDate).forEach((p,i)=>{const date=String(p.dueDate).slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>limit)return;const id='payment:'+String(p.id??p.title??i)+':'+date;entries.push({id,date,name:p.title||'Planned payment',amount:p.amount,kind:'Payment',detail:'Planned payment reminder'})});
+ (state.debts||[]).filter(d=>d.status!=='paid'&&Number(d.remaining??d.amount??0)>0&&d.dueDate).forEach((d,i)=>{const date=String(d.dueDate).slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>limit)return;const id='debt:'+String(d.id??d.person??i)+':'+date;entries.push({id,date,name:(d.person||'Debt / loan')+' repayment',amount:d.remaining??d.amount,kind:d.kind==='loan'?'Loan repayment':'Debt repayment',detail:'Review your repayment record'})});
+ (state.goals||[]).filter(g=>!g.purchaseCompletedAt&&(g.date||g.targetDate)).forEach((g,i)=>{const date=String(g.date||g.targetDate).slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>limit||Number(g.current||0)>=Number(g.target||Infinity))return;const id='goal:'+String(g.id??g.name??i)+':'+date;entries.push({id,date,name:(g.name||'Financial goal')+' deadline',amount:Math.max(0,Number(g.target||0)-Number(g.current||0)),kind:'Goal deadline',detail:'Goal is not yet at its target'})});
+ const rank={overdue:0,today:1,soon:2,upcoming:3};
+ const active=entries.filter(x=>!dismissed.includes(x.id)).map(x=>({...x,level:x.date<today?'overdue':x.date===today?'today':x.date<=localDateKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()+7))?'soon':'upcoming'})).sort((a,b)=>(rank[a.level]-rank[b.level])||a.date.localeCompare(b.date));
+ const shown=active.slice(0,8);
+ host.innerHTML='<div class="mf-payment-reminders-head"><div><h2 id="mfPaymentReminderTitle">Smart Payment Reminders</h2><p>Due dates from your saved payments, debts and goals · next 30 days</p></div><span class="mf-reminder-count" aria-label="'+active.length+' active reminders">'+active.length+'</span></div>'+
+ (shown.length?'<div class="mf-reminder-list">'+shown.map(x=>'<article class="mf-reminder-item '+x.level+'"><i class="mf-reminder-mark"></i><div class="mf-reminder-copy"><b>'+safe(x.name)+'</b><small>'+safe(x.kind)+' · '+safe(x.date)+' · '+(x.level==='overdue'?'Overdue':x.level==='today'?'Due today':x.level==='soon'?'Due within 7 days':'Coming up')+'</small></div><strong class="mf-reminder-amount">'+val(x.amount)+'</strong><button type="button" class="mf-reminder-dismiss" data-mf-dismiss-reminder="'+safe(x.id)+'" aria-label="Dismiss reminder for '+safe(x.name)+'">Dismiss</button></article>').join('')+'</div>':'<div class="mf-reminder-empty">No active reminders in the next 30 days. Your saved due dates will appear here.</div>')+
+ (active.length>8?'<p class="mf-reminder-empty">'+(active.length-8)+' more reminder(s) are available in your Financial Calendar.</p>':'');
+}
 function renderCalendar(){
  const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth(),first=new Date(y,m,1),offset=(first.getDay()+6)%7,start=new Date(y,m,1-offset);
  $('mfCalendarMonth').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
@@ -2855,6 +2885,7 @@ function renderCalendarEvents(){
  const events=eventList(selectedDate).filter(e=>calendarFilter==='all'||e.kind===calendarFilter);
  $('mfCalendarEvents').innerHTML='<b>'+safe(new Date(selectedDate+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+' · '+events.length+' event(s)</b>'+(events.length?'<div class="mf-calendar-agenda">'+events.map(e=>'<div class="mf-calendar-agenda-item"><i class="'+e.kind+'"></i><span><b>'+safe(e.name)+'</b><small>'+safe(e.detail)+'</small></span><strong>'+val(e.amount)+'</strong></div>').join('')+'</div>':'<p>No financial events recorded for this date.</p>');
 }
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mf-dismiss-reminder]');if(!b)return;const id=b.dataset.mfDismissReminder,items=readDismissedReminders();if(!items.includes(id)){items.push(id);localStorage.setItem(reminderDismissKey,JSON.stringify(items.slice(-500)))}renderPaymentReminders()});
 $('mfCalendarPrev').addEventListener('click',()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()-1,1);renderCalendar()});
 $('mfCalendarNext').addEventListener('click',()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,1);renderCalendar()});
 $('mfCalendarToday').addEventListener('click',()=>{const d=new Date();calendarCursor=new Date(d.getFullYear(),d.getMonth(),1);selectedDate=localDateKey(d);renderCalendar()});
