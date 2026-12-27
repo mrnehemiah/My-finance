@@ -1,9 +1,15 @@
 self.addEventListener('install',event=>{self.skipWaiting()});
 self.addEventListener('activate',event=>{event.waitUntil(self.clients.claim())});
 self.addEventListener('push',event=>{
- let data={title:'My Finance',body:'You have a new financial update.',url:'/?openNotifications=1'};
- try{if(event.data)data={...data,...event.data.json()}}catch(_){}
- event.waitUntil(self.registration.showNotification(data.title,{body:data.body,tag:data.tag||'my-finance-update',data:{url:data.url||'/?openNotifications=1'}}));
+ const fallback={title:'My Finance',body:'You have a new financial update.',url:'/?openNotifications=1'};
+ let payload={};
+ try{const raw=event.data?.text();if(raw){try{payload=JSON.parse(raw)}catch(_){payload={body:raw}}}}catch(_){}
+ const nested=payload&&typeof payload.notification==='object'&&payload.notification?{...payload,...payload.notification}:payload;
+ const title=String(nested.title||fallback.title).slice(0,120);
+ const body=String(nested.body||fallback.body).slice(0,500);
+ const tag=String(nested.tag||nested.id||'my-finance-update').slice(0,160);
+ const url=typeof nested.url==='string'&&nested.url.startsWith('/')?nested.url:fallback.url;
+ event.waitUntil(self.registration.showNotification(title,{body,tag,renotify:false,data:{url}}));
 });
 self.addEventListener('notificationclick',event=>{
  event.notification.close();
