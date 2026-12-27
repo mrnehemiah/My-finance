@@ -1622,7 +1622,7 @@ function showPage(id){
  if(!target||!target.classList.contains('page'))return false;
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p===target));
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
- const names={dashboard:"Good day. Here's your money.",transactions:"Activity",budgets:"Budgets",savings:"Savings goals",more:"More tools",reports:"Reports",insights:"Smart Suggestions",settings:"Settings",debts:"Debts & Loans",planned:"Planned Purchases",categories:"Categories",help:"Help & Support","financial-intelligence":"Financial Intelligence"};
+ const names={dashboard:"Good day. Here's your money.",transactions:"Activity",budgets:"Budgets",savings:"Savings goals",more:"More tools",reports:"Reports",insights:"Smart Suggestions",settings:"Settings",debts:"Debts & Loans",planned:"Planned Purchases",categories:"Categories",help:"Help & Support","financial-intelligence":"Financial Intelligence","data-studio":"Data Studio"};
  if(pageTitle)pageTitle.textContent=names[id]||"My Finance";
  try{
   if(id==='insights')renderSuggestions();
@@ -3458,6 +3458,7 @@ input,select,textarea{max-width:100%;min-width:0}
 <script src="./payment-plans-core.js" defer></script>
 <script src="./payment-plans.js" defer></script>
 <script src="./financial-intelligence.js" defer></script>
+<script src="./data-studio.js" defer></script>
 
 <style id="mfPlanPaymentModalStyles">
 .mf-plan-payment-overlay{position:fixed;inset:0;z-index:1450;display:none;place-items:center;padding:16px;background:#21112d99;backdrop-filter:blur(8px)}

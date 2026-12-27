@@ -10,6 +10,7 @@ on:
       - "index.html"
       - "payment-plans.js"
       - "financial-intelligence.js"
+      - "data-studio.js"
       - "payment-plans-core.js"
       - "notifications.js"
       - "tests/**"
@@ -19,6 +20,7 @@ on:
       - main
     paths:
       - "index.html"
+      - "data-studio.js"
       - "payment-plans.js"
       - "payment-plans-core.js"
       - "notifications.js"
@@ -37,6 +39,7 @@ jobs:
         run: |
           node --check payment-plans.js
           node --check financial-intelligence.js
+          node --check data-studio.js
           node --check payment-plans-core.js
           node --check notifications.js
       - name: Test payment plan calculations and page scripts
