@@ -1,0 +1,36 @@
+name: My Finance AI P1 Security Tests
+
+on:
+  pull_request:
+    paths:
+      - "cloudflare/my-finance-ai/**"
+      - "migrations/*ai_action*"
+      - "tests/my-finance-ai-security.test.mjs"
+      - ".github/workflows/my-finance-ai-security.yml"
+  push:
+    branches:
+      - main
+      - "security/p1-ai-worker-action-approval-v2"
+    paths:
+      - "cloudflare/my-finance-ai/**"
+      - "migrations/*ai_action*"
+      - "tests/my-finance-ai-security.test.mjs"
+      - ".github/workflows/my-finance-ai-security.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  security-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Worker syntax
+        run: node --experimental-default-type=module --check cloudflare/my-finance-ai/worker.js
+      - name: Run security regression tests
+        run: node --experimental-default-type=module --test tests/my-finance-ai-security.test.mjs

@@ -1,0 +1,162 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { webcrypto } from "node:crypto";
+import worker, {
+  verify,
+  readJsonLimited,
+  safeContext,
+  filterActionProposals,
+  chooseTool
+} from "../cloudflare/my-finance-ai/worker.js";
+
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
+
+const ISSUER = "https://ep-delicate-dust-bodukisl.neonauth.c-11.us-east-2.aws.neon.tech";
+const AUDIENCE = "my-finance-test";
+const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
+let keyPair;
+let publicJwk;
+
+async function signedToken(overrides = {}) {
+  if (!keyPair) {
+    keyPair = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
+    publicJwk = await crypto.subtle.exportKey("jwk", keyPair.publicKey);
+    publicJwk.kid = "mf-test-key";
+    publicJwk.use = "sig";
+    publicJwk.alg = "EdDSA";
+  }
+  const header = encode({ alg: "EdDSA", typ: "JWT", kid: "mf-test-key" });
+  const claims = encode({
+    iss: ISSUER,
+    sub: "test-user-123",
+    aud: AUDIENCE,
+    exp: Math.floor(Date.now() / 1000) + 300,
+    ...overrides
+  });
+  const signingInput = header + "." + claims;
+  const signature = await crypto.subtle.sign(
+    { name: "Ed25519" },
+    keyPair.privateKey,
+    new TextEncoder().encode(signingInput)
+  );
+  return signingInput + "." + Buffer.from(signature).toString("base64url");
+}
+
+test("JWT verification accepts a correctly signed token with the configured audience", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ keys: [publicJwk] }), {
+    status: 200,
+    headers: { "Content-Type": "application/json" }
+  });
+  try {
+    const claims = await verify(await signedToken(), AUDIENCE);
+    assert.equal(claims.sub, "test-user-123");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("JWT verification rejects missing or mismatched audience before key lookup", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error("JWKS must not be requested for rejected claims"); };
+  try {
+    const token = await signedToken();
+    assert.equal(await verify(token, ""), null);
+    assert.equal(await verify(token, "another-audience"), null);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("JWT verification rejects expired, wrong-issuer and malformed claims", async () => {
+  assert.equal(await verify(await signedToken({ exp: 1 }), AUDIENCE), null);
+  assert.equal(await verify(await signedToken({ iss: "https://attacker.invalid" }), AUDIENCE), null);
+  assert.equal(await verify("not.a.jwt", AUDIENCE), null);
+  assert.equal(await verify(await signedToken({ sub: "" }), AUDIENCE), null);
+});
+
+test("request JSON size limit catches streamed bodies without Content-Length", async () => {
+  const body = text => new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode(text));
+      controller.close();
+    }
+  });
+  const request = text => ({ headers: new Headers(), body: body(text) });
+  assert.deepEqual(await readJsonLimited(request('{"ok":true}'), 32), { ok: true });
+  await assert.rejects(readJsonLimited(request('{"payload":"too large"}'), 8), /Request too large/);
+});
+
+test("AI proposal filtering permits only bounded scalar edits to allowlisted fields", () => {
+  const accepted = filterActionProposals([
+    { target: "transactions", recordId: "txn-1", field: "amount", oldValue: 100, newValue: 125, reason: "correction" },
+    { target: "settings", recordId: "settings", field: "currency", oldValue: "TZS", newValue: "USD" },
+    { target: "transactions", recordId: "txn-2", field: "owner_id", oldValue: "a", newValue: "b" },
+    { target: "budgets", recordId: "b".repeat(161), field: "limit", oldValue: 10, newValue: 20 },
+    { target: "debts", recordId: "debt-1", field: "amount", oldValue: 10, newValue: { "$gt": 0 } }
+  ]);
+  assert.equal(accepted.length, 1);
+  assert.equal(accepted[0].recordId, "txn-1");
+});
+
+test("context sanitization bounds untrusted collections and values", () => {
+  const context = safeContext({
+    currency: "TZS",
+    budgets: Array.from({ length: 60 }, (_, i) => ({ category: "c" + i, limit: i, spent: i })),
+    recentTransactions: Array.from({ length: 50 }, (_, i) => ({ date: "2026-01-01", amount: i }))
+  });
+  assert.equal(context.budgets.length, 50);
+  assert.equal(context.recentTransactions.length, 40);
+  assert.equal(context.currency, "TZS");
+});
+
+test("assistant routes greetings and general questions without forcing finance reports", () => {
+  assert.equal(chooseTool("Habari za asubuhi?", false), "general_conversation");
+  assert.equal(chooseTool("Who founded My Finance?", false), "app_help");
+});
+
+test("Worker rejects cross-origin requests and unauthenticated chat", async () => {
+  const crossOrigin = await worker.fetch(new Request("https://worker.test/chat", {
+    method: "POST",
+    headers: { Origin: "https://evil.invalid", Authorization: "Bearer invalid" },
+    body: JSON.stringify({ question: "hello" })
+  }), {});
+  assert.equal(crossOrigin.status, 403);
+
+  const unauthenticated = await worker.fetch(new Request("https://worker.test/chat", {
+    method: "POST",
+    headers: { Origin: "https://mrnehemiah.github.io", "Content-Type": "application/json" },
+    body: JSON.stringify({ question: "hello" })
+  }), {});
+  assert.equal(unauthenticated.status, 401);
+});
+
+test("Worker fails closed without rate-limit binding and returns 429 when user limit is exceeded", async () => {
+  const token = await signedToken();
+  const makeRequest = () => new Request("https://worker.test/chat", {
+    method: "POST",
+    headers: { Origin: "https://mrnehemiah.github.io", Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ question: "Habari?" })
+  });
+  const missingBinding = await worker.fetch(makeRequest(), { AUTH_AUDIENCE: AUDIENCE });
+  assert.equal(missingBinding.status, 503);
+
+  let limitedUser = "";
+  const overLimit = await worker.fetch(makeRequest(), {
+    AUTH_AUDIENCE: AUDIENCE,
+    AI_RATE_LIMIT: { limit: async ({ key }) => { limitedUser = key; return { success: false }; } }
+  });
+  assert.equal(overLimit.status, 429);
+  assert.equal(limitedUser, "test-user-123");
+});
+
+test("action approval migration enforces one allowlisted existing-record field edit", async () => {
+  const sql = await readFile(new URL("../migrations/20261227_harden_ai_action_proposals.sql", import.meta.url), "utf8");
+  assert.match(sql, /mf_ai_validate_workspace_edit/);
+  assert.match(sql, /v_changed_count=1/);
+  assert.match(sql, /v_old_len<>v_new_len/);
+  assert.match(sql, /Only one allowlisted field on one existing record may change/);
+  assert.match(sql, /p_expected_updated_at<>v_updated/);
+  assert.doesNotMatch(sql, /ALTER TABLE|CREATE TABLE|DROP TABLE/i);
+});
