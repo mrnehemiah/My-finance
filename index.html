@@ -1634,4 +1634,62 @@ window.mfCloseQuickModal=close;
 })();
 </script>
 <script src='./notifications.js' defer></script>
+
+<!-- My Finance adaptive bottom navigation behavior -->
+<style id="mfAdaptiveBottomNavStyles">
+@media(max-width:640px){
+  #mobileBottomNav{
+    transform:translate3d(0,0,0);
+    opacity:1;
+    visibility:visible;
+    transition:transform .24s cubic-bezier(.2,.75,.25,1),opacity .18s ease,visibility .24s ease;
+    will-change:transform,opacity;
+  }
+  #mobileBottomNav.is-scroll-hidden,
+  #mobileBottomNav.is-sidebar-open{
+    transform:translate3d(0,calc(100% + 24px),0);
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #mobileBottomNav{transition:none!important}
+}
+</style>
+<script id="mfAdaptiveBottomNavBehavior">
+(()=>{
+  const nav=document.getElementById('mobileBottomNav');
+  const sidebar=document.getElementById('mfSidebar');
+  if(!nav||!sidebar)return;
+  let idleTimer=0;
+  const sidebarOpen=()=>sidebar.classList.contains('is-open');
+  const setHidden=hidden=>{
+    const shouldHide=hidden||sidebarOpen();
+    nav.classList.toggle('is-scroll-hidden',shouldHide&&!sidebarOpen());
+    nav.classList.toggle('is-sidebar-open',sidebarOpen());
+    nav.setAttribute('aria-hidden',String(shouldHide));
+    nav.inert=shouldHide;
+  };
+  const onScroll=()=>{
+    if(sidebarOpen()){setHidden(true);return;}
+    setHidden(true);
+    window.clearTimeout(idleTimer);
+    idleTimer=window.setTimeout(()=>setHidden(false),180);
+  };
+  document.addEventListener('scroll',onScroll,{passive:true,capture:true});
+  const sidebarObserver=new MutationObserver(()=>{
+    if(sidebarOpen()){
+      window.clearTimeout(idleTimer);
+      setHidden(true);
+    }else{
+      setHidden(false);
+    }
+  });
+  sidebarObserver.observe(sidebar,{attributes:true,attributeFilter:['class']});
+  setHidden(sidebarOpen());
+  window.addEventListener('pagehide',()=>window.clearTimeout(idleTimer),{once:true});
+})();
+</script>
+
 </body></html>
