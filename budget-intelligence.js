@@ -101,6 +101,8 @@
         const used=spentFor(b.category,p),cap=Number(b.limit||0)+Number(b.carryForwardAmount||0),pct=cap?used/cap*100:0;
         return '<div class="bi-row"><div style="flex:1;min-width:0"><b>'+safe(b.category)+'</b><div class="bi-muted">'+money(used)+' / '+money(cap)+' · '+Math.round(pct)+'%</div><div class="bi-bar"><span style="width:'+Math.min(100,pct)+'%;background:'+(pct>100?'#d94878':pct>=90?'#d18b28':'')+'"></span></div></div><span class="bi-tag">'+(pct>100?'Over':pct>=100?'100%':pct>=90?'90%':pct>=70?'70%':'On track')+'</span></div>';
       }).join(''):'<p class="bi-muted">Hakuna bajeti kwa kipindi hiki bado.</p>';
+      const alerts=items.map(b=>({b,pct:(Number(b.limit||0)+Number(b.carryForwardAmount||0))?spentFor(b.category,p)/(Number(b.limit||0)+Number(b.carryForwardAmount||0))*100:0})).filter(x=>x.pct>=70);
+      const alertBox=$('budgetAlerts');if(alertBox)alertBox.innerHTML=alerts.length?alerts.map(x=>'<div class="budget-alert-row"><span class="budget-alert-dot">!</span><span><b>'+safe(x.b.category)+'</b><small>'+(x.pct>100?'Budget exceeded · ':x.pct>=100?'Budget limit reached · ':x.pct>=90?'High alert · ':'Early warning · ')+Math.round(x.pct)+'% used</small></span></div>').join(''):'<p class="muted">Hakuna tahadhari kwa sasa. Bajeti zako ziko ndani ya viwango.</p>';
     };
     const previousRange = p => {const now=new Date(),r=rangeFor(p,now),start=new Date(r.from+'T00:00:00');let prevAnchor;
       if(p==='daily')prevAnchor=addDays(start,-1);
@@ -122,7 +124,7 @@
       $('biCalendarTitle').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
       const heads=['M','T','W','T','F','S','S'].map(x=>'<div class="bi-day" style="font-weight:800;background:transparent">'+x+'</div>').join('');
       let cells='';for(let i=0;i<offset;i++)cells+='<div class="bi-day" style="opacity:.2"></div>';
-      const dailyCap=currentBudgets().reduce((n,b)=>n+Number(b.limit||0),0)/Math.max(1,Number(period()==='monthly'?last.getDate():period()==='weekly'?7:1));
+      const budgetRange=rangeFor(period()),periodDays=Math.max(1,Math.round((new Date(budgetRange.to+'T00:00:00')-new Date(budgetRange.from+'T00:00:00'))/86400000)+1),dailyCap=currentBudgets().reduce((n,b)=>n+Number(b.limit||0)+Number(b.carryForwardAmount||0),0)/periodDays;
       for(let day=1;day<=last.getDate();day++){
         const date=dateKey(new Date(calendarYear,calendarMonth,day)),used=expenses().filter(t=>t.date===date).reduce((n,t)=>n+Number(t.amount||0),0);
         const pct=dailyCap?used/dailyCap*100:0,cls=used===0?'':pct>100?'over':pct>=70?'warn':'good';
@@ -134,7 +136,8 @@
       const tx=expenses(),by={};tx.forEach(t=>{by[t.category||'Other']=(by[t.category||'Other']||0)+Number(t.amount||0)});
       const ranked=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3);
       const budgets=currentBudgets(),alerts=budgets.map(b=>({b,pct:Number(b.limit)?spentFor(b.category,period())/Number(b.limit)*100:0})).filter(x=>x.pct>=70);
-      $('biAiInsights').innerHTML=tx.length?'<b>Insights from your recorded expenses</b><p>'+ranked.map(([name,value])=>safe(name)+': '+money(value)).join(' · ')+'</p><p>'+ (alerts.length?alerts.map(x=>safe(x.b.category)+' is at '+Math.round(x.pct)+'% of its limit').join('. '):'No category has reached the 70% alert threshold in this period.')+'</p><p class="bi-muted">These are data-based insights, not an automatic change to your plan.</p>':'Ongeza rekodi za matumizi ili AI iweze kujifunza mwenendo wako. Hakuna takwimu za mfano zitakazoonyeshwa kama zako.';
+      const r=rangeFor(period()),allDays=Math.max(1,Math.round((new Date(r.to+'T00:00:00')-new Date(r.from+'T00:00:00'))/86400000)+1),elapsed=Math.max(1,Math.min(allDays,Math.round((new Date(today()+'T00:00:00')-new Date(r.from+'T00:00:00'))/86400000)+1)),used=tx.filter(t=>t.date>=r.from&&t.date<=today()).reduce((n,t)=>n+Number(t.amount||0),0),forecast=used/elapsed*allDays;
+      $('biAiInsights').innerHTML=tx.length?'<b>Insights from your recorded expenses</b><p>'+ranked.map(([name,value])=>safe(name)+': '+money(value)).join(' · ')+'</p><p>'+ (alerts.length?alerts.map(x=>safe(x.b.category)+' is at '+Math.round(x.pct)+'% of its limit').join('. '):'No category has reached the 70% alert threshold in this period.')+'</p><p>Projected total spending for this period: <b>'+money(forecast)+'</b> (based on the current daily average).</p><p class="bi-muted">These are data-based insights, not an automatic change to your plan.</p>':'Ongeza rekodi za matumizi ili AI iweze kujifunza mwenendo wako. Hakuna takwimu za mfano zitakazoonyeshwa kama zako.';
     };
     const renderRecurring=()=>{
       const rows=Array.isArray(state().budgetRecurring)?state().budgetRecurring:[];
