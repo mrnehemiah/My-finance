@@ -814,7 +814,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
           <button type="button" data-mf-payment-filter="later" aria-pressed="false">Later</button>
         </div>
         <div class="dashboard-list" id="paymentPreview" aria-live="polite"></div>
-        <div class="mf-payment-foot"><small>Planned amounts are reminders, not completed expenses or real payments.</small><button class="mf-text-link" type="button" onclick="showPage('planned')">Manage plans →</button></div>
+        <div class="mf-payment-foot"><small>Planned amounts are reminders, not completed expenses or real payments.</small><button class="mf-text-link" type="button" onclick="showPage('payment-plans')">Manage plans →</button></div>
       </section>
     </div>
     <div class="home-health-grid">
@@ -1328,7 +1328,7 @@ function updateTransactionPreview(){const amount=Math.max(0,Number(document.getE
 function table(items){if(!items.length)return '<div class="empty">No transactions yet. Add your first one above.</div>';return `<table class="transactions"><thead><tr><th>DETAILS</th><th>DATE</th><th>AMOUNT</th></tr></thead><tbody>${items.map(t=>`<tr><td><b>${esc(t.note||t.category)}</b><div class="muted">${esc(t.category)} · ${t.type}</div></td><td>${t.date}</td><td class="amount ${t.type==='income'?'in':'out'}">${t.type==='income'?'+':'−'}${money(t.amount)}</td></tr>`).join('')}</tbody></table>`}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderAdvancedDashboard(){
- const debts=Array.isArray(state.debts)?state.debts:[],payments=state.payments||[];
+ const debts=Array.isArray(state.debts)?state.debts:[],payments=(state.payments||[]).filter(p=>p.type!=='purchase'&&p.type!=='plannedPurchase');
  const outstanding=d=>d.status!=='paid'?debtOutstanding(d):0;
  // Loan records created by the dedicated Loan form carry kind="loan" and
  // direction="owe". Classify them as loans before considering direction,
@@ -2179,7 +2179,7 @@ function refreshCategorySelects(){
 }
 function renderWorkspacePages(){
  refreshCategorySelects();
- const debts=state.debts||[],payments=state.payments||[];
+ const debts=state.debts||[],payments=(state.payments||[]).filter(p=>p.type==='purchase'||p.type==='plannedPurchase');
  const open=debts.filter(d=>d.status!=='paid'&&Number(d.remaining??d.amount??0)>0);
  const owed=open.filter(d=>d.direction==='owe').reduce((a,d)=>a+Number(d.remaining??d.amount??0),0),lent=open.filter(d=>d.direction==='lent').reduce((a,d)=>a+Number(d.remaining??d.amount??0),0);
  const owedEl=document.getElementById('debtsOwedTotal'),lentEl=document.getElementById('debtsLentTotal');if(owedEl)owedEl.textContent=money(owed);if(lentEl)lentEl.textContent=money(lent);
@@ -3415,4 +3415,6 @@ input,select,textarea{max-width:100%;min-width:0}
 }
 
 </style>
+<script src="./payment-plans-core.js" defer></script>
+<script src="./payment-plans.js" defer></script>
 </body></html>
