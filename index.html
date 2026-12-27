@@ -1328,11 +1328,17 @@ function updateTransactionPreview(){const amount=Math.max(0,Number(document.getE
 function table(items){if(!items.length)return '<div class="empty">No transactions yet. Add your first one above.</div>';return `<table class="transactions"><thead><tr><th>DETAILS</th><th>DATE</th><th>AMOUNT</th></tr></thead><tbody>${items.map(t=>`<tr><td><b>${esc(t.note||t.category)}</b><div class="muted">${esc(t.category)} · ${t.type}</div></td><td>${t.date}</td><td class="amount ${t.type==='income'?'in':'out'}">${t.type==='income'?'+':'−'}${money(t.amount)}</td></tr>`).join('')}</tbody></table>`}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderAdvancedDashboard(){
- const debts=state.debts||[],payments=state.payments||[];
- const owed=debts.filter(x=>x.direction==='owe'&&x.status!=='paid').reduce((s,x)=>s+debtOutstanding(x),0),lent=debts.filter(x=>x.direction==='lent'&&x.status!=='paid').reduce((s,x)=>s+debtOutstanding(x),0);
+ const debts=Array.isArray(state.debts)?state.debts:[],payments=state.payments||[];
+ const outstanding=d=>d.status!=='paid'?debtOutstanding(d):0;
+ // Loan records created by the dedicated Loan form carry kind="loan" and
+ // direction="owe". Classify them as loans before considering direction,
+ // otherwise borrowed money is incorrectly included in the Debt total.
+ const isLoan=d=>d.kind==='loan'||d.direction==='lent'||d.direction==='borrowed';
+ const owed=debts.filter(d=>!isLoan(d)&&d.direction==='owe').reduce((s,d)=>s+outstanding(d),0);
+ const lent=debts.filter(isLoan).reduce((s,d)=>s+outstanding(d),0);
  debtOwedTotal.textContent=money(owed);debtLentTotal.textContent=money(lent);
- const activeDebts=debts.filter(d=>d.status!=='paid'&&debtOutstanding(d)>0);
- debtPreview.innerHTML=activeDebts.length?activeDebts.slice(0,4).map(d=>'<div class="dashboard-item"><span class="dashboard-icon">'+mfIcon(d.direction==='owe'?'arrowUp':'arrowDown',19)+'</span><span class="dashboard-item-main"><b>'+esc(d.person||'Debt / loan')+'</b><small>'+(d.direction==='owe'?'Debt':'Loan')+' · '+esc(d.dueDate||'No due date')+'</small></span><span class="dashboard-item-value">'+money(debtOutstanding(d))+'</span></div>').join(''):'<div class="dashboard-empty">No outstanding debts or loans recorded.</div>';
+ const activeDebts=debts.filter(d=>outstanding(d)>0);
+ debtPreview.innerHTML=activeDebts.length?activeDebts.slice(0,4).map(d=>{const loan=isLoan(d);return '<div class="dashboard-item"><span class="dashboard-icon">'+mfIcon(loan?'arrowDown':'arrowUp',19)+'</span><span class="dashboard-item-main"><b>'+esc(d.person||'Debt / loan')+'</b><small>'+(loan?'Loan':'Debt')+' · '+esc(d.dueDate||'No due date')+'</small></span><span class="dashboard-item-value">'+money(debtOutstanding(d))+'</span></div>'}).join(''):'<div class="dashboard-empty">No outstanding debts or loans recorded.</div>';
  const todayDate=new Date(),todayKey=[todayDate.getFullYear(),String(todayDate.getMonth()+1).padStart(2,'0'),String(todayDate.getDate()).padStart(2,'0')].join('-'),soonDate=new Date(todayDate);soonDate.setDate(soonDate.getDate()+7);const soonKey=[soonDate.getFullYear(),String(soonDate.getMonth()+1).padStart(2,'0'),String(soonDate.getDate()).padStart(2,'0')].join('-');
  const upcoming=payments.filter(p=>p.status!=='paid').map(p=>{const due=String(p.dueDate||'').slice(0,10),validDue=/^\d{4}-\d{2}-\d{2}$/.test(due),days=validDue?Math.round((new Date(due+'T00:00:00')-new Date(todayKey+'T00:00:00'))/86400000):null;return {...p,_due:validDue?due:'',_days:days,_state:!validDue?'unscheduled':days<0?'overdue':days===0?'today':days<=7?'soon':'later'};}).sort((a,b)=>{const rank={overdue:0,today:1,soon:2,later:3,unscheduled:4};return rank[a._state]-rank[b._state]||(a._due||'9999-12-31').localeCompare(b._due||'9999-12-31');});
  const total=upcoming.reduce((n,p)=>n+Math.max(0,Number(p.amount)||0),0),overdue=upcoming.filter(p=>p._state==='overdue'),soon=upcoming.filter(p=>['today','soon'].includes(p._state));
