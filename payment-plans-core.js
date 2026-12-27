@@ -31,7 +31,7 @@
     return {valid:true,amount:value,error:""};
   }
   function addInterval(dateString,count,unit){
-    const match=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(dateString||""));
+    const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateString||""));
     const rawCount=Number(count),n=Math.floor(rawCount);
     if(!match||!Number.isFinite(rawCount)||n<1||n>10000)return null;
     const year=Number(match[1]),month=Number(match[2])-1,day=Number(match[3]);
