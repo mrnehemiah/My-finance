@@ -2083,6 +2083,7 @@ document.getElementById("signOutBtn").addEventListener("click",async()=>{
   const button=document.getElementById("signOutBtn");
   button.disabled=true;
   try {
+    if(typeof window.myFinanceBeforeSignOut==="function")await window.myFinanceBeforeSignOut();
     await authClient.signOut();
     localStorage.removeItem("myFinanceActiveUser");
     location.reload();
