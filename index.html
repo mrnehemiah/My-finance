@@ -496,6 +496,25 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media(max-width:640px){#debts .mf-debt-hero{padding:18px;border-radius:20px}#debts .mf-debt-total strong{font-size:26px}#debts .mf-debt-insight-grid{grid-template-columns:1fr}.mf-debt-data-grid{grid-template-columns:1fr 1fr}}
 </style>
   <link rel="stylesheet" href="./ai-experience.css">
+<style id="mfHomeBalanceWorkspaceStyles">
+.mf-balance-3d{position:relative;isolation:isolate;transform-style:preserve-3d;transition:transform .22s ease,box-shadow .22s ease;will-change:transform}
+.mf-balance-3d:before{content:"";position:absolute;inset:1px;border:1px solid #ffffff55;border-radius:inherit;pointer-events:none;transform:translateZ(2px)}
+.mf-balance-subgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:20px 0 13px;position:relative;z-index:1}
+.mf-balance-subcard{min-width:0;padding:13px 14px;border:1px solid #ffffff55;border-radius:15px;background:#ffffff20;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transform:translateZ(16px)}
+.mf-balance-subcard span,.mf-balance-subcard small{display:block;color:#fffD;font-size:9px;font-weight:800;letter-spacing:.09em}
+.mf-balance-subcard b{display:block;color:#fff;font-size:clamp(16px,2.3vw,21px);letter-spacing:-.5px;margin:6px 0 3px;overflow-wrap:anywhere}
+.mf-balance-subcard small{font-size:9px;font-weight:500;letter-spacing:0;line-height:1.4}
+.mf-balance-expand{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;width:100%;padding:11px 0 0;margin-top:10px;border-top:1px solid #ffffff55;background:transparent;color:#fff;font-size:11px;font-weight:800;text-align:left}
+.mf-balance-expand span{font-size:18px;transition:transform .2s}
+.mf-balance-3d.is-expanded .mf-balance-expand span{transform:rotate(180deg)}
+.mf-balance-details{position:relative;z-index:1;display:grid;gap:9px;padding:13px;margin-top:12px;border:1px solid #ffffff55;border-radius:14px;background:#351b4c35;transform:translateZ(8px)}
+.mf-balance-details[hidden]{display:none}
+.mf-balance-details>div{display:flex;justify-content:space-between;gap:12px;font-size:10px;color:#fffE}
+.mf-balance-details>div b{text-align:right;font-size:11px;color:#fff}
+.mf-balance-details p{margin:3px 0 0;padding-top:9px;border-top:1px solid #ffffff45;color:#fffD;font-size:10px;line-height:1.55}
+@media(max-width:520px){.mf-balance-subgrid{gap:8px}.mf-balance-subcard{padding:11px 9px;border-radius:12px}.mf-balance-subcard span{font-size:8px}.mf-balance-subcard b{font-size:16px}.mf-balance-subcard small{font-size:8px}.mf-balance-details{padding:11px}.mf-balance-details>div{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.mf-balance-3d,.mf-balance-expand span{transition:none!important}.mf-balance-3d{transform:none!important}}
+</style>
 </head>
 <body>
 <div class="auth-gate" id="authGate" role="main" aria-label="My Finance sign in" hidden>
@@ -574,11 +593,22 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <div class="mf-home-identity"><div class="mf-brand-line"><span class="mf-brand-symbol">M</span><strong>My Finance</strong></div><div class="mf-eyebrow">YOUR PERSONAL FINANCE</div><h2 id="welcomeHeading">Your money at a glance</h2><p>Everything important about your finances, in one place.</p></div>
       <span class="mf-profile-mark" id="homeProfileAvatar" aria-label="My Finance profile">MF</span>
     </div>
-    <section class="mf-balance-card" aria-label="Total balance">
-      <div class="mf-balance-top"><span>TOTAL BALANCE</span><span class="mf-balance-orb" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg></span></div>
+    <section class="mf-balance-card mf-balance-3d" id="mfBalanceCard" aria-label="Financial balances">
+      <div class="mf-balance-top"><span>MAIN BALANCE</span><span class="mf-balance-orb" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg></span></div>
       <div class="mf-balance-value" id="balance">TZS 0</div>
-      <div class="mf-balance-caption">Your money at a glance</div>
+      <div class="mf-balance-caption">Income recorded minus expenses recorded</div>
+      <div class="mf-balance-subgrid">
+        <div class="mf-balance-subcard"><span>AVAILABLE BALANCE</span><b id="mfAvailableBalance">TZS 0</b><small id="mfAvailableNote">No reserved amount recorded</small></div>
+        <div class="mf-balance-subcard"><span>NET POSITION</span><b id="mfNetPosition">TZS 0</b><small>After outstanding debts and loans</small></div>
+      </div>
       <div class="mf-balance-foot"><div><span>Income</span><b id="income">TZS 0</b></div><i></i><div><span>Expenses</span><b id="expenses">TZS 0</b></div></div>
+      <button class="mf-balance-expand" id="mfBalanceExpand" type="button" aria-expanded="false" aria-controls="mfBalanceDetails">View balance breakdown <span aria-hidden="true">⌄</span></button>
+      <div class="mf-balance-details" id="mfBalanceDetails" hidden>
+        <div><span>Main balance calculation</span><b id="mfBalanceFormula">Income − Expenses</b></div>
+        <div><span>Outstanding loans lent (receivable)</span><b id="mfBalanceReceivables">TZS 0</b></div>
+        <div><span>Outstanding debts to repay</span><b id="mfBalanceLiabilities">TZS 0</b></div>
+        <p>Planned payments are not deducted from available balance unless your records explicitly mark money as reserved. Savings and planned purchases are not added again to the main balance.</p>
+      </div>
       <span class="mf-balance-glow" aria-hidden="true"></span>
     </section>
     <section class="mf-section mf-summary-section">
@@ -2513,6 +2543,53 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-debt-repay],[da
 const original=window.renderWorkspacePages;if(typeof original==='function'&&!window.__mfDebtRenderWrapped){window.__mfDebtRenderWrapped=true;window.renderWorkspacePages=function(){const out=original.apply(this,arguments);render();return out}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
 
+})();
+</script>
+<script id="mfHomeBalanceWorkspaceRuntime">
+(()=>{'use strict';
+const card=document.getElementById('mfBalanceCard');
+if(!card)return;
+const expand=document.getElementById('mfBalanceExpand'),details=document.getElementById('mfBalanceDetails');
+expand?.addEventListener('click',()=>{
+ const open=expand.getAttribute('aria-expanded')!=='true';
+ expand.setAttribute('aria-expanded',String(open));details.hidden=!open;
+ card.classList.toggle('is-expanded',open);
+ expand.innerHTML=open?'Hide balance breakdown <span aria-hidden="true">⌃</span>':'View balance breakdown <span aria-hidden="true">⌄</span>';
+});
+if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+ card.addEventListener('pointermove',event=>{
+  if(event.pointerType==='touch')return;
+  const rect=card.getBoundingClientRect(),x=(event.clientX-rect.left)/rect.width-.5,y=(event.clientY-rect.top)/rect.height-.5;
+  card.style.transform='perspective(1100px) rotateX('+(-y*3.5)+'deg) rotateY('+(x*4.5)+'deg) translateY(-2px)';
+ });
+ card.addEventListener('pointerleave',()=>{card.style.transform='';});
+}
+function update(){
+ if(!Array.isArray(window.state?.transactions))return;
+ const tx=window.state.transactions;
+ const income=tx.filter(x=>x.type==='income').reduce((n,x)=>n+Number(x.amount||0),0);
+ const expenses=tx.filter(x=>x.type==='expense').reduce((n,x)=>n+Number(x.amount||0),0);
+ const main=income-expenses;
+ const debts=Array.isArray(window.state.debts)?window.state.debts:[];
+ const outstanding=d=>Math.max(0,Number(d.remaining??(Number(d.amount||0)-Number(d.repaid||0))));
+ const receivables=debts.filter(d=>d.direction==='lent'&&d.status!=='paid').reduce((n,d)=>n+outstanding(d),0);
+ const liabilities=debts.filter(d=>(d.direction==='owe'||d.direction==='borrowed')&&d.status!=='paid').reduce((n,d)=>n+outstanding(d),0);
+ const currency=window.state.currency||'TZS';
+ const fmt=n=>new Intl.NumberFormat(undefined,{style:'currency',currency,maximumFractionDigits:2}).format(Number(n||0));
+ document.getElementById('mfAvailableBalance').textContent=fmt(main);
+ document.getElementById('mfNetPosition').textContent=fmt(main+receivables-liabilities);
+ document.getElementById('mfBalanceReceivables').textContent=fmt(receivables);
+ document.getElementById('mfBalanceLiabilities').textContent=fmt(liabilities);
+ document.getElementById('mfBalanceFormula').textContent=fmt(income)+' − '+fmt(expenses)+' = '+fmt(main);
+ document.getElementById('mfAvailableNote').textContent='No separately reserved funds recorded';
+}
+const original=window.render;
+if(typeof original==='function'&&!original.__mfBalanceWorkspaceWrapped){
+ const wrapped=function(){const result=original.apply(this,arguments);update();return result};
+ wrapped.__mfBalanceWorkspaceWrapped=true;window.render=wrapped;
+}
+update();
+window.addEventListener('myfinance:cloud-loaded',update);
 })();
 </script>
 </body></html>
