@@ -39,7 +39,6 @@ function init(api){
   const nav=document.querySelector(".mf-side-nav");
   if(nav&&!nav.querySelector('[data-page="payment-plans"]')){
    nav.insertAdjacentHTML("beforeend",'<button type="button" data-page="payment-plans" aria-label="Plan for Payment"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17M8 14h3m2 0h3"/></svg></span><span class="nav-label">Plan Payment</span></button>');
-   nav.querySelector('[data-page="payment-plans"]').addEventListener("click",()=>window.showPage("payment-plans"));
   }
   const more=$("more");
   if(more&&!$("ppMoreShortcut"))more.insertAdjacentHTML("beforeend",'<button class="more-feature-card" id="ppMoreShortcut" type="button"><span class="more-feature-icon">◷</span><b>Plan for Payment</b><small>Schedule bills and track partial payments</small></button>');
