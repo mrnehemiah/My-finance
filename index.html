@@ -1256,7 +1256,7 @@ const resetOtpInput=document.getElementById("resetOtp");
 const resetViews=["resetEmailStep","resetOtpStep","resetPasswordStep","resetSuccessStep"].map(id=>document.getElementById(id));
 let resetEmail="",verifiedResetOtp="";
 function showResetStep(index){
-  form.hidden=true;switchAuthRow.hidden=true;nameField.hidden=true;forgot.hidden=true;
+  form.hidden=true;switchAuthRow.hidden=true;forgot.hidden=true;
   resetViews.forEach((view,i)=>view.hidden=i!==index);
   const copy=[
     ["Reset your password","Enter the email linked to your My Finance account. We’ll send a one-time verification code."],
