@@ -140,20 +140,7 @@ function init(api){
   $("ppCalendarGrid").innerHTML=html;
   $("ppClearCalendar").hidden=!calendarSelected;
  };
- const renderActivity=()=>{
-  const page=$("transactions");if(!page)return;
-  let panel=$("mfPaymentPlanActivity");
-  if(!panel){
-   panel=document.createElement("section");panel.className="panel";panel.id="mfPaymentPlanActivity";
-   panel.innerHTML='<div class="panel-head"><div><h2>Payments made outside My Finance</h2><div class="muted">Completed payment records that did not affect Main Balance.</div></div><span class="workspace-tag">Payment plans</span></div><div id="ppExternalActivity"></div>';
-   const activityPanel=page.querySelector(".activity-panel");if(activityPanel)activityPanel.insertAdjacentElement("afterend",panel);else page.appendChild(panel);
-  }
-  const external=[];
-  plans().forEach(plan=>(Array.isArray(plan.paymentRecords)?plan.paymentRecords:[]).filter(record=>record.source!=="main").forEach(record=>external.push({plan,record})));
-  external.sort((a,b)=>String(b.record.date||"").localeCompare(String(a.record.date||"")));
-  $("ppExternalActivity").innerHTML=external.length?external.map(({plan,record})=>'<div class="pp-activity-row"><span><b>'+escape(plan.title)+'</b><br><small class="muted">'+escape(record.date||"")+' · '+escape(record.method||"Payment")+(record.reference?" · "+escape(record.reference):"")+'</small></span><b>'+money(record.amount)+'</b></div>').join(""):'<div class="pp-empty">No outside payments recorded yet. These payments will appear here without changing Main Balance.</div>';
- };
- const render=()=>{if(!ready)return;renderStats();renderList();renderCalendar();renderActivity();};
+ const render=()=>{if(!ready)return;renderStats();renderList();renderCalendar();};
  const createNextOccurrence=plan=>{
   if((plan.recurrence||"none")==="none"||plan.nextOccurrenceCreated||!plan.dueDate)return;
   const nextDate=core.nextDueDate(plan);
