@@ -556,7 +556,21 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media(max-width:900px){.mf-analytics-grid{grid-template-columns:1fr 1fr}.mf-analytics-grid>section:last-child{grid-column:1/-1}}
 @media(max-width:560px){.mf-analytics-grid{grid-template-columns:1fr}.mf-analytics-grid>section:last-child{grid-column:auto}}
 </style>
-</head>
+<style id="mfDashboardPersonalizationStyles">
+.mf-workspace-summary-grid .mf-tile-shell{min-width:0;position:relative;display:flex;flex-direction:column}
+.mf-workspace-summary-grid .mf-tile-shell[hidden],.mf-workspace-summary-grid .mf-tile-shell:has(.mf-workspace-tile[hidden]){display:none!important}
+.mf-workspace-summary-grid .mf-tile-shell .mf-workspace-tile{width:100%;height:100%;min-height:100px}
+.mf-workspace-summary-grid .mf-tile-tools{display:none;gap:5px;align-items:center;justify-content:flex-end;padding:5px 2px 0}
+.mf-workspace-summary-grid.mf-customizing .mf-tile-tools{display:flex}
+.mf-workspace-summary-grid .mf-tile-tools button{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:5px 8px;font-size:10px;font-weight:700}
+.mf-workspace-summary-grid .mf-tile-shell.mf-dragging{opacity:.45;outline:2px dashed var(--purple);outline-offset:3px}
+.mf-workspace-summary-grid .mf-tile-shell.mf-drop-target{outline:2px solid var(--pink);outline-offset:2px}
+.mf-workspace-summary-grid .mf-tile-shell[data-size="wide"]{grid-column:span 2}
+.mf-workspace-summary-grid .mf-tile-shell[data-size="compact"] .mf-workspace-tile{min-height:76px;padding:10px}
+.mf-workspace-summary-grid .mf-tile-shell[data-size="compact"] .mf-workspace-tile b{font-size:15px}
+@media(max-width:520px){.mf-workspace-summary-grid .mf-tile-shell[data-size="wide"]{grid-column:span 2}}
+@media(prefers-reduced-motion:reduce){.mf-workspace-summary-grid .mf-tile-shell,.mf-workspace-summary-grid .mf-workspace-tile{transition:none!important}}
+</style></head>
 <body>
 <div class="auth-gate" id="authGate" role="main" aria-label="My Finance sign in" hidden>
   <div class="auth-card">
@@ -2728,4 +2742,48 @@ input.addEventListener('input',()=>{send.disabled=!input.value.trim()});
 form.addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value)return;const welcome=document.getElementById('mfAiWelcome');welcome?.remove();const bubble=document.createElement('div');bubble.textContent=value;bubble.style.cssText='align-self:flex-end;max-width:min(82%,620px);padding:12px 15px;border-radius:17px 17px 5px 17px;background:linear-gradient(120deg,#e83e9b,#7438c8);color:white;white-space:pre-wrap;overflow-wrap:anywhere';document.getElementById('mfAiMessages').appendChild(bubble);input.value='';send.disabled=true;});
 })();
 </script>
-</body></html>
+<script id="mfDashboardPersonalizationRuntime">
+(()=>{'use strict';
+const grid=document.querySelector('.mf-workspace-summary-grid');
+const tools=document.getElementById('mfCustomizeTools');
+const toggle=document.getElementById('mfCustomizeToggle');
+if(!grid||!tools||!toggle)return;
+const user=localStorage.getItem('myFinanceActiveUser')||'guest';
+const key='myFinanceDashboardLayout:'+user;
+const read=()=>{try{const v=JSON.parse(localStorage.getItem(key)||'{}');return v&&typeof v==='object'?v:{}}catch{return {}}};
+const save=v=>{try{localStorage.setItem(key,JSON.stringify(v))}catch{}};
+let layout=read(),dragged=null;
+const shells=()=>Array.from(grid.querySelectorAll('.mf-tile-shell'));
+function persistOrder(){layout.order=shells().map(x=>x.dataset.tileKey);save(layout)}
+function applyLayout(){
+ const all=shells(),byKey=new Map(all.map(x=>[x.dataset.tileKey,x]));
+ (layout.order||[]).forEach(k=>{const el=byKey.get(k);if(el)grid.appendChild(el)});
+ all.forEach(el=>{const size=layout.sizes?.[el.dataset.tileKey];el.dataset.size=['compact','standard','wide'].includes(size)?size:'standard'});
+}
+function move(el,dir){const list=shells(),i=list.indexOf(el),target=list[i+dir];if(!target)return;if(dir<0)grid.insertBefore(el,target);else grid.insertBefore(target,el);persistOrder()}
+function cycleSize(el){layout.sizes=layout.sizes||{};const sizes=['standard','compact','wide'],next=sizes[(sizes.indexOf(el.dataset.size)+1)%sizes.length];layout.sizes[el.dataset.tileKey]=next;el.dataset.size=next;save(layout)}
+function enableCustomize(on){grid.classList.toggle('mf-customizing',on);shells().forEach(el=>{el.draggable=on;el.querySelectorAll('[data-mf-layout-action]').forEach(b=>b.tabIndex=on?0:-1)});}
+function setup(){
+ Array.from(grid.querySelectorAll('.mf-workspace-tile')).forEach(tile=>{
+  if(tile.parentElement.classList.contains('mf-tile-shell'))return;
+  const shell=document.createElement('div');shell.className='mf-tile-shell';shell.dataset.tileKey=tile.querySelector('span')?.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-')||String(shells().length);
+  tile.parentNode.insertBefore(shell,tile);shell.appendChild(tile);
+  const bar=document.createElement('div');bar.className='mf-tile-tools';
+  [['up','Move earlier'],['down','Move later'],['size','Change card size']].forEach(([action,label])=>{const b=document.createElement('button');b.type='button';b.textContent=action==='up'?'↑':action==='down'?'↓':'Size';b.title=label;b.setAttribute('aria-label',label);b.dataset.mfLayoutAction=action;bar.appendChild(b)});
+  shell.appendChild(bar);
+ });
+ applyLayout();
+}
+setup();
+const defaultOrder=shells().map(x=>x.dataset.tileKey);
+toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')==='true';enableCustomize(open)});
+tools.addEventListener('click',e=>{const b=e.target.closest('[data-mf-layout-action]');if(!b)return;const shell=b.closest('.mf-tile-shell');if(!shell)return;const action=b.dataset.mfLayoutAction;if(action==='up')move(shell,-1);if(action==='down')move(shell,1);if(action==='size')cycleSize(shell)});
+grid.addEventListener('dragstart',e=>{if(!grid.classList.contains('mf-customizing')){e.preventDefault();return}const shell=e.target.closest('.mf-tile-shell');if(!shell)return;dragged=shell;shell.classList.add('mf-dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',shell.dataset.tileKey)});
+grid.addEventListener('dragover',e=>{if(!dragged)return;e.preventDefault();const target=e.target.closest('.mf-tile-shell');shells().forEach(x=>x.classList.toggle('mf-drop-target',x===target&&x!==dragged));if(!target||target===dragged)return;const r=target.getBoundingClientRect(),after=(e.clientY-r.top)>r.height/2||((e.clientY-r.top)>0&&(e.clientX-r.left)>r.width/2);grid.insertBefore(dragged,after?target.nextSibling:target)});
+grid.addEventListener('drop',e=>{if(!dragged)return;e.preventDefault();persistOrder()});
+grid.addEventListener('dragend',()=>{if(dragged)dragged.classList.remove('mf-dragging');dragged=null;shells().forEach(x=>x.classList.remove('mf-drop-target'));persistOrder()});
+const reset=document.getElementById('mfResetDashboard');
+reset?.addEventListener('click',()=>{layout={};defaultOrder.forEach(k=>{const el=shells().find(x=>x.dataset.tileKey===k);if(el)grid.appendChild(el)});shells().forEach(x=>{x.dataset.size='standard'});save(layout)});
+window.addEventListener('myfinance:user-changed',()=>{layout=read();applyLayout()});
+})();
+</script></body></html>
