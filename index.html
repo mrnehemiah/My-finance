@@ -2896,6 +2896,21 @@ form.addEventListener('submit',async e=>{
 });
 })();
 </script>
+<script id="mfPaymentCenterControls">
+(()=>{'use strict';
+const root=document.getElementById('paymentPreview')?.closest('.mf-payment-center');
+if(!root)return;
+root.querySelector('.mf-payment-toolbar')?.addEventListener('click',event=>{
+ const button=event.target.closest('[data-mf-payment-filter]');
+ if(!button)return;
+ window.mfPaymentFilter=button.dataset.mfPaymentFilter||'all';
+ root.querySelectorAll('[data-mf-payment-filter]').forEach(item=>{
+  const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active));
+ });
+ if(typeof renderAdvancedDashboard==='function')renderAdvancedDashboard();
+});
+})();
+</script>
 <script id="mfDashboardPersonalizationRuntime">
 (()=>{'use strict';
 const grid=document.querySelector('.mf-workspace-summary-grid');
