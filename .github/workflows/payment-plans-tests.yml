@@ -20,6 +20,7 @@ on:
       - main
     paths:
       - "index.html"
+      - "data-studio.js"
       - "payment-plans.js"
       - "payment-plans-core.js"
       - "notifications.js"
