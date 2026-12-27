@@ -781,7 +781,22 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     </section>
     <div class="mf-two-column">
       <section class="panel mf-section dashboard-panel"><div class="mf-section-heading"><div><h2>Debts &amp; Loans</h2><p>Manage your debts and loans in one place</p></div><button class="mf-text-link" id="addDebtBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14m-7-7h14"/></svg> Add</button></div><div class="dashboard-mini-stats"><div class="dashboard-mini-stat"><small>Debt</small><b id="debtOwedTotal">TZS 0</b></div><div class="dashboard-mini-stat"><small>Loan</small><b id="debtLentTotal">TZS 0</b></div></div><div class="dashboard-list" id="debtPreview"></div></section>
-      <section class="panel mf-section dashboard-panel"><div class="mf-section-heading"><div><h2>Upcoming Payments</h2><p>Payments coming due</p></div><button class="mf-text-link" id="addPaymentBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14m-7-7h14"/></svg> Add</button></div><div class="dashboard-list" id="paymentPreview"></div></section>
+      <section class="panel mf-section dashboard-panel mf-payment-center">
+        <div class="mf-section-heading"><div><h2>Payment Intelligence Center</h2><p>Plan ahead and keep track of due dates</p></div><button class="mf-text-link" id="addPaymentBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14m-7-7h14"/></svg> Add</button></div>
+        <div class="mf-payment-stats" aria-live="polite">
+          <div><small>Outstanding plans</small><b id="mfPaymentOutstanding">TZS 0</b><span id="mfPaymentCount">0 unpaid items</span></div>
+          <div><small>Overdue</small><b id="mfPaymentOverdue">0</b><span>Need attention</span></div>
+          <div><small>Due in 7 days</small><b id="mfPaymentSoon">0</b><span>Upcoming items</span></div>
+        </div>
+        <div class="mf-payment-toolbar" role="group" aria-label="Filter planned payments">
+          <button type="button" class="active" data-mf-payment-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-mf-payment-filter="overdue" aria-pressed="false">Overdue</button>
+          <button type="button" data-mf-payment-filter="soon" aria-pressed="false">Next 7 days</button>
+          <button type="button" data-mf-payment-filter="later" aria-pressed="false">Later</button>
+        </div>
+        <div class="dashboard-list" id="paymentPreview" aria-live="polite"></div>
+        <div class="mf-payment-foot"><small>Planned amounts are reminders, not completed expenses or real payments.</small><button class="mf-text-link" type="button" onclick="showPage('planned')">Manage plans →</button></div>
+      </section>
     </div>
     <div class="home-health-grid">
       <section class="panel mf-section home-health-panel">
@@ -1271,8 +1286,12 @@ function renderAdvancedDashboard(){
  debtOwedTotal.textContent=money(owed);debtLentTotal.textContent=money(lent);
  debtPreview.innerHTML=debts.length?debts.slice(0,4).map(d=>'<div class="dashboard-item"><span class="dashboard-icon">'+mfIcon(d.direction==='owe'?'arrowUp':'arrowDown',19)+'</span><span class="dashboard-item-main"><b>'+esc(d.person)+'</b><small>'+(d.direction==='owe'?'Debt':'Loan')+' · '+esc(d.dueDate||'No due date')+'</small></span><span class="dashboard-item-value">'+money(d.remaining??d.amount)+'</span></div>').join(''):'<div class="dashboard-empty">No debts or loans recorded yet.</div>';
  const todayDate=new Date(),todayKey=[todayDate.getFullYear(),String(todayDate.getMonth()+1).padStart(2,'0'),String(todayDate.getDate()).padStart(2,'0')].join('-'),soonDate=new Date(todayDate);soonDate.setDate(soonDate.getDate()+7);const soonKey=[soonDate.getFullYear(),String(soonDate.getMonth()+1).padStart(2,'0'),String(soonDate.getDate()).padStart(2,'0')].join('-');
- const upcoming=payments.filter(p=>p.status!=='paid').sort((a,b)=>(a.dueDate||'9999-12-31').localeCompare(b.dueDate||'9999-12-31'));
- paymentPreview.innerHTML=upcoming.length?upcoming.slice(0,4).map(p=>{const due=p.dueDate||'',status=due&&due<todayKey?'Overdue':due===todayKey?'Due today':due&&due<=soonKey?'Due soon':p.status||'Upcoming';return '<div class="dashboard-item"><span class="dashboard-icon">'+mfIcon('clock',19)+'</span><span class="dashboard-item-main"><b>'+esc(p.title)+'</b><small>'+esc(due||'Date not set')+' · '+status+'</small></span><span class="dashboard-item-value">'+money(p.amount)+'</span></div>'}).join(''):'<div class="dashboard-empty">No upcoming payments. Add a planned payment or purchase.</div>';
+ const upcoming=payments.filter(p=>p.status!=='paid').map(p=>{const due=String(p.dueDate||''),days=due?Math.round((new Date(due+'T00:00:00')-new Date(todayKey+'T00:00:00'))/86400000):null;return {...p,_due:due,_days:days,_state:!due?'unscheduled':days<0?'overdue':days===0?'today':days<=7?'soon':'later'};}).sort((a,b)=>{const rank={overdue:0,today:1,soon:2,later:3,unscheduled:4};return rank[a._state]-rank[b._state]||(a._due||'9999-12-31').localeCompare(b._due||'9999-12-31');});
+ const total=upcoming.reduce((n,p)=>n+Math.max(0,Number(p.amount)||0),0),overdue=upcoming.filter(p=>p._state==='overdue'),soon=upcoming.filter(p=>['today','soon'].includes(p._state));
+ const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+ put('mfPaymentOutstanding',money(total));put('mfPaymentCount',upcoming.length+' unpaid item'+(upcoming.length===1?'':'s'));put('mfPaymentOverdue',String(overdue.length));put('mfPaymentSoon',String(soon.length));
+ const filter=window.mfPaymentFilter||'all',visible=upcoming.filter(p=>filter==='all'||(filter==='overdue'&&p._state==='overdue')||(filter==='soon'&&['today','soon'].includes(p._state))||(filter==='later'&&['later','unscheduled'].includes(p._state)));
+ paymentPreview.innerHTML=visible.length?visible.slice(0,5).map(p=>{const labels={overdue:'Overdue',today:'Due today',soon:'Due soon',later:'Scheduled',unscheduled:'Date not set'},tone=p._state==='overdue'?'mf-payment-danger':p._state==='today'?'mf-payment-today':'';return '<div class="dashboard-item"><span class="dashboard-icon">'+mfIcon('clock',19)+'</span><span class="dashboard-item-main"><b>'+esc(p.title||'Planned payment')+'</b><small>'+esc(p._due||'No due date')+' · <span class="'+tone+'">'+labels[p._state]+'</span></small></span><span class="dashboard-item-value">'+money(p.amount)+'</span></div>'}).join(''):'<div class="dashboard-empty">'+(upcoming.length?'No items in this filter.':'No unpaid planned payments. Add a plan when you need a reminder.')+'</div>';
  const now=new Date(),month=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),inc=state.transactions.filter(x=>x.type==='income'&&x.date.startsWith(month)).reduce((s,x)=>s+x.amount,0),exp=state.transactions.filter(x=>x.type==='expense'&&x.date.startsWith(month)).reduce((s,x)=>s+x.amount,0),net=inc-exp,rate=inc?Math.round(exp/inc*100):0;
  let insight=inc===0&&exp===0?'Add income and expense records to unlock your monthly financial insights.':inc===0?'You have expenses recorded this month but no income recorded yet.':net<0?'Your recorded spending is higher than your income this month. Review your budgets and upcoming payments.':rate>=80?'Most of this month’s recorded income has been spent. Check category budgets before making new purchases.':'Your recorded income is currently above expenses this month. Keep tracking your savings goals.';
  const homeIncome=document.getElementById('homeMonthIncome'),homeExpenses=document.getElementById('homeMonthExpenses');if(homeIncome)homeIncome.textContent=money(inc);if(homeExpenses)homeExpenses.textContent=money(exp);
@@ -2921,4 +2940,17 @@ const reset=document.getElementById('mfResetDashboard');
 reset?.addEventListener('click',()=>{layout={};defaultOrder.forEach(k=>{const el=shells().find(x=>x.dataset.tileKey===k);if(el)grid.appendChild(el)});shells().forEach(x=>{x.dataset.size='standard'});save(layout)});
 window.addEventListener('myfinance:user-changed',()=>{layout=read();applyLayout()});
 })();
-</script></body></html>
+</script><style>
+.mf-payment-center{min-width:0}
+.mf-payment-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.mf-payment-stats>div{min-width:0;padding:13px;border:1px solid var(--line,#eee5f2);border-radius:15px;background:var(--soft,#fbf7fc)}
+.mf-payment-stats small,.mf-payment-stats span{display:block;color:var(--muted,#777);font-size:11px}
+.mf-payment-stats b{display:block;margin:5px 0;font-size:clamp(15px,2.5vw,21px);overflow-wrap:anywhere}
+.mf-payment-toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.mf-payment-toolbar button{border:1px solid var(--line,#eadff0);border-radius:999px;padding:7px 11px;background:transparent;color:var(--ink);font:inherit;font-size:11px;cursor:pointer}
+.mf-payment-toolbar button.active{background:linear-gradient(110deg,#e83e9b,#7438c8);border-color:transparent;color:#fff}
+.mf-payment-danger{color:#c43d55;font-weight:700}.mf-payment-today{color:#a66a10;font-weight:700}
+.mf-payment-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.mf-payment-foot small{max-width:68%;color:var(--muted,#777);font-size:10px;line-height:1.5}
+@media(max-width:520px){.mf-payment-stats{gap:6px}.mf-payment-stats>div{padding:10px 8px}.mf-payment-stats small{font-size:10px}.mf-payment-foot{align-items:flex-start;flex-direction:column}.mf-payment-foot small{max-width:100%}}
+</style></body></html>
