@@ -1355,7 +1355,7 @@ function renderAdvancedDashboard(){
  const loanPayableEl=document.getElementById('debtLoanPayableTotal');
  if(loanPayableEl)loanPayableEl.textContent=money(loansPayable);
  const activeDebts=debts.filter(d=>outstanding(d)>0);
- debtPreview.innerHTML=activeDebts.length?activeDebts.slice(0,4).map(d=>{const loan=isLoan(d);return '<div class="dashboard-item"><span class="dashboard-icon">'+mfIcon(loan?'arrowDown':'arrowUp',19)+'</span><span class="dashboard-item-main"><b>'+esc(d.person||'Debt / loan')+'</b><small>'+(loan?'Loan':'Debt')+' · '+esc(d.dueDate||'No due date')+'</small></span><span class="dashboard-item-value">'+money(debtOutstanding(d))+'</span></div>'}).join(''):'<div class="dashboard-empty">No outstanding debts or loans recorded.</div>';
+ debtPreview.innerHTML=activeDebts.length?activeDebts.slice(0,4).map(d=>{const loan=d.kind==='loan'||d.direction==='lent'||d.direction==='borrowed';return '<div class="dashboard-item"><span class="dashboard-icon">'+mfIcon(loan?'arrowDown':'arrowUp',19)+'</span><span class="dashboard-item-main"><b>'+esc(d.person||'Debt / loan')+'</b><small>'+(loan?'Loan':'Debt')+' · '+esc(d.dueDate||'No due date')+'</small></span><span class="dashboard-item-value">'+money(debtOutstanding(d))+'</span></div>'}).join(''):'<div class="dashboard-empty">No outstanding debts or loans recorded.</div>';
  const todayDate=new Date(),todayKey=[todayDate.getFullYear(),String(todayDate.getMonth()+1).padStart(2,'0'),String(todayDate.getDate()).padStart(2,'0')].join('-'),soonDate=new Date(todayDate);soonDate.setDate(soonDate.getDate()+7);const soonKey=[soonDate.getFullYear(),String(soonDate.getMonth()+1).padStart(2,'0'),String(soonDate.getDate()).padStart(2,'0')].join('-');
  const upcoming=payments.filter(p=>p.status!=='paid').map(p=>{const due=String(p.dueDate||'').slice(0,10),validDue=/^\d{4}-\d{2}-\d{2}$/.test(due),days=validDue?Math.round((new Date(due+'T00:00:00')-new Date(todayKey+'T00:00:00'))/86400000):null;return {...p,_due:validDue?due:'',_days:days,_state:!validDue?'unscheduled':days<0?'overdue':days===0?'today':days<=7?'soon':'later'};}).sort((a,b)=>{const rank={overdue:0,today:1,soon:2,later:3,unscheduled:4};return rank[a._state]-rank[b._state]||(a._due||'9999-12-31').localeCompare(b._due||'9999-12-31');});
  const total=upcoming.reduce((n,p)=>n+Math.max(0,Number(p.remainingAmount??(Number(p.amount||0)-Number(p.paidAmount||0)))||0),0),overdue=upcoming.filter(p=>p._state==='overdue'),soon=upcoming.filter(p=>['today','soon'].includes(p._state));
@@ -3461,8 +3461,8 @@ input,select,textarea{max-width:100%;min-width:0}
 .mf-payment-dialog h2{margin:0 0 5px;font-size:19px}.mf-payment-dialog p{margin:0 0 15px;color:var(--muted);font-size:12px}
 .mf-payment-dialog .field{margin:12px 0}.mf-payment-dialog input,.mf-payment-dialog select{width:100%;min-height:45px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--ink)}
 .mf-payment-dialog .actions{display:flex;justify-content:flex-end;gap:9px;margin-top:17px}.mf-payment-dialog .actions button{padding:11px 16px;border-radius:11px;font-weight:750}.mf-payment-dialog .cancel{background:var(--soft-purple);color:var(--purple)}.mf-payment-dialog .save{background:linear-gradient(110deg,#e83e9b,#7438c8);color:#fff}
-.mf-debt-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:560px){.mf-debt-summary-grid{grid-template-columns:1fr}}
+.mf-two-column .dashboard-mini-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:560px){.mf-two-column .dashboard-mini-stats{grid-template-columns:1fr}}
 </style>
 <script id="mfPaymentRecordFixRuntime">
 (()=>{'use strict';
