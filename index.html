@@ -67,6 +67,7 @@ main{padding:32px clamp(18px,4vw,58px);max-width:1500px}
 .auth-message.show{display:block}
 .auth-foot{font-size:11px;text-align:center;color:var(--muted);margin:22px 0 0}
 .auth-gate[hidden]{display:none!important}
+.auth-password-wrap{display:flex;align-items:center;gap:8px}.auth-password-wrap input{flex:1;min-width:0}.auth-password-toggle{align-self:stretch;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:var(--soft-purple);color:var(--purple);font-size:12px;font-weight:800}.auth-remember{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;color:var(--muted)}.auth-remember input{width:16px;height:16px;accent-color:var(--purple)}.auth-reset-step[hidden]{display:none!important}.auth-reset-step{display:grid;gap:14px}.auth-reset-actions{justify-content:space-between}.auth-reset-success{text-align:center;padding-top:8px}.auth-reset-success h2{margin:8px 0;color:var(--ink);font-size:24px}.auth-reset-success p{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 8px}.auth-reset-success-icon{width:62px;height:62px;margin:0 auto;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#e83e9b,#7438c8);color:white;font-size:30px;font-weight:900;box-shadow:0 10px 24px #9b45b544}.auth-reset-step input{text-align:left}.auth-reset-step #resetOtp{text-align:center;letter-spacing:.42em;font-size:22px;font-weight:800}
 #signedInAs{align-self:center;color:var(--muted);font-size:12px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:520px){.auth-gate{padding:14px}.auth-card{border-radius:22px}.auth-brand{margin-bottom:27px}}
 
@@ -450,11 +451,29 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <form class="auth-form" id="authForm">
       <div class="field" id="nameField" hidden><label for="authName">Full name</label><input id="authName" type="text" autocomplete="name" maxlength="80" placeholder="Your name"></div>
       <div class="field"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="username" required placeholder="you@example.com"></div>
-      <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password"></div>
-      <div class="auth-meta"><span id="passwordHint">Use at least 8 characters.</span><button class="auth-link" type="button" id="forgotPassword">Forgot password?</button></div>
+      <div class="field"><label for="authPassword">Password</label><div class="auth-password-wrap"><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password"><button class="auth-password-toggle" id="toggleAuthPassword" type="button" aria-label="Show password" aria-pressed="false">Show</button></div></div>
+      <div class="auth-meta auth-login-options"><label class="auth-remember" for="rememberMe"><input id="rememberMe" type="checkbox" checked> <span>Remember me</span></label><button class="auth-link" type="button" id="forgotPassword">Forgot password?</button></div>
       <button class="auth-submit" id="authSubmit" type="submit">Sign in</button>
     </form>
-    <div class="auth-meta" style="justify-content:center;margin-top:20px"><span id="switchPrompt">New to My Finance?</span><button class="auth-link" type="button" id="switchAuth">Create account</button></div>
+    <section class="auth-reset-step" id="resetEmailStep" hidden>
+      <div class="field"><label for="resetEmail">Email address</label><input id="resetEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+      <button class="auth-submit" id="sendResetOtp" type="button">Send verification code</button>
+    </section>
+    <section class="auth-reset-step" id="resetOtpStep" hidden>
+      <div class="field"><label for="resetOtp">6-digit verification code</label><input id="resetOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"></div>
+      <button class="auth-submit" id="verifyResetOtp" type="button">Verify code</button>
+      <div class="auth-meta auth-reset-actions"><button class="auth-link" id="resendResetOtp" type="button">Resend code</button><button class="auth-link" id="editResetEmail" type="button">Change email</button></div>
+    </section>
+    <section class="auth-reset-step" id="resetPasswordStep" hidden>
+      <div class="field"><label for="newResetPassword">New password</label><input id="newResetPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"></div>
+      <div class="field"><label for="confirmResetPassword">Confirm new password</label><input id="confirmResetPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Enter it again"></div>
+      <button class="auth-submit" id="saveResetPassword" type="button">Save new password</button>
+    </section>
+    <section class="auth-reset-step auth-reset-success" id="resetSuccessStep" hidden>
+      <div class="auth-reset-success-icon" aria-hidden="true">✓</div><h2>Password updated</h2><p>Your password has been changed. Sign in with your new password.</p>
+      <button class="auth-submit" id="returnToLogin" type="button">Return to sign in</button>
+    </section>
+    <div class="auth-meta" id="switchAuthRow" style="justify-content:center;margin-top:20px"><span id="switchPrompt">New to My Finance?</span><button class="auth-link" type="button" id="switchAuth">Create account</button></div>
     <p class="auth-foot">Secure account access powered by Neon Auth.</p>
   </div>
 </div>
@@ -1233,6 +1252,29 @@ const switchAuth = document.getElementById("switchAuth");
 const switchPrompt = document.getElementById("switchPrompt");
 const forgot = document.getElementById("forgotPassword");
 let mode = "signin";
+const rememberMeInput=document.getElementById("rememberMe");
+const switchAuthRow=document.getElementById("switchAuthRow");
+const resetEmailInput=document.getElementById("resetEmail");
+const resetOtpInput=document.getElementById("resetOtp");
+const resetViews=["resetEmailStep","resetOtpStep","resetPasswordStep","resetSuccessStep"].map(id=>document.getElementById(id));
+let resetEmail="",verifiedResetOtp="";
+function showResetStep(index){
+  form.hidden=true;switchAuthRow.hidden=true;nameField.hidden=true;forgot.hidden=true;
+  resetViews.forEach((view,i)=>view.hidden=i!==index);
+  const copy=[
+    ["Reset your password","Enter the email linked to your My Finance account. We’ll send a one-time verification code."],
+    ["Check your email","Enter the 6-digit code we sent. The code is time-limited."],
+    ["Create a new password","Choose a strong password you have not used elsewhere."],
+    ["You’re all set","Your password has been updated successfully."]
+  ][index];
+  title.textContent=copy[0];subtitle.textContent=copy[1];
+  clearMessage();
+}
+function leaveResetFlow(){
+  resetViews.forEach(view=>view.hidden=true);form.hidden=false;switchAuthRow.hidden=false;
+  title.textContent="Welcome back";subtitle.textContent="Sign in securely to continue to your financial workspace.";
+  forgot.hidden=mode==="signup";clearMessage();
+}
 function showAuthGate(){ gate.hidden=false; gate.setAttribute("aria-hidden","false"); }
 function hideAuthGate(){ gate.hidden=true; gate.setAttribute("aria-hidden","true"); }
 function showMessage(text, error=false) {
@@ -1242,7 +1284,7 @@ function showMessage(text, error=false) {
 }
 function clearMessage(){message.textContent="";message.classList.remove("show");}
 function setMode(next) {
-  mode = next; clearMessage();
+  mode = next; leaveResetFlow(); clearMessage();
   const signup = mode === "signup";
   title.textContent = signup ? "Create your account" : "Welcome back";
   subtitle.textContent = signup ? "Set up your secure My Finance account." : "Sign in securely to continue to your financial workspace.";
@@ -1328,7 +1370,7 @@ form.addEventListener("submit",async event=>{
       if (user) enterWorkspace(user);
       else { setMode("signin"); showMessage("Account created. Please sign in to continue."); emailInput.value=email; }
     } else {
-      const result = await authClient.signIn.email({email,password});
+      const result = await authClient.signIn.email({email,password,rememberMe:rememberMeInput.checked});
       let user=result?.data?.user||result?.data?.session?.user||null;
       if(!user){
         const session=await authClient.getSession();
@@ -1345,14 +1387,64 @@ form.addEventListener("submit",async event=>{
     showMessage(friendly,true);
   } finally { setBusy(false); }
 });
-forgot.addEventListener("click",async()=>{
-  clearMessage();
-  const email=emailInput.value.trim();
-  if(!email){showMessage("Enter your email address first, then choose Forgot password.",true);emailInput.focus();return;}
-  try {
-    await authClient.requestPasswordReset({email,redirectTo:location.origin+location.pathname});
-    showMessage("If an account exists for this email, password-reset instructions have been sent.");
-  } catch(error){showMessage(error?.message||"Password reset could not be requested. Try again.",true);}
+forgot.addEventListener("click",()=>{
+  resetEmail=emailInput.value.trim().toLowerCase();resetEmailInput.value=resetEmail;
+  verifiedResetOtp="";resetOtpInput.value="";showResetStep(0);
+});
+function assertAuthResponse(result,fallback){
+  if(result?.error)throw result.error;
+  if(result?.data?.success===false)throw new Error(fallback);
+  return result?.data;
+}
+async function requestResetCode(){
+  const email=resetEmailInput.value.trim().toLowerCase();
+  if(!email||!/^\S+@\S+\.\S+$/.test(email)){showMessage("Enter a valid email address.",true);resetEmailInput.focus();return;}
+  resetEmail=email;
+  const button=document.getElementById("sendResetOtp");button.disabled=true;button.textContent="Sending code…";
+  try{
+    const result=await authClient.forgetPassword.emailOtp({email});
+    assertAuthResponse(result,"We could not send a verification code. Please try again.");
+    resetOtpInput.value="";showResetStep(1);
+    showMessage("If an account matches this email, a verification code has been sent. Check your inbox and spam folder.");
+  }catch(error){showMessage(error?.message||"We could not send the code. Please try again.",true);}
+  finally{button.disabled=false;button.textContent="Send verification code";}
+}
+document.getElementById("sendResetOtp").addEventListener("click",requestResetCode);
+document.getElementById("resendResetOtp").addEventListener("click",requestResetCode);
+document.getElementById("editResetEmail").addEventListener("click",()=>showResetStep(0));
+document.getElementById("verifyResetOtp").addEventListener("click",async()=>{
+  const otp=resetOtpInput.value.trim();
+  if(!/^\d{6}$/.test(otp)){showMessage("Enter the complete 6-digit code.",true);resetOtpInput.focus();return;}
+  const button=document.getElementById("verifyResetOtp");button.disabled=true;button.textContent="Checking code…";
+  try{
+    const result=await authClient.emailOtp.checkVerificationOtp({email:resetEmail,otp,type:"forget-password"});
+    const data=assertAuthResponse(result,"That code is not valid. Request a new code and try again.");
+    if(data?.success!==true)throw new Error("That code is invalid or has expired. Request a new code.");
+    verifiedResetOtp=otp;showResetStep(2);
+  }catch(error){showMessage(error?.message||"Code verification failed. Request a new code if it has expired.",true);}
+  finally{button.disabled=false;button.textContent="Verify code";}
+});
+document.getElementById("saveResetPassword").addEventListener("click",async()=>{
+  const password=document.getElementById("newResetPassword").value;
+  const confirm=document.getElementById("confirmResetPassword").value;
+  if(password.length<8){showMessage("Your new password must contain at least 8 characters.",true);return;}
+  if(password!==confirm){showMessage("The passwords do not match.",true);return;}
+  const button=document.getElementById("saveResetPassword");button.disabled=true;button.textContent="Updating password…";
+  try{
+    const result=await authClient.emailOtp.resetPassword({email:resetEmail,otp:verifiedResetOtp,password});
+    assertAuthResponse(result,"Password could not be updated. Verify the code again.");
+    showResetStep(3);
+  }catch(error){showMessage(error?.message||"Password could not be updated. Check the code or request a new one.",true);}
+  finally{button.disabled=false;button.textContent="Save new password";}
+});
+document.getElementById("returnToLogin").addEventListener("click",()=>{
+  resetViews.forEach(view=>view.hidden=true);form.hidden=false;switchAuthRow.hidden=false;setMode("signin");
+  emailInput.value=resetEmail;passwordInput.value="";passwordInput.focus();
+});
+document.getElementById("toggleAuthPassword").addEventListener("click",()=>{
+  const visible=passwordInput.type==="password";passwordInput.type=visible?"text":"password";
+  const button=document.getElementById("toggleAuthPassword");button.textContent=visible?"Hide":"Show";
+  button.setAttribute("aria-label",visible?"Hide password":"Show password");button.setAttribute("aria-pressed",String(visible));
 });
 document.getElementById("signOutBtn").addEventListener("click",async()=>{
   const button=document.getElementById("signOutBtn");
