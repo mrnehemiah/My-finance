@@ -449,7 +449,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <p class="auth-sub" id="authSubtitle">Sign in securely to continue to your financial workspace.</p>
     <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
     <form class="auth-form" id="authForm">
-      <div class="field" id="nameField" hidden><label for="authName">Full name</label><input id="authName" type="text" autocomplete="name" maxlength="80" placeholder="Your name"></div>
       <div class="field"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="username" required placeholder="you@example.com"></div>
       <div class="field"><label for="authPassword">Password</label><div class="auth-password-wrap"><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password"><button class="auth-password-toggle" id="toggleAuthPassword" type="button" aria-label="Show password" aria-pressed="false">Show</button></div></div>
       <div class="auth-meta auth-login-options"><label class="auth-remember" for="rememberMe"><input id="rememberMe" type="checkbox" checked> <span>Remember me</span></label><button class="auth-link" type="button" id="forgotPassword">Forgot password?</button></div>
@@ -1242,8 +1241,6 @@ const gate = document.getElementById("authGate");
 const form = document.getElementById("authForm");
 const title = document.getElementById("authTitle");
 const subtitle = document.getElementById("authSubtitle");
-const nameField = document.getElementById("nameField");
-const nameInput = document.getElementById("authName");
 const emailInput = document.getElementById("authEmail");
 const passwordInput = document.getElementById("authPassword");
 const submit = document.getElementById("authSubmit");
@@ -1259,7 +1256,7 @@ const resetOtpInput=document.getElementById("resetOtp");
 const resetViews=["resetEmailStep","resetOtpStep","resetPasswordStep","resetSuccessStep"].map(id=>document.getElementById(id));
 let resetEmail="",verifiedResetOtp="";
 function showResetStep(index){
-  form.hidden=true;switchAuthRow.hidden=true;nameField.hidden=true;forgot.hidden=true;
+  form.hidden=true;switchAuthRow.hidden=true;forgot.hidden=true;
   resetViews.forEach((view,i)=>view.hidden=i!==index);
   const copy=[
     ["Reset your password","Enter the email linked to your My Finance account. We’ll send a one-time verification code."],
@@ -1288,8 +1285,6 @@ function setMode(next) {
   const signup = mode === "signup";
   title.textContent = signup ? "Create your account" : "Welcome back";
   subtitle.textContent = signup ? "Set up your secure My Finance account." : "Sign in securely to continue to your financial workspace.";
-  nameField.hidden = !signup;
-  nameInput.required = signup;
   passwordInput.autocomplete = signup ? "new-password" : "current-password";
   submit.textContent = signup ? "Create account" : "Sign in";
   switchPrompt.textContent = signup ? "Already have an account?" : "New to My Finance?";
@@ -1364,7 +1359,7 @@ form.addEventListener("submit",async event=>{
   try {
     if (mode === "signup") {
       if (password.length < 8) throw new Error("Password must contain at least 8 characters.");
-      await authClient.signUp.email({email,password,name:nameInput.value.trim()});
+      await authClient.signUp.email({email,password});
       const result = await authClient.getSession();
       const user=result?.data?.user||result?.data?.session?.user||null;
       if (user) enterWorkspace(user);
