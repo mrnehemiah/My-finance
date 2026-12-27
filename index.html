@@ -528,7 +528,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
 <style id="mfDashboardPersonalizationStyles">
 .mf-workspace-summary-grid .mf-tile-shell{min-width:0;position:relative;display:flex;flex-direction:column}
-.mf-workspace-summary-grid .mf-tile-shell[hidden]{display:none!important}
+.mf-workspace-summary-grid .mf-tile-shell[hidden],.mf-workspace-summary-grid .mf-tile-shell:has(.mf-workspace-tile[hidden]){display:none!important}
 .mf-workspace-summary-grid .mf-tile-shell .mf-workspace-tile{width:100%;height:100%;min-height:100px}
 .mf-workspace-summary-grid .mf-tile-tools{display:none;gap:5px;align-items:center;justify-content:flex-end;padding:5px 2px 0}
 .mf-workspace-summary-grid.mf-customizing .mf-tile-tools{display:flex}
@@ -2694,6 +2694,7 @@ function setup(){
  applyLayout();
 }
 setup();
+const defaultOrder=shells().map(x=>x.dataset.tileKey);
 toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')==='true';enableCustomize(open)});
 tools.addEventListener('click',e=>{const b=e.target.closest('[data-mf-layout-action]');if(!b)return;const shell=b.closest('.mf-tile-shell');if(!shell)return;const action=b.dataset.mfLayoutAction;if(action==='up')move(shell,-1);if(action==='down')move(shell,1);if(action==='size')cycleSize(shell)});
 grid.addEventListener('dragstart',e=>{if(!grid.classList.contains('mf-customizing')){e.preventDefault();return}const shell=e.target.closest('.mf-tile-shell');if(!shell)return;dragged=shell;shell.classList.add('mf-dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',shell.dataset.tileKey)});
@@ -2701,7 +2702,7 @@ grid.addEventListener('dragover',e=>{if(!dragged)return;e.preventDefault();const
 grid.addEventListener('drop',e=>{if(!dragged)return;e.preventDefault();persistOrder()});
 grid.addEventListener('dragend',()=>{if(dragged)dragged.classList.remove('mf-dragging');dragged=null;shells().forEach(x=>x.classList.remove('mf-drop-target'));persistOrder()});
 const reset=document.getElementById('mfResetDashboard');
-reset?.addEventListener('click',()=>{layout={};save(layout);shells().forEach(x=>{x.dataset.size='standard'});persistOrder()});
+reset?.addEventListener('click',()=>{layout={};defaultOrder.forEach(k=>{const el=shells().find(x=>x.dataset.tileKey===k);if(el)grid.appendChild(el)});shells().forEach(x=>{x.dataset.size='standard'});save(layout)});
 window.addEventListener('myfinance:user-changed',()=>{layout=read();applyLayout()});
 })();
 </script>
