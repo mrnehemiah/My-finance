@@ -3306,7 +3306,7 @@ input,select,textarea{max-width:100%;min-width:0}
  function validPositive(value){const n=Number(value);return Number.isFinite(n)&&n>0?n:null;}
  document.addEventListener('submit',event=>{
   const form=event.target;
-  if(!form||form.id!=='plannedForm')return;
+  if(!form||!['plannedForm','goalForm','contributionForm'].includes(form.id))return;
   event.preventDefault();event.stopImmediatePropagation();
   try{
    const state=api.state;
