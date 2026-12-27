@@ -59,7 +59,7 @@
     const anchored=Boolean(plan&&plan.recurrenceAnchorDate);
     const base=anchored?plan.recurrenceAnchorDate:plan.dueDate;
     const count=anchored?Math.max(0,Math.floor(Number(plan.recurrenceIndex)||0))+1:1;
-    if(rule==="custom")return addInterval(base,count,plan.customInterval,plan.customUnit);
+    if(rule==="custom")return addInterval(base,Math.max(1,Math.floor(Number(plan.customInterval)||1))*count,plan.customUnit);
     return addInterval(base,count,rule);
   }
   return {paidTotal,remaining,status,validatePayment,addInterval,nextDueDate};
