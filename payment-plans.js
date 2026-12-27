@@ -259,10 +259,7 @@ function init(api){
  window.addEventListener("myfinance:data-changed",render);
  window.addEventListener("myfinance:cloud-loaded",render);
  window.addEventListener("mf:payment-plan-created",()=>showPlanEditor(null));
- const originalAdd=window.addPlannedPayment;
  window.addPlannedPayment=function(){window.showPage("payment-plans");showPlanEditor(null)};
- // A payment plan is separate from a planned purchase; keep dashboard links pointed to this page.
- document.querySelectorAll('[onclick*="showPage(\\'planned\\')"]').forEach(button=>{if(button.closest(".mf-payment-foot"))button.setAttribute("onclick","showPage('payment-plans')")});
  render();
 }
 waitForApi(0);
