@@ -37,3 +37,14 @@ test("Plan for Payment only records externally completed payments", () => {
   assert.match(script, /recordOnly:true/);
   assert.match(script, /does not send or move money/i);
 });
+
+test("Financial Intelligence centre JavaScript parses and stays record-only", () => {
+  const source = fs.readFileSync("financial-intelligence.js", "utf8");
+  assert.doesNotThrow(() => new vm.Script(source, { filename: "financial-intelligence.js" }));
+  assert.match(source, /state\.assets/);
+  assert.match(source, /state\.investments/);
+  assert.match(source, /function monthlyAverage/);
+  assert.match(source, /function calculateScenario/);
+  assert.match(source, /Savings goals and planned purchases are not added again as assets/);
+  assert.doesNotMatch(source, /payment gateway|initiatePayment|transferMoney|sendMoney/i);
+});
