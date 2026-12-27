@@ -799,7 +799,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <p class="muted" id="monthBudgetHint">Add a category budget to start tracking monthly spending.</p>
     </section>
     <div class="mf-two-column">
-      <section class="panel mf-section dashboard-panel"><div class="mf-section-heading"><div><h2>Debts &amp; Loans</h2><p>Manage your debts and loans in one place</p></div><button class="mf-text-link" id="addDebtBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14m-7-7h14"/></svg> Add</button></div><div class="dashboard-mini-stats"><div class="dashboard-mini-stat"><small>Debt</small><b id="debtOwedTotal">TZS 0</b></div><div class="dashboard-mini-stat"><small>Loan</small><b id="debtLentTotal">TZS 0</b></div></div><div class="dashboard-list" id="debtPreview"></div></section>
+      <section class="panel mf-section dashboard-panel"><div class="mf-section-heading"><div><h2>Debts &amp; Loans</h2><p>Manage your debts and loans in one place</p></div><button class="mf-text-link" id="addDebtBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14m-7-7h14"/></svg> Add</button></div><div class="dashboard-mini-stats"><div class="dashboard-mini-stat"><small>Debt + loans to repay</small><b id="debtOwedTotal">TZS 0</b></div><div class="dashboard-mini-stat"><small>Money lent (receivable)</small><b id="debtLentTotal">TZS 0</b></div><div class="dashboard-mini-stat"><small>Borrowed loans</small><b id="debtLoanPayableTotal">TZS 0</b></div></div><div class="dashboard-list" id="debtPreview"></div></section>
       <section class="panel mf-section dashboard-panel mf-payment-center">
         <div class="mf-section-heading"><div><h2>Payment Intelligence Center</h2><p>Plan ahead and keep track of due dates</p></div><button class="mf-text-link" id="addPaymentBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14m-7-7h14"/></svg> Add</button></div>
         <div class="mf-payment-stats" aria-live="polite">
@@ -1348,10 +1348,11 @@ function renderAdvancedDashboard(){
  // Loan records created by the dedicated Loan form carry kind="loan" and
  // direction="owe". Classify them as loans before considering direction,
  // otherwise borrowed money is incorrectly included in the Debt total.
- const isLoan=d=>d.kind==='loan'||d.direction==='lent'||d.direction==='borrowed';
- const owed=debts.filter(d=>!isLoan(d)&&d.direction==='owe').reduce((s,d)=>s+outstanding(d),0);
- const lent=debts.filter(isLoan).reduce((s,d)=>s+outstanding(d),0);
- debtOwedTotal.textContent=money(owed);debtLentTotal.textContent=money(lent);
+ const debtOwed=debts.filter(d=>d.kind!=='loan'&&d.direction==='owe').reduce((s,d)=>s+outstanding(d),0);
+ const loansPayable=debts.filter(d=>d.kind==='loan'&&d.cashReceived!==false).reduce((s,d)=>s+outstanding(d),0);
+ const receivable=debts.filter(d=>d.kind!=='loan'&&d.direction==='lent').reduce((s,d)=>s+outstanding(d),0);
+ debtOwedTotal.textContent=money(debtOwed+loansPayable);debtLentTotal.textContent=money(receivable);
+ const loanPayableEl=document.getElementById('debtLoanPayableTotal');if(loanPayableEl)loanPayableEl.textContent=money(loansPayable);
  const activeDebts=debts.filter(d=>outstanding(d)>0);
  debtPreview.innerHTML=activeDebts.length?activeDebts.slice(0,4).map(d=>{const loan=isLoan(d);return '<div class="dashboard-item"><span class="dashboard-icon">'+mfIcon(loan?'arrowDown':'arrowUp',19)+'</span><span class="dashboard-item-main"><b>'+esc(d.person||'Debt / loan')+'</b><small>'+(loan?'Loan':'Debt')+' · '+esc(d.dueDate||'No due date')+'</small></span><span class="dashboard-item-value">'+money(debtOutstanding(d))+'</span></div>'}).join(''):'<div class="dashboard-empty">No outstanding debts or loans recorded.</div>';
  const todayDate=new Date(),todayKey=[todayDate.getFullYear(),String(todayDate.getMonth()+1).padStart(2,'0'),String(todayDate.getDate()).padStart(2,'0')].join('-'),soonDate=new Date(todayDate);soonDate.setDate(soonDate.getDate()+7);const soonKey=[soonDate.getFullYear(),String(soonDate.getMonth()+1).padStart(2,'0'),String(soonDate.getDate()).padStart(2,'0')].join('-');
@@ -1716,7 +1717,7 @@ saveSettings.onclick=()=>{state.currency=currency.value;state.language=language.
 themeToggle.onclick=()=>{state.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';themeMode.value=state.theme;applyTheme();localStorage.setItem(KEY,JSON.stringify(state));};
 clearData.onclick=()=>{if(confirm('Delete all My Finance data saved in this browser? This cannot be undone.')){state={transactions:[],budgets:[],goals:[],debts:[],payments:[],currency:'TZS',language:'English',theme:'adaptive'};applyTheme();save()}};
 exportBtn.onclick=()=>{let rows=[['type','amount','currency','category','date','description'],...state.transactions.map(t=>[t.type,t.amount,state.currency,t.category,t.date,t.note])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='my-finance-transactions.csv';a.click();URL.revokeObjectURL(a.href)};
-document.getElementById('addDebtBtn').addEventListener('click',addDebtRecord);document.getElementById('addPaymentBtn').addEventListener('click',addPlannedPayment);
+
 render();
 </script>
 <script id="readOnlyActivityRuntime">
@@ -2210,10 +2211,10 @@ function renderWorkspacePages(){
  const owedEl=document.getElementById('debtsOwedTotal'),lentEl=document.getElementById('debtsLentTotal');if(owedEl)owedEl.textContent=money(owed);if(lentEl)lentEl.textContent=money(lent);
  const debtList=document.getElementById('debtRecords');
  if(debtList)debtList.innerHTML=debts.length?debts.map(d=>{const remaining=Number(d.remaining??d.amount??0),paid=remaining<=0||d.status==='paid',label=d.kind==='loan'?'Loan':d.direction==='lent'?'Loan':'Debt',status=paid?'Fully Paid':d.status==='settled'?'Settled':d.dueDate&&new Date(d.dueDate+'T23:59:59')<new Date()?'Overdue':Number(d.repaid||0)>0?'Partially Paid':'Active';return '<div class="dashboard-item"><span class="dashboard-icon">'+mfIcon(d.direction==='owe'?'arrowUp':'arrowDown',19)+'</span><span class="dashboard-item-main"><b>'+esc(d.person||'Debt')+'</b><small>'+label+' · Due '+esc(d.dueDate||'not set')+(d.note?' · '+esc(d.note.slice(0,90)):'')+'</small><small><span class="workspace-tag">'+status+'</span> · Principal '+money(d.amount)+' · Interest '+money(d.interestAmount||0)+' · Repaid '+money(d.repaid||0)+'</small>'+(d.phone?'<small>☎ '+esc(d.phone)+'</small>':'')+'</span><span class="workspace-balance">'+money(remaining)+'</span><span class="workspace-record-actions">'+(d.phone?'<a href="tel:'+encodeURIComponent(d.phone)+'">Call</a><a href="https://wa.me/'+d.phone.replace(/[^0-9]/g,'').replace(/^0/,'255')+'" target="_blank" rel="noopener">WhatsApp</a>':'')+(!paid?'<button type="button" data-debt-repay="'+esc(d.id)+'">Record repayment</button>':'')+'<button type="button" data-debt-delete="'+esc(d.id)+'" class="danger">Delete</button></span></div>'}).join(''):'<div class="empty">No debt or loan records yet. Add your first record above.</div>';
- const openPlans=payments.filter(p=>p.status!=='paid'),plannedTotal=openPlans.reduce((a,p)=>a+Number(p.amount||0),0);
+ const openPlans=payments.filter(p=>p.status!=='paid'),plannedTotal=openPlans.reduce((a,p)=>a+Math.max(0,Number(p.amount||0)-(Array.isArray(p.paymentRecords)?p.paymentRecords.reduce((n,r)=>n+Math.max(0,Number(r.amount)||0),0):0)),0);
  const pc=document.getElementById('plannedCount'),pt=document.getElementById('plannedTotal');if(pc)pc.textContent=payments.length;if(pt)pt.textContent=money(plannedTotal);
  const plannedList=document.getElementById('plannedRecords');
- if(plannedList)plannedList.innerHTML=payments.length?payments.slice().sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).map(p=>{const repeat=p.recurrence&&p.recurrence!=='none'?' · Repeats '+({weekly:'weekly',monthly:'monthly',yearly:'yearly'}[p.recurrence]||'')+(p.recurrenceEndDate?' until '+esc(p.recurrenceEndDate):''):'';return '<div class="dashboard-item"><span class="dashboard-icon">'+mfIcon(p.recurrence&&p.recurrence!=='none'?'calendar':'clock',19)+'</span><span class="dashboard-item-main"><b>'+esc(p.title||'Planned item')+'</b><small>'+esc(p.category||'General')+' · '+esc(p.dueDate||'No date')+(p.note?' · '+esc(p.note):'')+repeat+'</small><small><span class="workspace-tag">'+(p.status==='paid'?'Completed':'Planned')+'</span>'+(p.recurrence&&p.recurrence!=='none'?' · Recurring reminder':'')+'</small></span><span class="workspace-balance">'+money(p.amount)+'</span><span class="workspace-record-actions">'+(p.status!=='paid'?'<button type="button" data-plan-complete="'+esc(p.id)+'">Mark complete</button>':'')+'<button type="button" data-plan-delete="'+esc(p.id)+'" class="danger">Delete</button></span></div>'}).join(''):'<div class="empty">No planned purchases yet. Add a purchase or upcoming payment.</div>';
+ if(plannedList)plannedList.innerHTML=payments.length?payments.slice().sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).map(p=>{const repeat=p.recurrence&&p.recurrence!=='none'?' · Repeats '+({weekly:'weekly',monthly:'monthly',yearly:'yearly'}[p.recurrence]||'')+(p.recurrenceEndDate?' until '+esc(p.recurrenceEndDate):''):'';return '<div class="dashboard-item"><span class="dashboard-icon">'+mfIcon(p.recurrence&&p.recurrence!=='none'?'calendar':'clock',19)+'</span><span class="dashboard-item-main"><b>'+esc(p.title||'Planned item')+'</b><small>'+esc(p.category||'General')+' · '+esc(p.dueDate||'No date')+(p.note?' · '+esc(p.note):'')+repeat+'</small><small>'+(Array.isArray(p.paymentRecords)&&p.paymentRecords.length?'Paid '+money(p.paymentRecords.reduce((n,r)=>n+Number(r.amount||0),0))+' · Remaining '+money(Math.max(0,Number(p.amount||0)-p.paymentRecords.reduce((n,r)=>n+Number(r.amount||0),0))):'')+'</small><small><span class="workspace-tag">'+(p.status==='paid'?'Completed':Array.isArray(p.paymentRecords)&&p.paymentRecords.length?'Partially paid':'Planned')+'</span>'+(p.recurrence&&p.recurrence!=='none'?' · Recurring reminder':'')+'</small></span><span class="workspace-balance">'+money(Math.max(0,Number(p.amount||0)-(Array.isArray(p.paymentRecords)?p.paymentRecords.reduce((n,r)=>n+Number(r.amount||0),0):0)))+'</span><span class="workspace-record-actions">'+(p.status!=='paid'?'<button type="button" data-plan-complete="'+esc(p.id)+'">Record payment</button>':'')+'<button type="button" data-plan-delete="'+esc(p.id)+'" class="danger">Delete</button></span></div>'}).join(''):'<div class="empty">No planned purchases yet. Add a purchase or upcoming payment.</div>';
  const monthKey=new Date().toISOString().slice(0,7),transactions=state.transactions||[];
  const catalog=[...defaultCategories.map(name=>({name,type:'both',source:'default'})),...(state.categories||[]).filter(c=>!c.archived).map(c=>({...c,source:'custom'}))].filter((c,i,a)=>a.findIndex(x=>x.name.toLowerCase()===c.name.toLowerCase())===i);
  const categorySum=(name,type)=>transactions.filter(t=>t.category===name&&t.type===type).reduce((sum,t)=>sum+Number(t.amount||0),0),eligible=(c,type)=>c.type==='both'||c.type===type;
@@ -3456,4 +3457,47 @@ input,select,textarea{max-width:100%;min-width:0}
 
 <script src="./payment-plans-core.js" defer></script>
 <script src="./payment-plans.js" defer></script>
+
+<style id="mfPlanPaymentModalStyles">
+.mf-plan-payment-overlay{position:fixed;inset:0;z-index:1450;display:none;place-items:center;padding:16px;background:#21112d99;backdrop-filter:blur(8px)}
+.mf-plan-payment-overlay.open{display:grid}.mf-plan-payment-overlay form{width:min(100%,520px);max-height:90dvh;overflow:auto;padding:22px;border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--ink);box-shadow:0 25px 80px #170b2580}
+.mf-plan-payment-overlay h2{margin:0 0 5px;font-size:19px}.mf-plan-payment-overlay p{margin:0 0 14px;color:var(--muted);font-size:12px}
+.mf-plan-payment-overlay .field{margin:12px 0}.mf-plan-payment-overlay input,.mf-plan-payment-overlay select{width:100%;min-height:45px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--ink)}
+.mf-plan-payment-overlay .actions{display:flex;justify-content:flex-end;gap:9px;margin-top:17px}.mf-plan-payment-overlay .actions button{padding:11px 16px;border-radius:11px;font-weight:750}.mf-plan-payment-overlay .cancel{background:var(--soft-purple);color:var(--purple)}.mf-plan-payment-overlay .save{background:linear-gradient(110deg,#e83e9b,#7438c8);color:#fff}
+.mf-two-column .dashboard-mini-stats{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:560px){.mf-two-column .dashboard-mini-stats{grid-template-columns:1fr}}
+</style>
+<script id="mfPlanPaymentModalRuntime">
+(()=>{'use strict';
+ const api=window.mfQuickActionsApi,list=document.getElementById('plannedRecords');if(!api||!list)return;
+ const $=id=>document.getElementById(id),today=()=>new Date().toISOString().slice(0,10);let current=null;
+ const overlay=document.createElement('div');overlay.className='mf-plan-payment-overlay';overlay.id='mfPlanPaymentOverlay';
+ overlay.innerHTML='<form novalidate><h2>Record a payment</h2><p id="mfPlanPaymentTitle"></p><p id="mfPlanPaymentRemaining"></p><div class="field"><label for="mfPlanPaymentAmount">Amount paid</label><input id="mfPlanPaymentAmount" type="number" min="0.01" step="0.01" required></div><div class="field"><label for="mfPlanPaymentDate">Payment date</label><input id="mfPlanPaymentDate" type="date" required></div><div class="field"><label for="mfPlanPaymentMethod">Payment method</label><select id="mfPlanPaymentMethod"><option>Cash</option><option>Bank Transfer</option><option>M-Pesa</option><option>Airtel Money</option><option>Mixx by Yas</option><option>HaloPesa</option><option>Visa / Mastercard</option><option>Other</option></select></div><div class="field"><label for="mfPlanPaymentSource">Paid from</label><select id="mfPlanPaymentSource"><option value="external">Outside My Finance (record only)</option><option value="main">My Finance Main Balance</option></select></div><div class="field"><label for="mfPlanPaymentRef">Reference (optional)</label><input id="mfPlanPaymentRef" maxlength="120" placeholder="Transaction reference"></div><div class="actions"><button type="button" class="cancel" id="mfPlanPaymentCancel">Cancel</button><button type="submit" class="save">Save payment</button></div></form>';
+ document.body.appendChild(overlay);
+ const remaining=p=>Math.max(0,Number(p.amount||0)-(Array.isArray(p.paymentRecords)?p.paymentRecords.reduce((n,r)=>n+Math.max(0,Number(r.amount)||0),0):0));
+ const balance=()=> (api.state.transactions||[]).reduce((n,t)=>n+(t.type==='income'?Number(t.amount||0):t.type==='expense'?-Number(t.amount||0):0),0);
+ const close=()=>{overlay.classList.remove('open');current=null;};
+ $('mfPlanPaymentCancel').addEventListener('click',close);overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+ function open(p){current=p;const left=remaining(p);$('mfPlanPaymentTitle').textContent=p.title||'Planned payment';$('mfPlanPaymentRemaining').textContent='Remaining: '+(api.state.currency||'TZS')+' '+left.toLocaleString();$('mfPlanPaymentAmount').value=left;$('mfPlanPaymentAmount').max=String(left);$('mfPlanPaymentDate').value=today();$('mfPlanPaymentMethod').value='Cash';$('mfPlanPaymentSource').value='external';$('mfPlanPaymentRef').value='';overlay.classList.add('open');$('mfPlanPaymentAmount').focus();}
+ function createNext(p){
+  const rule=p.recurrence,base=String(p.dueDate||'');if(!['weekly','monthly','yearly'].includes(rule)||p.nextOccurrenceCreated||!base)return;
+  const a=base.split('-').map(Number);if(a.length!==3||a.some(n=>!Number.isFinite(n)))return;const d=new Date(Date.UTC(a[0],a[1]-1,a[2]));
+  if(rule==='weekly')d.setUTCDate(d.getUTCDate()+7);else if(rule==='monthly'){const day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+1);d.setUTCDate(Math.min(day,new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate()));}else{const day=d.getUTCDate(),month=d.getUTCMonth();d.setUTCDate(1);d.setUTCFullYear(d.getUTCFullYear()+1);d.setUTCMonth(month);d.setUTCDate(Math.min(day,new Date(Date.UTC(d.getUTCFullYear(),month+1,0)).getUTCDate()));}
+  const date=d.toISOString().slice(0,10);if(p.recurrenceEndDate&&date>p.recurrenceEndDate){p.nextOccurrenceCreated=true;return;}
+  const id=String(p.recurrenceSeriesId||p.id)+'-'+date;if(!api.state.payments.some(x=>String(x.id)===id))api.state.payments.push({...p,id,dueDate:date,status:'planned',paymentRecords:[],completedAt:null,nextOccurrenceCreated:false,createdAt:new Date().toISOString(),previousOccurrenceId:p.id});
+  p.nextOccurrenceId=id;p.nextOccurrenceCreated=true;
+ }
+ overlay.querySelector('form').addEventListener('submit',e=>{
+  e.preventDefault();if(!current)return;const p=current,amount=Number($('mfPlanPaymentAmount').value),left=remaining(p),date=$('mfPlanPaymentDate').value,source=$('mfPlanPaymentSource').value;
+  if(!Number.isFinite(amount)||amount<=0||amount>left){$('mfPlanPaymentAmount').setCustomValidity('Enter an amount above zero and no greater than the remaining amount.');$('mfPlanPaymentAmount').reportValidity();return;}
+  $('mfPlanPaymentAmount').setCustomValidity('');if(!date){$('mfPlanPaymentDate').reportValidity();return;}
+  if(source==='main'&&amount>balance()){alert('Insufficient Main Balance. Choose an external payment or add funds first.');return;}
+  const now=new Date().toISOString(),id='plan-pay-'+Date.now(),record={id,amount,date,method:$('mfPlanPaymentMethod').value,source,reference:$('mfPlanPaymentRef').value.trim(),createdAt:now};
+  p.paymentRecords=Array.isArray(p.paymentRecords)?p.paymentRecords:[];p.paymentRecords.push(record);
+  const leftAfter=remaining(p);p.status=leftAfter<=0.000001?'paid':'planned';if(p.status==='paid'){p.completedAt=now;p.remainingAmount=0;createNext(p);}
+  if(source==='main'){api.state.transactions=Array.isArray(api.state.transactions)?api.state.transactions:[];api.state.transactions.push({id,type:'expense',amount,date,createdAt:now,category:p.category||'Planned payment',note:'Payment plan: '+(p.title||'Planned payment')+' · '+record.method+(record.reference?' · Ref '+record.reference:''),linkedPaymentPlanId:p.id,paymentRecordId:id});}
+  close();api.save();window.renderWorkspacePages?.();window.renderAdvancedDashboard?.();window.renderActivity?.();
+ });
+ list.addEventListener('click',e=>{const btn=e.target.closest('[data-plan-complete]');if(!btn)return;const p=(api.state.payments||[]).find(x=>String(x.id)===btn.dataset.planComplete);if(!p||p.type==='purchase'||p.type==='plannedPurchase')return;e.preventDefault();e.stopImmediatePropagation();open(p);},true);
+})();
+</script>
 </body></html>
