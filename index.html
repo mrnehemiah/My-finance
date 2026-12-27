@@ -688,10 +688,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </section>
   <section class="page" id="planned">
     <div class="more-heading"><div><span class="more-kicker">PLAN AHEAD</span><h2>Planned Purchases</h2><p>Keep upcoming purchases and payments organised.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg></span></div>
-    <div class="activity-summary"><div class="activity-stat income-stat"><span>Planned items</span><strong id="plannedCount">0</strong><small>All upcoming plans</small></div><div class="activity-stat expense-stat"><span>Planned total</span><strong id="plannedTotal">TZS 0</strong><small>Uncompleted plans</small></div></div>
+    <div class="activity-summary"><div class="activity-stat income-stat"><span>Planned items</span><strong id="plannedCount">0</strong><small>All upcoming plans</small></div><div class="activity-stat expense-stat"><span>Planned total</span><strong id="plannedTotal">TZS 0</strong><small>Uncompleted plans</small></div></div><div class="mf-purchase-overview" id="mfPurchaseOverview"><div><span>Purchase targets · Malengo ya ununuzi</span><strong id="mfPurchaseTarget">TZS 0</strong><small>Total planned value</small></div><div><span>Saved · Imehifadhiwa</span><strong id="mfPurchaseSaved">TZS 0</strong><small>Linked Savings contributions</small></div><div><span>Remaining · Iliyobaki</span><strong id="mfPurchaseRemaining">TZS 0</strong><small>Still needed to buy</small></div></div>
     <div class="panel"><div class="panel-head"><div><h2>Your plans</h2><div class="muted">Mark an item complete when you have recorded the actual expense.</div></div><button class="btn" id="newPlannedBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14m-7-7h14"/></svg> Add plan</button></div><div id="plannedRecords" class="dashboard-list"></div></div>
     <div class="panel saving-editor" id="plannedEditor"><div class="panel-head"><div><h2 id="plannedFormTitle">Add a planned purchase</h2><div class="muted">This is a reminder only; it does not make a payment.</div></div><button class="btn secondary" id="cancelPlannedEdit" type="button">Close</button></div>
-      <form id="plannedForm"><div class="form-grid"><div class="field"><label for="plannedTitle">Purchase or payment</label><input id="plannedTitle" required maxlength="90" placeholder="e.g. New laptop"></div><div class="field"><label for="plannedAmount">Expected amount</label><input id="plannedAmount" type="number" min="1" step="1" required></div><div class="field"><label for="plannedDate">Planned date</label><input id="plannedDate" type="date" required></div><div class="field"><label for="plannedCategory">Category</label><select id="plannedCategory"></select></div><div class="field" style="grid-column:1/-1"><label for="plannedNote">Note (optional)</label><input id="plannedNote" maxlength="120" placeholder="Details or saving reminder"></div></div><div class="form-actions"><button class="btn">Save plan</button></div></form>
+      <form id="plannedForm"><div class="form-grid"><div class="field"><label for="plannedTitle">Purchase or payment</label><input id="plannedTitle" required maxlength="90" placeholder="e.g. New laptop"></div><div class="field"><label for="plannedAmount">Expected amount</label><input id="plannedAmount" type="number" min="1" step="1" required></div><div class="field"><label for="plannedDate">Planned date</label><input id="plannedDate" type="date" required></div><div class="field"><label for="plannedCategory">Category</label><select id="plannedCategory"></select></div><div class="field" style="grid-column:1/-1"><label for="plannedSavingsGoal">Connect to Savings Goal · Unganisha na lengo la akiba</label><select id="plannedSavingsGoal"><option value="__new__">Create a new linked Savings Goal</option></select><small class="muted">Savings contributions appear in both places but are counted only once.</small></div><div class="field" style="grid-column:1/-1"><label for="plannedNote">Note (optional)</label><input id="plannedNote" maxlength="120" placeholder="Details or saving reminder"></div></div><div class="form-actions"><button class="btn">Save plan</button></div></form>
     </div>
   </section>
   <section class="page" id="categories">
@@ -1858,6 +1858,126 @@ window.mfCloseQuickModal=close;
   wrapped.__aboutWrapped=true;window.showPage=wrapped;
  }
  setLanguage(language);
+})();
+</script>
+
+
+<style id="mfIntegratedPurchaseStyles">
+.mf-purchase-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 17px}
+.mf-purchase-overview>div{padding:16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,var(--soft-pink),var(--soft-purple));min-width:0}
+.mf-purchase-overview span,.mf-purchase-overview small{display:block;color:var(--muted);font-size:11px}
+.mf-purchase-overview strong{display:block;margin:6px 0;font-size:clamp(16px,2vw,22px);letter-spacing:-.5px;overflow-wrap:anywhere}
+.mf-purchase-progress{margin:12px 0 2px;padding:11px 12px;border-radius:12px;background:var(--soft-purple);width:100%}
+.mf-purchase-progress-top{display:flex;justify-content:space-between;gap:10px;font-size:11px;margin-bottom:7px}
+.mf-purchase-progress-track{height:7px;border-radius:99px;background:var(--panel);overflow:hidden}
+.mf-purchase-progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#e83e9b,#7438c8)}
+.mf-purchase-link-note{font-size:11px;color:var(--muted);margin-top:5px}
+@media(max-width:620px){.mf-purchase-overview{grid-template-columns:1fr;gap:8px}.mf-purchase-overview>div{padding:13px}.mf-purchase-overview strong{font-size:19px}}
+</style>
+<script id="mfIntegratedPlannedPurchaseRuntime">
+(()=>{'use strict';
+ const api=window.mfQuickActionsApi;
+ if(!api||!document.getElementById('plannedForm'))return;
+ const state=api.state,form=document.getElementById('plannedForm'),goalSelect=document.getElementById('plannedSavingsGoal');
+ const amountInput=document.getElementById('plannedAmount'),dateInput=document.getElementById('plannedDate');
+ const records=()=>Array.isArray(api.state.payments)?api.state.payments:(api.state.payments=[]);
+ const goals=()=>Array.isArray(api.state.goals)?api.state.goals:(api.state.goals=[]);
+ const linkedGoal=p=>goals().find(g=>String(g.id)===String(p.linkedGoalId));
+ function refreshGoalOptions(){
+  if(!goalSelect)return;
+  const selected=goalSelect.value;
+  const linkedIds=new Set(records().filter(p=>p.type==='purchase'&&p.linkedGoalId).map(p=>String(p.linkedGoalId)));
+  const available=goals().filter(g=>!g.plannedPurchaseId||linkedIds.has(String(g.id)));
+  goalSelect.innerHTML='<option value="__new__">Create a new linked Savings Goal</option>'+available.map(g=>'<option value="'+String(g.id).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+String(g.name||'Savings Goal').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+' · '+Number(g.current||0).toLocaleString()+' saved</option>').join('');
+  if(Array.from(goalSelect.options).some(o=>o.value===selected))goalSelect.value=selected;
+ }
+ function renderPurchaseSummary(){
+  const items=records().filter(p=>p.type==='purchase'&&p.status!=='paid');
+  const target=items.reduce((s,p)=>s+Number(linkedGoal(p)?.target??p.amount??0),0);
+  const saved=items.reduce((s,p)=>s+Number(linkedGoal(p)?.current||0),0);
+  const put=(id,n)=>{const el=document.getElementById(id);if(el)el.textContent=(api.state.currency||'TZS')+' '+Math.round(n).toLocaleString('en-US')};
+  put('mfPurchaseTarget',target);put('mfPurchaseSaved',saved);put('mfPurchaseRemaining',Math.max(0,target-saved));
+ }
+ function addProgressRows(){
+  const list=document.getElementById('plannedRecords');if(!list)return;
+  const items=records().filter(p=>p.type==='purchase').slice().sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||''));
+  const cards=Array.from(list.querySelectorAll('.dashboard-item'));
+  items.forEach(p=>{
+   const card=cards.find(el=>el.querySelector('[data-plan-complete="'+CSS.escape(String(p.id))+'"],[data-plan-delete="'+CSS.escape(String(p.id))+'"]'));
+   const g=linkedGoal(p);if(!card||!g)return;
+   const current=Math.max(0,Number(g.current||0)),target=Math.max(0,Number(g.target||p.amount||0)),pct=target?Math.min(100,current/target*100):0;
+   const section=document.createElement('div');section.className='mf-purchase-progress';
+   const top=document.createElement('div');top.className='mf-purchase-progress-top';
+   const left=document.createElement('span');left.textContent='Savings progress · Maendeleo ya akiba';
+   const right=document.createElement('strong');right.textContent=pct.toFixed(0)+'%';
+   top.append(left,right);
+   const track=document.createElement('div');track.className='mf-purchase-progress-track';
+   const fill=document.createElement('div');fill.className='mf-purchase-progress-fill';fill.style.width=pct+'%';track.append(fill);
+   const note=document.createElement('div');note.className='mf-purchase-link-note';note.textContent='Saved '+(api.state.currency||'TZS')+' '+current.toLocaleString('en-US')+' · Remaining '+(api.state.currency||'TZS')+' '+Math.max(0,target-current).toLocaleString('en-US')+' · Linked to Savings';
+   section.append(top,track,note);card.append(section);
+   const complete=card.querySelector('[data-plan-complete]');if(complete)complete.textContent='Mark purchased';
+  });
+ }
+ const originalWorkspace=window.renderWorkspacePages;
+ if(typeof originalWorkspace==='function'&&!originalWorkspace.__mfPurchaseWrapped){
+  const wrapped=function(){originalWorkspace();refreshGoalOptions();renderPurchaseSummary();addProgressRows();};
+  wrapped.__mfPurchaseWrapped=true;window.renderWorkspacePages=wrapped;
+ }
+ const originalShow=window.showPage;
+ if(typeof originalShow==='function'&&!originalShow.__mfPurchaseWrapped){
+  const wrapped=function(id){originalShow(id);if(id==='planned'){refreshGoalOptions();renderPurchaseSummary();addProgressRows();}};
+  wrapped.__mfPurchaseWrapped=true;window.showPage=wrapped;
+ }
+ goalSelect?.addEventListener('change',()=>{
+  const g=goals().find(x=>String(x.id)===goalSelect.value);
+  if(g){amountInput.value=Number(g.target||0)||'';amountInput.dataset.linkedGoal='true';}
+  else{delete amountInput.dataset.linkedGoal;}
+ });
+ form.addEventListener('submit',event=>{
+  event.preventDefault();event.stopImmediatePropagation();
+  const amount=Number(amountInput.value),title=document.getElementById('plannedTitle').value.trim(),dueDate=dateInput.value;
+  if(!title||!Number.isFinite(amount)||amount<=0||!dueDate){form.reportValidity();return;}
+  const id='purchase-'+Date.now(),selected=goalSelect.value;
+  let goal;
+  if(selected==='__new__'||!selected){
+   const goalId='purchase-goal-'+Date.now();
+   goal={id:goalId,name:title,target:amount,current:0,date:dueDate,contributions:[],plannedPurchaseId:id,createdAt:new Date().toISOString()};
+   goals().push(goal);
+  }else{
+   goal=goals().find(g=>String(g.id)===String(selected));
+   if(!goal){alert('The selected Savings Goal could not be found. Please choose again.');return;}
+   if(goal.plannedPurchaseId&&records().some(p=>String(p.id)===String(goal.plannedPurchaseId)&&p.status!=='paid')){alert('That Savings Goal is already linked to another active purchase. Choose another goal.');return;}
+   goal.target=amount;goal.date=dueDate;goal.plannedPurchaseId=id;
+  }
+  records().push({id,type:'purchase',title,amount,dueDate,category:document.getElementById('plannedCategory').value,note:document.getElementById('plannedNote').value.trim(),status:'planned',linkedGoalId:goal.id,createdAt:new Date().toISOString()});
+  form.reset();dateInput.value=new Date().toISOString().slice(0,10);refreshGoalOptions();api.save();window.dispatchEvent(new Event('mf:quick-modal-saved'));
+ },true);
+ document.getElementById('plannedRecords')?.addEventListener('click',event=>{
+  const complete=event.target.closest('[data-plan-complete]'),del=event.target.closest('[data-plan-delete]');
+  if(complete){
+   const p=records().find(x=>String(x.id)===String(complete.dataset.planComplete));if(!p||p.type!=='purchase')return;
+   event.preventDefault();event.stopImmediatePropagation();
+   const actual=window.prompt('Enter the actual amount paid for '+p.title+' in '+(api.state.currency||'TZS')+'. The expense will be recorded in Activity.',String(p.amount));
+   if(actual===null)return;
+   const paid=Number(actual);if(!Number.isFinite(paid)||paid<=0){alert('Enter a valid purchase amount.');return;}
+   if(!api.state.transactions.some(t=>String(t.linkedPlannedPurchaseId)===String(p.id))){
+    api.state.transactions.push({id:'purchase-expense-'+p.id,type:'expense',amount:paid,category:p.category||'Shopping',date:new Date().toISOString().slice(0,10),note:'Purchased: '+p.title,createdAt:new Date().toISOString(),linkedPlannedPurchaseId:p.id});
+   }
+   p.status='paid';p.actualAmount=paid;p.completedAt=new Date().toISOString();
+   const g=linkedGoal(p);if(g)g.purchaseCompletedAt=p.completedAt;
+   api.save();return;
+  }
+  if(del){
+   const p=records().find(x=>String(x.id)===String(del.dataset.planDelete));if(!p||p.type!=='purchase')return;
+   event.preventDefault();event.stopImmediatePropagation();
+   if(!confirm('Delete this planned purchase? Its linked Savings Goal and contributions will be kept in Savings.'))return;
+   const g=linkedGoal(p);if(g)delete g.plannedPurchaseId;
+   api.state.deletedRecords=Array.isArray(api.state.deletedRecords)?api.state.deletedRecords:[];
+   api.state.deletedRecords.push({collection:'payments',id:p.id,deletedAt:new Date().toISOString()});
+   api.state.payments=records().filter(x=>String(x.id)!==String(p.id));api.save();
+  }
+ },true);
+ refreshGoalOptions();renderPurchaseSummary();
 })();
 </script>
 
