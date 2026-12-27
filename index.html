@@ -428,6 +428,37 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
 /* Read-only Activity centre and transaction detail sheet */
 .activity-panel{min-height:280px}.activity-filters{display:flex;flex-wrap:wrap;gap:5px;max-width:100%}.activity-tab{flex:0 0 auto;white-space:nowrap}.activity-row{width:100%;display:flex;align-items:center;gap:12px;padding:13px 3px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);text-align:left;cursor:pointer;border-radius:12px;transition:background .18s,transform .18s}.activity-row:hover,.activity-row:focus-visible{background:var(--soft-pink);outline:2px solid color-mix(in srgb,var(--purple) 38%,transparent);outline-offset:-2px}.activity-symbol.debt{background:var(--soft-pink);color:var(--pink)}.activity-symbol.loan{background:var(--soft-purple);color:var(--purple)}.activity-symbol.savings{background:#e4f6ee;color:#21865c}.activity-symbol.planned{background:#fff2df;color:#a66b16}.activity-symbol.budget{background:#e8edff;color:#596fc1}.activity-amount.debt,.activity-amount.loan,.activity-amount.savings,.activity-amount.planned,.activity-amount.budget{color:var(--ink)}.activity-detail-backdrop[hidden]{display:none!important}.activity-detail-backdrop{position:fixed;inset:0;z-index:1200;display:flex;align-items:flex-end;justify-content:center;padding:18px;background:#160d20a6;backdrop-filter:blur(5px)}.activity-detail-sheet{width:min(100%,560px);max-height:min(82vh,760px);overflow:auto;padding:18px 21px 22px;border:1px solid var(--line);border-radius:25px 25px 20px 20px;background:var(--panel);color:var(--ink);box-shadow:0 25px 80px #160d2040;animation:activitySheetIn .22s ease-out}.activity-detail-handle{width:42px;height:4px;margin:0 auto 18px;border-radius:99px;background:var(--line)}.activity-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.activity-detail-head h2{margin:3px 0 0;font-size:19px}.activity-detail-close{width:36px;height:36px;border-radius:12px;background:var(--bg);color:var(--ink);font-size:25px;line-height:1}.activity-detail-amount{text-align:center;padding:17px 12px 20px;border-radius:17px;background:linear-gradient(120deg,var(--soft-pink),var(--soft-purple));margin-bottom:15px}.activity-detail-amount strong{display:block;font-size:27px}.activity-detail-amount span{display:block;color:var(--muted);font-size:11px;margin-top:5px}.activity-detail-fields{display:grid}.activity-detail-field{display:flex;justify-content:space-between;gap:14px;padding:12px 2px;border-bottom:1px solid var(--line);font-size:12px}.activity-detail-field span{color:var(--muted)}.activity-detail-field strong{text-align:right;overflow-wrap:anywhere}.activity-readonly-note{margin:16px 0 0;padding:11px 12px;border-radius:12px;background:var(--bg);color:var(--muted);font-size:11px;text-align:center}@keyframes activitySheetIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}@media(max-width:650px){.activity-detail-backdrop{padding:8px 8px max(8px,env(safe-area-inset-bottom))}.activity-detail-sheet{padding:15px 16px 18px;border-radius:23px 23px 18px 18px;max-height:84vh}.activity-filters{flex-wrap:nowrap;overflow-x:auto;width:100%;padding:4px;scrollbar-width:none}.activity-filters::-webkit-scrollbar{display:none}.activity-tab{padding:8px 11px}.activity-row{padding:13px 4px}}
+
+/* Finance Assistant: clean chat workspace with its own side navigation */
+.mf-ai-workspace{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:min(78vh,850px);border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--panel);box-shadow:var(--shadow)}
+.mf-ai-side{padding:20px 14px;background:linear-gradient(165deg,#2b1735,#4b2459 58%,#352044);color:#fff;display:flex;flex-direction:column;gap:18px}
+.mf-ai-brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px;border-bottom:1px solid #ffffff20;font-weight:800}
+.mf-ai-brand-mark{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#f18bc4,#9b6ce0);font-weight:900}
+.mf-ai-nav{display:grid;gap:6px}
+.mf-ai-nav button{display:flex;align-items:center;gap:11px;width:100%;padding:12px;border:1px solid transparent;border-radius:12px;background:transparent;color:#eadff0;text-align:left;font-weight:650}
+.mf-ai-nav button.active,.mf-ai-nav button:hover{background:linear-gradient(110deg,#e83e9b,#7438c8);color:#fff}
+.mf-ai-nav-icon{width:22px;text-align:center;font-size:17px}
+.mf-ai-side-note{margin-top:auto;padding:12px;border:1px solid #ffffff20;border-radius:13px;color:#dfcfe8;font-size:11px;line-height:1.5}
+.mf-ai-main{min-width:0;display:flex;flex-direction:column;min-height:620px;background:var(--bg)}
+.mf-ai-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.mf-ai-topbar h2{font-size:17px;margin:0}.mf-ai-status{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px}.mf-ai-status:before{content:"";width:7px;height:7px;border-radius:50%;background:#35b779}
+.mf-ai-mobile-menu{display:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 10px}
+.mf-ai-chat{flex:1;display:flex;flex-direction:column;min-height:0}
+.mf-ai-messages{flex:1;overflow:auto;padding:clamp(18px,4vw,42px);display:flex;flex-direction:column;gap:16px}
+.mf-ai-empty{margin:auto;text-align:center;max-width:420px;padding:28px 14px}
+.mf-ai-empty-mark{width:58px;height:58px;margin:0 auto 16px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#f5c4e2,#d9c5f3);color:#65318f;font-size:27px;box-shadow:0 10px 25px #9b45b51c}
+.mf-ai-empty h3{margin:0 0 7px;font-size:22px;letter-spacing:-.7px}.mf-ai-empty p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.mf-ai-composer-wrap{padding:14px clamp(12px,3vw,28px) 20px;background:var(--panel);border-top:1px solid var(--line)}
+.mf-ai-composer{display:flex;align-items:flex-end;gap:9px;max-width:900px;margin:auto;padding:9px;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:0 5px 18px #54246b0a}
+.mf-ai-composer textarea{flex:1;min-width:0;max-height:130px;resize:vertical;border:0;outline:0;background:transparent;color:var(--ink);padding:10px 7px;font:inherit;font-size:14px}
+.mf-ai-composer button{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#e83e9b,#7438c8);color:#fff;font-size:18px}
+.mf-ai-composer button:disabled{opacity:.45;cursor:not-allowed}
+.mf-ai-privacy{text-align:center;color:var(--muted);font-size:10px;margin:9px 0 0}
+.mf-ai-subpage{padding:clamp(18px,4vw,32px);overflow:auto}.mf-ai-subpage h3{margin:0 0 6px;font-size:22px}.mf-ai-subpage>p{margin:0 0 20px;color:var(--muted);font-size:13px}
+.mf-ai-tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mf-ai-tool{padding:17px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}.mf-ai-tool b{display:block;margin-bottom:5px}.mf-ai-tool p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+.mf-ai-mobile-scrim{display:none}
+@media(max-width:760px){.mf-ai-workspace{grid-template-columns:1fr;min-height:calc(100vh - 170px);border-radius:19px}.mf-ai-side{position:absolute;z-index:40;left:14px;top:14px;bottom:14px;width:min(270px,82vw);border-radius:18px;box-shadow:0 20px 60px #16091f55;transform:translateX(-120%);transition:transform .22s ease}.mf-ai-workspace.ai-menu-open .mf-ai-side{transform:translateX(0)}.mf-ai-mobile-scrim{display:block;position:absolute;inset:0;background:#1a0c2480;z-index:35;opacity:0;pointer-events:none;transition:opacity .2s}.mf-ai-workspace.ai-menu-open .mf-ai-mobile-scrim{opacity:1;pointer-events:auto}.mf-ai-mobile-menu{display:inline-flex;align-items:center;gap:7px}.mf-ai-main{min-height:calc(100vh - 170px)}.mf-ai-topbar{padding:13px 14px}.mf-ai-tool-grid{grid-template-columns:1fr}.mf-ai-messages{padding:18px 14px}}
+
 </style>
 <style id="developerVerifiedBadgeStyles">
 #developer-profile .developer-profile-name{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
@@ -753,6 +784,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </section>
   <section class="page" id="more">
     <div class="more-heading"><div><span class="more-kicker">YOUR WORKSPACE</span><h2>More</h2><p>Manage your records, insights and preferences.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24"><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></svg></span></div>
+    <div class="more-section"><div class="more-section-title"><span>AI</span><div><h3>Finance Assistant</h3><p>Chat, financial tools and reports in one workspace.</p></div></div><div class="more-grid"><button class="more-link" type="button" data-open-page="finance-assistant"><span class="more-link-icon">✧</span><span><b>Open Finance Assistant</b><small>Start a focused financial conversation</small></span><span class="more-chevron">›</span></button></div></div>
     <div class="more-section"><div class="more-section-title"><span>01</span><div><h3>Reports &amp; Insights</h3><p>Understand where your money goes.</p></div></div><div class="more-grid">
       <button class="more-link" type="button" data-open-page="insights"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg></span><span><b>Smart Suggestions</b><small>Personal ideas from your money history</small></span><span class="more-chevron">›</span></button>
       <button class="more-link" type="button" data-open-page="reports"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16"/><path d="M8 15v-4m4 4V7m4 8V4m4 11v-6"/></svg></span><span><b>Financial Reports</b><small>Income, expenses and trends</small></span><span class="more-chevron">›</span></button>
@@ -1009,6 +1041,41 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <div><span data-en="Application" data-sw="Jina la Programu">Application</span><strong>My Finance</strong></div><div><span data-en="Founded" data-sw="Ilianzishwa">Founded</span><strong>2026</strong></div><div><span data-en="Founder / Creator" data-sw="Mwanzilishi / Muundaji">Founder / Creator</span><strong><button type="button" class="about-founder-link" data-open-page="developer-profile">Mr Nehemiah</button></strong></div><div><span data-en="Version" data-sw="Toleo">Version</span><strong data-en="Displayed by the current release" data-sw="Litaonyeshwa na toleo husika">Displayed by the current release</strong></div><div><span data-en="Official support" data-sw="Msaada rasmi">Official support</span><strong data-en="Not yet published" data-sw="Bado haijachapishwa">Not yet published</strong></div></div><p class="about-copyright">© 2026 My Finance. <span data-en="All rights reserved." data-sw="Haki zote zimehifadhiwa.">All rights reserved.</span></p></div></section>
     <footer class="about-footer"><div class="about-footer-mark">M<span>F</span></div><strong>My Finance</strong><p data-en="Plan with clarity. Track with confidence." data-sw="Panga kwa uelewa. Fuatilia kwa uhakika.">Plan with clarity. Track with confidence.</p><small>© 2026 My Finance · <button type="button" class="about-founder-link" data-open-page="developer-profile">Mr Nehemiah</button></small></footer>
   </section>
+
+  <section class="page" id="finance-assistant" aria-label="Finance Assistant">
+    <div class="mf-ai-workspace" id="mfAiWorkspace">
+      <div class="mf-ai-mobile-scrim" id="mfAiScrim"></div>
+      <aside class="mf-ai-side" aria-label="Finance Assistant navigation">
+        <div class="mf-ai-brand"><span class="mf-ai-brand-mark">AI</span><span>Finance Assistant</span></div>
+        <nav class="mf-ai-nav" aria-label="Assistant sections">
+          <button class="active" type="button" data-ai-view="chat"><span class="mf-ai-nav-icon">◌</span>Chat</button>
+          <button type="button" data-ai-view="tools"><span class="mf-ai-nav-icon">✧</span>Financial Tools</button>
+          <button type="button" data-ai-view="reports"><span class="mf-ai-nav-icon">▤</span>Reports</button>
+          <button type="button" data-ai-view="settings"><span class="mf-ai-nav-icon">⚙</span>Settings</button>
+        </nav>
+        <div class="mf-ai-side-note">Your assistant workspace. Chat stays focused on conversation; tools and reports have their own pages.</div>
+      </aside>
+      <div class="mf-ai-main">
+        <header class="mf-ai-topbar">
+          <div style="display:flex;align-items:center;gap:11px;min-width:0">
+            <button class="mf-ai-mobile-menu" id="mfAiMenu" type="button" aria-expanded="false">☰ <span>Menu</span></button>
+            <div><h2 id="mfAiTitle">Chat</h2><div class="mf-ai-status">Finance Assistant</div></div>
+          </div>
+          <span class="home-chip">My Finance</span>
+        </header>
+        <section class="mf-ai-chat" data-ai-panel="chat">
+          <div class="mf-ai-messages" id="mfAiMessages" aria-live="polite">
+            <div class="mf-ai-empty" id="mfAiWelcome"><div class="mf-ai-empty-mark">✧</div><h3>How can I help with your finances?</h3><p>Ask a question about budgeting, savings, spending or financial planning. Your conversation will appear here.</p></div>
+          </div>
+          <div class="mf-ai-composer-wrap"><form class="mf-ai-composer" id="mfAiComposer"><textarea id="mfAiInput" rows="1" placeholder="Message Finance Assistant…" aria-label="Your message"></textarea><button id="mfAiSend" type="submit" aria-label="Send message" disabled>↑</button></form><p class="mf-ai-privacy">Check important financial decisions and keep your records accurate.</p></div>
+        </section>
+        <section class="mf-ai-subpage" data-ai-panel="tools" hidden><h3>Financial Tools</h3><p>Dedicated tools for understanding and organising your recorded finances.</p><div class="mf-ai-tool-grid"><article class="mf-ai-tool"><b>Budget Assistant</b><p>Review spending against your recorded budget limits.</p></article><article class="mf-ai-tool"><b>Savings Coach</b><p>Explore practical ways to build consistent savings habits.</p></article><article class="mf-ai-tool"><b>Debt &amp; Loan Planner</b><p>Review outstanding amounts and repayment plans.</p></article><article class="mf-ai-tool"><b>Goal Planner</b><p>Organise savings targets and planned purchases.</p></article></div></section>
+        <section class="mf-ai-subpage" data-ai-panel="reports" hidden><h3>Financial Reports</h3><p>Review summaries generated from entries recorded in My Finance.</p><div class="mf-ai-tool-grid"><article class="mf-ai-tool"><b>Income &amp; Expenses</b><p>Compare money received and spending over a selected period.</p></article><article class="mf-ai-tool"><b>Cash Flow</b><p>Understand the movement between recorded income and expenses.</p></article><article class="mf-ai-tool"><b>Budget Performance</b><p>See how recorded expenses compare with budget limits.</p></article><article class="mf-ai-tool"><b>Savings Progress</b><p>Track contributions against your savings goals.</p></article></div></section>
+        <section class="mf-ai-subpage" data-ai-panel="settings" hidden><h3>Assistant Settings</h3><p>Personalise how the Finance Assistant workspace is presented.</p><div class="mf-ai-tool"><b>Conversation appearance</b><p>Chat interface uses your My Finance light or dark theme automatically.</p></div></section>
+      </div>
+    </div>
+  </section>
+
   <section class="page" id="settings"><div class="panel"><h2>Settings</h2><p class="muted">Personalise your workspace.</p><div class="form-grid"><div class="field"><label>Currency</label><select id="currency"><option value="TZS">Tanzanian Shilling (TZS)</option><option value="USD">US Dollar (USD)</option><option value="KES">Kenyan Shilling (KES)</option></select></div><div class="field"><label>Language</label><select id="language"><option>English</option><option>Kiswahili</option></select></div></div><div class="form-actions"><button class="btn" id="saveSettings">Save settings</button></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><div class="field" style="max-width:320px;margin:18px 0"><label for="themeMode">Appearance</label><select id="themeMode"><option value="adaptive">Adaptive (system)</option><option value="light">Light</option><option value="dark">Dark</option></select></div><button class="btn secondary" id="clearData">Clear all local data</button></div></section>
   <section class="page" id="developer-profile" aria-labelledby="developerProfileTitle" lang="en">
     <div class="developer-toolbar">
@@ -2642,6 +2709,23 @@ $('mfCustomizeChecks').addEventListener('change',e=>{const k=e.target.dataset.mf
 $('mfResetDashboard').addEventListener('click',()=>{localStorage.removeItem(prefKey);buildChecks();applyDashboardVisibility()});
 const oldRender=window.render;if(typeof oldRender==='function'&&!oldRender.__mfCompleteWorkspace){const wrapped=function(){const result=oldRender.apply(this,arguments);update();return result};wrapped.__mfCompleteWorkspace=true;window.render=wrapped}
 window.addEventListener('myfinance:data-changed',update);window.addEventListener('myfinance:cloud-loaded',update);update();
+})();
+</script>
+<script id="mfFinanceAssistantRuntime">
+/* Finance Assistant navigation and clean chat shell */
+(()=>{'use strict';
+const root=document.getElementById('mfAiWorkspace');if(!root)return;
+const tabs=[...root.querySelectorAll('[data-ai-view]')],panels=[...root.querySelectorAll('[data-ai-panel]')],title=document.getElementById('mfAiTitle');
+const names={chat:'Chat',tools:'Financial Tools',reports:'Financial Reports',settings:'Assistant Settings'};
+function activate(key){tabs.forEach(b=>b.classList.toggle('active',b.dataset.aiView===key));panels.forEach(p=>p.hidden=p.dataset.aiPanel!==key);title.textContent=names[key]||'Chat';closeMenu()}
+tabs.forEach(b=>b.addEventListener('click',()=>activate(b.dataset.aiView)));
+const menu=document.getElementById('mfAiMenu'),scrim=document.getElementById('mfAiScrim');
+function closeMenu(){root.classList.remove('ai-menu-open');menu.setAttribute('aria-expanded','false')}
+menu.addEventListener('click',()=>{const open=!root.classList.contains('ai-menu-open');root.classList.toggle('ai-menu-open',open);menu.setAttribute('aria-expanded',String(open))});
+scrim.addEventListener('click',closeMenu);
+const input=document.getElementById('mfAiInput'),send=document.getElementById('mfAiSend'),form=document.getElementById('mfAiComposer');
+input.addEventListener('input',()=>{send.disabled=!input.value.trim()});
+form.addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value)return;const welcome=document.getElementById('mfAiWelcome');welcome?.remove();const bubble=document.createElement('div');bubble.textContent=value;bubble.style.cssText='align-self:flex-end;max-width:min(82%,620px);padding:12px 15px;border-radius:17px 17px 5px 17px;background:linear-gradient(120deg,#e83e9b,#7438c8);color:white;white-space:pre-wrap;overflow-wrap:anywhere';document.getElementById('mfAiMessages').appendChild(bubble);input.value='';send.disabled=true;});
 })();
 </script>
 </body></html>
