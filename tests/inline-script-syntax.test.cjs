@@ -48,3 +48,18 @@ test("Financial Intelligence centre JavaScript parses and stays record-only", ()
   assert.match(source, /Savings goals and planned purchases are not added again as assets/);
   assert.doesNotMatch(source, /payment gateway|initiatePayment|transferMoney|sendMoney/i);
 });
+
+test("Data Studio import, backup, currency and document register stay informational", () => {
+  const source = fs.readFileSync("data-studio.js", "utf8");
+  assert.doesNotThrow(() => new vm.Script(source, { filename: "data-studio.js" }));
+  assert.match(source, /function parseCSV/);
+  assert.match(source, /function classifyCSV/);
+  assert.match(source, /duplicate/);
+  assert.match(source, /format: "my-finance-backup"/);
+  assert.match(source, /function restoreMerge/);
+  assert.match(source, /currencyRecords/);
+  assert.match(source, /documents/);
+  assert.match(source, /metadata only/);
+  assert.match(source, /does not connect to banks, initiate or execute payments/);
+  assert.doesNotMatch(source, /initiatePayment|transferMoney|sendMoney|paymentGateway/i);
+});
