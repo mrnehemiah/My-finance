@@ -2431,13 +2431,13 @@ const tabs=[...root.querySelectorAll('[data-debt-tab]')],views=[...root.querySel
 function activate(key){tabs.forEach(b=>b.classList.toggle('active',b.dataset.debtTab===key));views.forEach(v=>v.classList.toggle('active',v.dataset.debtView===key));}
 root.addEventListener('click',e=>{const b=e.target.closest('[data-debt-tab]');if(b)activate(b.dataset.debtTab)});
 function render(){
- const ds=Array.isArray(window.state?.debts)?window.state.debts:[];
+ const ds=typeof state!=='undefined'&&Array.isArray(state.debts)?state.debts:[];
  const open=ds.filter(d=>d.status!=='paid'&&Number(d.remaining??d.amount??0)>0);
  const sum=list=>list.reduce((n,d)=>n+Number(d.remaining??d.amount??0),0);
  const owed=sum(open.filter(d=>d.direction==='owe'||d.direction==='borrowed')),lent=sum(open.filter(d=>d.direction==='lent'));
- const total=document.getElementById('debtsTotalOutstanding');if(total)total.textContent=window.money?money(owed+lent):'TZS '+(owed+lent).toLocaleString();
- const escText=v=>window.esc?esc(String(v??'')):String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const moneyText=v=>window.money?money(Number(v||0)):'TZS '+Number(v||0).toLocaleString();
+ const total=document.getElementById('debtsTotalOutstanding');if(total)total.textContent=typeof money==='function'?money(owed+lent):'TZS '+(owed+lent).toLocaleString();
+ const escText=v=>typeof esc==='function'?esc(String(v??'')):String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const moneyText=v=>typeof money==='function'?money(Number(v||0)):'TZS '+Number(v||0).toLocaleString();
  const row=d=>{const rem=Number(d.remaining??d.amount??0),status=rem<=0||d.status==='paid'?'Fully Paid':d.status==='settled'?'Settled':d.dueDate&&new Date(d.dueDate+'T23:59:59')<new Date()?'Overdue':Number(d.repaid||0)>0?'Partially Paid':'Active';return '<div class="dashboard-item"><span class="dashboard-item-main"><b>'+escText(d.person||'Debt')+'</b><small>'+(d.direction==='lent'?'They owe you':'You owe them')+' · Due '+escText(d.dueDate||'Not set')+'</small><small><span class="workspace-tag">'+status+'</span> · Principal '+moneyText(d.amount)+'</small></span><strong class="workspace-balance">'+moneyText(rem)+'</strong></div>'};
 const set=(id,html)=>{const el=document.getElementById(id);if(el)el.innerHTML=html||'<div class="mf-debt-empty">No records to display yet.</div>'};
 set('debtOweList',ds.filter(d=>d.direction==='owe'||d.direction==='borrowed').map(row).join(''));
@@ -2453,7 +2453,7 @@ set('debtAnalytics','<div class="mf-debt-data-card"><span>Total principal record
 document.addEventListener('click',e=>{if(e.target.closest('[data-debt-repay],[data-debt-delete]'))setTimeout(render,80)});
 const original=window.renderWorkspacePages;if(typeof original==='function'&&!window.__mfDebtRenderWrapped){window.__mfDebtRenderWrapped=true;window.renderWorkspacePages=function(){const out=original.apply(this,arguments);render();return out}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
-setInterval(()=>{if(document.getElementById('debts')?.classList.contains('active'))render()},2500);
+
 })();
 </script>
 </body></html>
