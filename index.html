@@ -482,6 +482,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media(max-width:640px){.mf-icon-art{width:1.1em;height:1.1em}.nav .nav-icon svg,.mf-side-nav .nav-icon svg{width:22px;height:22px}}
 @media(prefers-reduced-motion:reduce){.nav .nav-icon svg,.mf-side-nav .nav-icon svg{transition:none}}
 </style>
+<style id="mfDebtWorkspaceStyles">
+#debts .mf-debt-hero{padding:22px;border-radius:24px;background:linear-gradient(135deg,#713bb5 0%,#9b5bd0 58%,#d27ab9 100%);color:#fff;box-shadow:0 14px 34px #7d43a52b}
+#debts .mf-debt-hero-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}#debts .mf-debt-hero h2{font-size:25px;margin:5px 0}#debts .mf-debt-hero p{margin:0;color:#f4eaff;font-size:12px}#debts .mf-debt-hero .more-kicker{color:#f0dfff}#debts .mf-debt-hero-icon{width:42px;height:42px;border-radius:15px;background:#ffffff24;display:grid;place-items:center;font-size:24px}
+#debts .mf-debt-total{margin:22px 0 16px;padding:17px;border-radius:17px;background:#ffffff19;border:1px solid #ffffff35}#debts .mf-debt-total span,#debts .mf-debt-total small{display:block;color:#f4eaff;font-size:10px}#debts .mf-debt-total strong{display:block;font-size:30px;letter-spacing:-1px;margin:5px 0}
+#debts .mf-debt-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}#debts .mf-debt-summary>div{padding:13px;border-radius:15px;background:#ffffff20}#debts .mf-debt-summary span,#debts .mf-debt-summary small{display:block;font-size:10px;color:#f5eaff}#debts .mf-debt-summary strong{display:block;font-size:16px;margin:5px 0}
+#debts .mf-debt-main-actions{margin:14px 0 17px}#debts .mf-debt-main-actions .btn{flex:1;justify-content:center;min-height:45px;border-radius:14px}
+#debts .mf-debt-tabs{display:flex;gap:8px;overflow-x:auto;padding:3px 1px 12px;margin-bottom:5px;scrollbar-width:thin}#debts .mf-debt-tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:10px 14px;font-size:11px;font-weight:750;white-space:nowrap}#debts .mf-debt-tabs button.active{background:linear-gradient(120deg,#7541b8,#b15ebc);border-color:transparent;color:#fff;box-shadow:0 5px 14px #8c4eb52b}
+#debts .mf-debt-view{display:none}#debts .mf-debt-view.active{display:block}#debts .mf-debt-panel{border-radius:20px;padding:17px;margin:0 0 13px}#debts .mf-debt-panel h2{font-size:16px;margin:0 0 13px}#debts .mf-debt-insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mf-debt-mini{padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.mf-debt-mini span,.mf-debt-mini small{display:block;color:var(--muted);font-size:10px}.mf-debt-mini b{display:block;font-size:12px;margin:6px 0}.mf-debt-data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mf-debt-data-card{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.mf-debt-data-card span,.mf-debt-data-card small{display:block;color:var(--muted);font-size:10px}.mf-debt-data-card b{display:block;font-size:16px;margin:5px 0}.mf-debt-empty{padding:20px;text-align:center;color:var(--muted);font-size:12px;border:1px dashed var(--line);border-radius:14px}
+@media(max-width:640px){#debts .mf-debt-hero{padding:18px;border-radius:20px}#debts .mf-debt-total strong{font-size:26px}#debts .mf-debt-insight-grid{grid-template-columns:1fr}.mf-debt-data-grid{grid-template-columns:1fr 1fr}}
+</style>
 </head>
 <body>
 <div class="auth-gate" id="authGate" role="main" aria-label="My Finance sign in" hidden>
@@ -730,9 +740,24 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <p class="more-footnote">My Finance is a manual record-keeping tool. It does not connect to banks or move real money.</p>
   </section>
   <section class="page" id="debts">
-    <div class="more-heading"><div><span class="more-kicker">FINANCIAL MANAGEMENT</span><h2>Debts &amp; Loans</h2><p>Track what you owe and what others owe you.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7m-8 0h8v8"/></svg></span></div>
-    <div class="activity-summary"><div class="activity-stat expense-stat"><span>You owe</span><strong id="debtsOwedTotal">TZS 0</strong><small>Outstanding balance</small></div><div class="activity-stat income-stat"><span>Owed to you</span><strong id="debtsLentTotal">TZS 0</strong><small>Outstanding balance</small></div></div>
-    <div class="panel"><div class="panel-head"><div><h2>Your debt records</h2><div class="muted">Record repayments to keep outstanding balances up to date.</div></div><div class="mf-debt-quick-actions"><button class="btn secondary" id="newDebtBtn" type="button">＋ Add debt</button><button class="btn" id="newLoanBtn" type="button">＋ Give loan</button></div></div><div id="debtRecords" class="dashboard-list"></div></div>
+    <div class="mf-debt-hero">
+      <div class="mf-debt-hero-top"><div><span class="more-kicker">FINANCIAL MANAGEMENT</span><h2>Debts &amp; Loans</h2><p>Manage your debts, personal loans and repayments.</p></div><span class="mf-debt-hero-icon">↗</span></div>
+      <div class="mf-debt-total"><span>TOTAL OUTSTANDING</span><strong id="debtsTotalOutstanding">TZS 0</strong><small>Combined balance across open records</small></div>
+      <div class="mf-debt-summary"><div><span>I Owe</span><strong id="debtsOwedTotal">TZS 0</strong><small>Outstanding balance</small></div><div><span>Owed to Me</span><strong id="debtsLentTotal">TZS 0</strong><small>Outstanding balance</small></div></div>
+    </div>
+    <div class="mf-debt-quick-actions mf-debt-main-actions"><button class="btn secondary" id="newDebtBtn" type="button">＋ Add Debt</button><button class="btn" id="newLoanBtn" type="button">＋ Give Loan</button></div>
+    <nav class="mf-debt-tabs" aria-label="Debt management sections">
+      <button class="active" type="button" data-debt-tab="overview">Overview</button><button type="button" data-debt-tab="owe">Debts I Owe</button><button type="button" data-debt-tab="lent">Loans I Gave</button><button type="button" data-debt-tab="repayments">Repayments</button><button type="button" data-debt-tab="schedules">Repayment Schedules</button><button type="button" data-debt-tab="interest">Interest &amp; Agreements</button><button type="button" data-debt-tab="attachments">Attachments</button><button type="button" data-debt-tab="reminders">Reminders</button><button type="button" data-debt-tab="analytics">Analytics</button>
+    </nav>
+    <div class="mf-debt-view active" data-debt-view="overview"><div class="panel mf-debt-panel"><div class="panel-head"><div><h2>Recent obligations</h2><div class="muted">Your active debts and loans at a glance.</div></div></div><div id="debtRecords" class="dashboard-list"></div></div><div class="mf-debt-insight-grid"><div class="mf-debt-mini"><span>Keep track</span><b>Repayments &amp; due dates</b><small>Record each repayment to keep balances accurate.</small></div><div class="mf-debt-mini"><span>Stay organised</span><b>Agreements &amp; evidence</b><small>Keep notes, receipts and supporting documents with each record.</small></div></div></div>
+    <div class="mf-debt-view" data-debt-view="owe"><div class="panel mf-debt-panel"><h2>Debts I Owe</h2><div id="debtOweList" class="dashboard-list"></div></div></div>
+    <div class="mf-debt-view" data-debt-view="lent"><div class="panel mf-debt-panel"><h2>Loans I Gave</h2><div id="debtLentList" class="dashboard-list"></div></div></div>
+    <div class="mf-debt-view" data-debt-view="repayments"><div class="panel mf-debt-panel"><h2>Repayments</h2><p class="muted">Repayment activity is recorded against each debt or loan. Open a record and choose Record repayment to add or review its payment history.</p><div id="debtRepaymentSummary" class="mf-debt-data-grid"></div></div></div>
+    <div class="mf-debt-view" data-debt-view="schedules"><div class="panel mf-debt-panel"><h2>Repayment Schedules</h2><div id="debtScheduleList" class="dashboard-list"></div></div></div>
+    <div class="mf-debt-view" data-debt-view="interest"><div class="panel mf-debt-panel"><h2>Interest &amp; Agreements</h2><div id="debtInterestList" class="dashboard-list"></div></div></div>
+    <div class="mf-debt-view" data-debt-view="attachments"><div class="panel mf-debt-panel"><h2>Attachments</h2><div id="debtAttachmentList" class="dashboard-list"></div></div></div>
+    <div class="mf-debt-view" data-debt-view="reminders"><div class="panel mf-debt-panel"><h2>Reminders</h2><p class="muted">Use due dates on each record to identify upcoming and overdue repayments. Reminder delivery settings can be connected when notification permissions are configured.</p><div id="debtReminderList" class="dashboard-list"></div></div></div>
+    <div class="mf-debt-view" data-debt-view="analytics"><div class="panel mf-debt-panel"><h2>Analytics</h2><div id="debtAnalytics" class="mf-debt-data-grid"></div></div></div>
     <div class="panel saving-editor mf-debt-editor" id="debtEditor"><div class="panel-head"><div><span class="more-kicker">NEW FINANCIAL RECORD</span><h2 id="debtFormTitle">Add Debt</h2><div class="muted" id="debtFormSubtitle">Record a debt you owe or a loan you have received.</div></div><button class="btn secondary" id="cancelDebtEdit" type="button">Close</button></div>
       <form id="debtForm">
         <div class="mf-debt-form-section"><h3>01 · Personal information</h3><div class="form-grid">
@@ -2397,6 +2422,38 @@ window.mfCloseQuickModal=close;
  };
  const start=()=>{convert(document.body);new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)convert(node)}))).observe(document.body,{childList:true,subtree:true});};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
+<script id="mfDebtWorkspaceRuntime">
+(()=>{'use strict';
+const root=document.getElementById('debts');if(!root)return;
+const tabs=[...root.querySelectorAll('[data-debt-tab]')],views=[...root.querySelectorAll('[data-debt-view]')];
+function activate(key){tabs.forEach(b=>b.classList.toggle('active',b.dataset.debtTab===key));views.forEach(v=>v.classList.toggle('active',v.dataset.debtView===key));}
+root.addEventListener('click',e=>{const b=e.target.closest('[data-debt-tab]');if(b)activate(b.dataset.debtTab)});
+function render(){
+ const ds=Array.isArray(window.state?.debts)?window.state.debts:[];
+ const open=ds.filter(d=>d.status!=='paid'&&Number(d.remaining??d.amount??0)>0);
+ const sum=list=>list.reduce((n,d)=>n+Number(d.remaining??d.amount??0),0);
+ const owed=sum(open.filter(d=>d.direction==='owe'||d.direction==='borrowed')),lent=sum(open.filter(d=>d.direction==='lent'));
+ const total=document.getElementById('debtsTotalOutstanding');if(total)total.textContent=window.money?money(owed+lent):'TZS '+(owed+lent).toLocaleString();
+ const escText=v=>window.esc?esc(String(v??'')):String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const moneyText=v=>window.money?money(Number(v||0)):'TZS '+Number(v||0).toLocaleString();
+ const row=d=>{const rem=Number(d.remaining??d.amount??0),status=rem<=0||d.status==='paid'?'Fully Paid':d.status==='settled'?'Settled':d.dueDate&&new Date(d.dueDate+'T23:59:59')<new Date()?'Overdue':Number(d.repaid||0)>0?'Partially Paid':'Active';return '<div class="dashboard-item"><span class="dashboard-item-main"><b>'+escText(d.person||'Debt')+'</b><small>'+(d.direction==='lent'?'They owe you':'You owe them')+' · Due '+escText(d.dueDate||'Not set')+'</small><small><span class="workspace-tag">'+status+'</span> · Principal '+moneyText(d.amount)+'</small></span><strong class="workspace-balance">'+moneyText(rem)+'</strong></div>'};
+const set=(id,html)=>{const el=document.getElementById(id);if(el)el.innerHTML=html||'<div class="mf-debt-empty">No records to display yet.</div>'};
+set('debtOweList',ds.filter(d=>d.direction==='owe'||d.direction==='borrowed').map(row).join(''));
+set('debtLentList',ds.filter(d=>d.direction==='lent').map(row).join(''));
+set('debtScheduleList',ds.filter(d=>d.dueDate||d.schedule).map(d=>'<div class="dashboard-item"><span class="dashboard-item-main"><b>'+escText(d.person)+'</b><small>'+(escText(d.schedule||'One-time / no frequency'))+' · Due '+escText(d.dueDate||'Date not set')+'</small></span><strong>'+moneyText(d.installmentAmount||d.remaining||d.amount)+'</strong></div>').join(''));
+set('debtInterestList',ds.filter(d=>Number(d.interestAmount||0)>0||d.interestType&&d.interestType!=='none'||d.note).map(d=>'<div class="dashboard-item"><span class="dashboard-item-main"><b>'+escText(d.person)+'</b><small>Interest: '+moneyText(d.interestAmount||0)+' · '+escText(d.interestType||'No interest')+'</small><small>'+escText(d.note||'No agreement notes added')+'</small></span><strong>'+moneyText(d.totalDue||d.amount)+'</strong></div>').join(''));
+set('debtAttachmentList',ds.filter(d=>Array.isArray(d.attachments)&&d.attachments.length).map(d=>'<div class="dashboard-item"><span class="dashboard-item-main"><b>'+escText(d.person)+'</b><small>'+d.attachments.length+' attachment(s)</small></span><span>'+d.attachments.map((a,i)=>'<a href="'+escText(a.dataUrl||'#')+'" target="_blank" rel="noopener">'+escText(a.name||('File '+(i+1)))+'</a>').join(' · ')+'</span></div>').join(''));
+set('debtReminderList',open.filter(d=>d.dueDate).map(d=>'<div class="dashboard-item"><span class="dashboard-item-main"><b>'+escText(d.person)+'</b><small>Due '+escText(d.dueDate)+'</small></span><strong>'+moneyText(d.remaining??d.amount)+'</strong></div>').join(''));
+const paid=ds.reduce((n,d)=>n+Number(d.repaid||0),0),principal=ds.reduce((n,d)=>n+Number(d.amount||0),0),interest=ds.reduce((n,d)=>n+Number(d.interestAmount||0),0);
+set('debtRepaymentSummary','<div class="mf-debt-data-card"><span>Total repaid (recorded)</span><b>'+moneyText(paid)+'</b></div><div class="mf-debt-data-card"><span>Records with repayments</span><b>'+ds.filter(d=>Number(d.repaid||0)>0).length+'</b></div>');
+set('debtAnalytics','<div class="mf-debt-data-card"><span>Total principal recorded</span><b>'+moneyText(principal)+'</b></div><div class="mf-debt-data-card"><span>Outstanding balance</span><b>'+moneyText(owed+lent)+'</b></div><div class="mf-debt-data-card"><span>Interest recorded</span><b>'+moneyText(interest)+'</b></div><div class="mf-debt-data-card"><span>Total repayments</span><b>'+moneyText(paid)+'</b></div>');
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-debt-repay],[data-debt-delete]'))setTimeout(render,80)});
+const original=window.renderWorkspacePages;if(typeof original==='function'&&!window.__mfDebtRenderWrapped){window.__mfDebtRenderWrapped=true;window.renderWorkspacePages=function(){const out=original.apply(this,arguments);render();return out}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
+setInterval(()=>{if(document.getElementById('debts')?.classList.contains('active'))render()},2500);
 })();
 </script>
 </body></html>
