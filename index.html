@@ -678,6 +678,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         <button type="button" class="home-action" data-home-action="expense"><span class="home-action-icon expense"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7m-8 0h8v8"/></svg></span><span><b>Add Expense</b><small>Record money spent</small></span><span class="home-action-arrow">›</span></button>
         <button type="button" class="home-action" data-home-action="debt"><span class="home-action-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3z M8 7V4h8v3M3 12h18m-11 0v2h4v-2"/></svg></span><span><b>Add Debt / Loan</b><small>Track Debt and Loan records</small></span><span class="home-action-arrow">›</span></button>
         <button type="button" class="home-action" data-home-action="planned"><span class="home-action-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4m8-4v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z"/></svg></span><span><b>Plan a Payment</b><small>Remember what is due</small></span><span class="home-action-arrow">›</span></button>
+        <button type="button" class="home-action" data-mf-page="savings"><span class="home-action-icon">＋</span><span><b>Savings &amp; Goals</b><small>Track your goal progress</small></span><span class="home-action-arrow">›</span></button>
+        <button type="button" class="home-action" data-mf-page="budgets"><span class="home-action-icon">◫</span><span><b>Manage Budget</b><small>Review spending limits</small></span><span class="home-action-arrow">›</span></button>
+        <button type="button" class="home-action" data-mf-page="debit"><span class="home-action-icon">↗</span><span><b>Debit Records</b><small>Review money lent</small></span><span class="home-action-arrow">›</span></button>
+        <button type="button" class="home-action" data-mf-page="loan"><span class="home-action-icon">↙</span><span><b>Loan Records</b><small>Review money borrowed</small></span><span class="home-action-arrow">›</span></button>
       </div>
     </section>
     <section class="panel mf-chart-panel mf-section">
@@ -2713,6 +2717,7 @@ $('mfCalendarPrev').addEventListener('click',()=>{calendarCursor.setMonth(calend
 $('mfCalendarNext').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1);renderCalendar()});
 $('mfCalendarDays').addEventListener('click',e=>{const b=e.target.closest('[data-mf-date]');if(!b)return;selectedDate=b.dataset.mfDate;const d=new Date(selectedDate+'T12:00:00');calendarCursor=new Date(d.getFullYear(),d.getMonth(),1);renderCalendar()});
 $('mfWorkspaceSummary').addEventListener('click',e=>{const b=e.target.closest('[data-mf-page]');if(b&&typeof showPage==='function')showPage(b.dataset.mfPage)});
+document.querySelector('.home-quick-actions')?.addEventListener('click',e=>{const b=e.target.closest('[data-mf-page]');if(b&&typeof showPage==='function')showPage(b.dataset.mfPage)});
 const prefKey='myFinanceDashboardSections:'+((localStorage.getItem('myFinanceActiveUser')||'guest'));
 function readPrefs(){try{return JSON.parse(localStorage.getItem(prefKey)||'{}')}catch{return {}}}
 function applyDashboardVisibility(){const prefs=readPrefs();document.querySelectorAll('.mf-workspace-tile').forEach((tile,i)=>{tile.hidden=prefs[keys[i]]===false})}
