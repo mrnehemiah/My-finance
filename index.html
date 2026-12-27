@@ -1834,7 +1834,7 @@ async function executeMyFinanceAIEdit({target,recordId,field,oldValue,newValue,r
  const workspace=JSON.parse(JSON.stringify(rows[0].data));
  const collection=target==="payments"?"payments":target;
  const items=Array.isArray(workspace[collection])?workspace[collection]:[];
- const keyFor=item=>target==="budgets"?String(item.category||"")+"|"+String(item.period||"monthly"):target==="categories"?String(item.name||""):String(item.id??"");
+ const keyFor=item=>String(item.id??(target==="budgets"?String(item.category||"")+"|"+String(item.period||"monthly"):target==="categories"?String(item.name||""):""));
  const index=items.findIndex(item=>keyFor(item)===String(recordId));
  if(index<0)throw new Error("The selected record no longer exists. Refresh and ask AI again.");
  const current=items[index]?.[field];
