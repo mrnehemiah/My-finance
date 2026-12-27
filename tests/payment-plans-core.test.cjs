@@ -42,3 +42,15 @@ test("legacy completed payment plans remain completed and have no outstanding ba
   assert.equal(core.remaining(plan), 0);
   assert.equal(core.status(plan, "2026-12-27"), "paid");
 });
+
+test("recurrence preserves the original month-end anchor across short months", () => {
+  const february = { dueDate: "2027-01-31", recurrence: "monthly", recurrenceAnchorDate: "2027-01-31", recurrenceIndex: 0 };
+  assert.equal(core.nextDueDate(february), "2027-02-28");
+  assert.equal(core.nextDueDate({ ...february, dueDate: "2027-02-28", recurrenceIndex: 1 }), "2027-03-31");
+});
+test("invalid calendar dates and invalid recurrence intervals are rejected", () => {
+  assert.equal(core.addInterval("2027-02-29", 1, "monthly"), null);
+  assert.equal(core.addInterval("2027-13-01", 1, "monthly"), null);
+  assert.equal(core.addInterval("2027-01-01", Infinity, "daily"), null);
+  assert.equal(core.addInterval("2027-01-01", 0, "daily"), null);
+});
