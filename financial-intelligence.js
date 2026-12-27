@@ -60,8 +60,8 @@
     const average = monthlyAverage();
     const assets = state.assets.slice().sort((a, b) => String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || "")));
     const investments = state.investments.slice().sort((a, b) => String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || "")));
-    const assetRows = assets.length ? assets.map((item) => '<article class="mfi-record"><div><b>' + esc(item.name) + '</b><small>' + esc(item.category || "Other asset") + (item.note ? " · " + esc(item.note) : "") + '</small></div><strong>' + money(item.currentValue) + '</strong><button type="button" data-remove-asset="' + esc(item.id) + '" aria-label="Delete ' + esc(item.name) + '">Delete</button></article>').join("") : '<p class="mfi-empty">No assets recorded yet. Add property, equipment, vehicles or other assets you own.</p>';
-    const investmentRows = investments.length ? investments.map((item) => '<article class="mfi-record"><div><b>' + esc(item.name) + '</b><small>' + esc(item.type || "Investment record") + ' · Invested ' + money(item.investedAmount) + '</small></div><strong>' + money(item.currentValue) + '</strong><button type="button" data-remove-investment="' + esc(item.id) + '" aria-label="Delete ' + esc(item.name) + '">Delete</button></article>').join("") : '<p class="mfi-empty">No investments recorded yet. Add an existing investment and update its estimated value when needed.</p>';
+    const assetRows = assets.length ? assets.map((item) => '<article class="mfi-record"><div><b>' + esc(item.name) + '</b><small>' + esc(item.category || "Other asset") + (item.note ? " · " + esc(item.note) : "") + '</small></div><strong>' + money(item.currentValue) + '</strong><button type="button" data-edit-asset="' + esc(item.id) + '">Update value</button><button type="button" data-remove-asset="' + esc(item.id) + '" aria-label="Delete ' + esc(item.name) + '">Delete</button></article>').join("") : '<p class="mfi-empty">No assets recorded yet. Add property, equipment, vehicles or other assets you own.</p>';
+    const investmentRows = investments.length ? investments.map((item) => '<article class="mfi-record"><div><b>' + esc(item.name) + '</b><small>' + esc(item.type || "Investment record") + ' · Invested ' + money(item.investedAmount) + '</small></div><strong>' + money(item.currentValue) + '</strong><button type="button" data-edit-investment="' + esc(item.id) + '">Update value</button><button type="button" data-remove-investment="' + esc(item.id) + '" aria-label="Delete ' + esc(item.name) + '">Delete</button></article>').join("") : '<p class="mfi-empty">No investments recorded yet. Add an existing investment and update its estimated value when needed.</p>';
     const forecastRows = Array.from({ length: 6 }, (_, index) => {
       const month = new Date(new Date().getFullYear(), new Date().getMonth() + index + 1, 1);
       return '<tr><td>' + esc(month.toLocaleDateString(undefined, { month: "short", year: "numeric" })) + '</td><td>' + money(average.income) + '</td><td>' + money(average.expenses) + '</td><td>' + money(total.cash + average.net * (index + 1)) + '</td></tr>';
@@ -170,11 +170,30 @@
       save();
     });
     page.addEventListener("click", (event) => {
+      const editAsset = event.target.closest("[data-edit-asset]");
+      const editInvestment = event.target.closest("[data-edit-investment]");
       const assetButton = event.target.closest("[data-remove-asset]");
       const investmentButton = event.target.closest("[data-remove-investment]");
+      const state = getState();
+      if (editAsset || editInvestment) {
+        const collection = editAsset ? state.assets : state.investments;
+        const recordId = editAsset ? editAsset.dataset.editAsset : editInvestment.dataset.editInvestment;
+        const record = collection.find((item) => String(item.id) === recordId);
+        if (!record) return;
+        const entered = window.prompt("Enter the updated estimated value:", String(record.currentValue));
+        if (entered === null) return;
+        const updated = Number(entered);
+        if (!Number.isFinite(updated) || updated < 0) {
+          window.alert("Enter a valid value of zero or more.");
+          return;
+        }
+        record.currentValue = updated;
+        record.updatedAt = new Date().toISOString();
+        save();
+        return;
+      }
       if (!assetButton && !investmentButton) return;
       if (!window.confirm("Delete this record from your Financial Intelligence centre?")) return;
-      const state = getState();
       if (assetButton) state.assets = state.assets.filter((item) => String(item.id) !== assetButton.dataset.removeAsset);
       if (investmentButton) state.investments = state.investments.filter((item) => String(item.id) !== investmentButton.dataset.removeInvestment);
       save();
