@@ -54,3 +54,8 @@ test("invalid calendar dates and invalid recurrence intervals are rejected", () 
   assert.equal(core.addInterval("2027-01-01", Infinity, "daily"), null);
   assert.equal(core.addInterval("2027-01-01", 0, "daily"), null);
 });
+
+test("anchored custom recurrence advances by the interval for each occurrence", () => {
+  const plan = { dueDate: "2026-12-27", recurrence: "custom", recurrenceAnchorDate: "2026-12-27", recurrenceIndex: 1, customInterval: 3, customUnit: "day" };
+  assert.equal(core.nextDueDate(plan), "2027-01-02");
+});
