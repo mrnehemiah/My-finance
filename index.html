@@ -2565,16 +2565,16 @@ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
  card.addEventListener('pointerleave',()=>{card.style.transform='';});
 }
 function update(){
- if(!Array.isArray(window.state?.transactions))return;
- const tx=window.state.transactions;
+ if(typeof state==='undefined'||!Array.isArray(state.transactions))return;
+ const tx=state.transactions;
  const income=tx.filter(x=>x.type==='income').reduce((n,x)=>n+Number(x.amount||0),0);
  const expenses=tx.filter(x=>x.type==='expense').reduce((n,x)=>n+Number(x.amount||0),0);
  const main=income-expenses;
- const debts=Array.isArray(window.state.debts)?window.state.debts:[];
+ const debts=Array.isArray(state.debts)?state.debts:[];
  const outstanding=d=>Math.max(0,Number(d.remaining??(Number(d.amount||0)-Number(d.repaid||0))));
- const receivables=debts.filter(d=>d.direction==='lent'&&d.status!=='paid').reduce((n,d)=>n+outstanding(d),0);
+ const receivables=debts.filter(d=>d.direction==='lent'&&d.status!=='paid'&&(d.cashTransferred===true||tx.some(t=>String(t.linkedDebtId)===String(d.id)))).reduce((n,d)=>n+outstanding(d),0);
  const liabilities=debts.filter(d=>(d.direction==='owe'||d.direction==='borrowed')&&d.status!=='paid').reduce((n,d)=>n+outstanding(d),0);
- const currency=window.state.currency||'TZS';
+ const currency=state.currency||'TZS';
  const fmt=n=>new Intl.NumberFormat(undefined,{style:'currency',currency,maximumFractionDigits:2}).format(Number(n||0));
  document.getElementById('mfAvailableBalance').textContent=fmt(main);
  document.getElementById('mfNetPosition').textContent=fmt(main+receivables-liabilities);
