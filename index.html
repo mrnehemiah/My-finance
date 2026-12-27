@@ -1402,8 +1402,8 @@ function renderMonthlyCashFlow(){
   const monthTransactions=transactions.filter(item=>{
    const raw=String(item.date||"").trim();
    let dateKey=raw.slice(0,10);
-   const slash=raw.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/);
-   const dash=raw.match(/^(\\d{1,2})-(\\d{1,2})-(\\d{4})$/);
+   const slash=raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+   const dash=raw.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
    if(slash||dash){const parts=(slash||dash);dateKey=parts[3]+"-"+String(parts[2]).padStart(2,"0")+"-"+String(parts[1]).padStart(2,"0");}
    return dateKey.slice(0,7)===monthKey;
   });
