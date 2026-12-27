@@ -841,7 +841,35 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </section>
   <section class="page" id="budgets">
     <div class="more-heading"><div><span class="more-kicker">PLAN YOUR MONEY</span><h2>Budgets</h2><p>Create spending limits, compare periods and track your progress.</p></div><span class="more-heading-mark">▤</span></div>
-    <div class="budget-alert-panel" aria-live="polite"></div>
+    <div class="saving-hero budget-hero">
+      <div class="saving-hero-label">TOTAL BUDGET · <span id="budgetPeriodLabel">This month</span></div>
+      <strong id="budgetTotal">TZS 0</strong>
+      <p>Spent <b id="budgetHeroSpent">TZS 0</b> · Remaining <b id="budgetRemainingCopy">TZS 0</b></p>
+      <div class="saving-hero-divider"></div>
+      <div class="saving-hero-progress-label"><span>Budget used</span><b id="budgetHeroPercent">0%</b></div>
+      <div class="saving-hero-track"><span id="budgetHeroProgress"></span></div>
+      <div class="saving-hero-foot"><span id="budgetCurrentMonth">This month</span><span id="budgetRemainingHint">Bajeti iliyobaki</span></div>
+    </div>
+    <div class="saving-overview">
+      <div class="saving-stat"><span>Total spent</span><strong id="budgetSpent">TZS 0</strong><small>Recorded expenses</small></div>
+      <div class="saving-stat"><span>Remaining budget</span><strong id="budgetRemaining">TZS 0</strong><small>Available in this period</small></div>
+    </div>
+    <div class="panel" id="budgetEditor">
+      <div class="panel-head"><div><h2 id="budgetFormTitle">Create a budget</h2><div class="muted">Set a spending limit for a category and period.</div></div><button class="btn secondary" id="newBudgetBtn" type="button">New budget</button></div>
+      <form id="budgetForm">
+        <div class="form-grid">
+          <div class="field"><label for="budgetCategory">Category</label><select id="budgetCategory" required><option value="Food">Food</option></select></div>
+          <div class="field"><label for="budgetPeriod">Period</label><select id="budgetPeriod" required><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></div>
+          <div class="field"><label for="budgetLimit">Limit (TZS)</label><input id="budgetLimit" type="number" min="1" step="1" required placeholder="e.g. 150000"></div>
+        </div>
+        <div class="form-actions"><button class="btn" id="saveBudgetButton" type="submit">Save budget</button><button class="btn secondary" id="cancelBudgetEdit" type="button" hidden>Cancel edit</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div><h2>Your budgets</h2><div class="muted">Track category limits and spending.</div></div><select id="budgetViewPeriod" aria-label="Filter budgets"><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="all">All periods</option></select></div>
+      <div id="budgetList"></div>
+    </div>
+    <div class="panel"><h2>Budget alerts</h2><div class="budget-alert-panel" id="budgetAlerts" aria-live="polite"></div></div>
   </section>
   <section class="page" id="reports"><div class="panel"><h2>Financial summary</h2><div class="muted">Based on transactions saved in your My Finance workspace.</div><div id="reportContent" style="margin-top:18px"></div></div></section>
   <section class="page" id="insights">
