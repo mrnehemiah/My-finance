@@ -751,7 +751,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         </div>
         <button type="button" id="mfCalendarView" aria-pressed="false">Agenda view</button>
       </div>
-      <div class="mf-calendar-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <div class="mf-calendar-weekdays" id="mfCalendarWeekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
       <div class="mf-calendar-days" id="mfCalendarDays"></div>
       <div class="mf-calendar-events" id="mfCalendarEvents" aria-live="polite">Select a date to see its financial events.</div>
     </section>
@@ -2904,8 +2904,8 @@ function eventList(date){
  const tx=(state.transactions||[]).filter(x=>x.date===date).map(x=>({name:x.note||x.category||x.type,kind:x.type==='income'?'income':'expense',amount:x.amount,detail:'Recorded transaction · '+(x.category||x.type),date,sort:0}));
  const plans=(state.payments||[]).filter(x=>x.status!=='paid'&&x.dueDate===date).map(x=>({name:x.title||'Planned payment',kind:'planned',amount:x.amount,detail:'Due payment',date,sort:1}));
  const completed=(state.payments||[]).filter(x=>x.status==='paid'&&String(x.paidDate||x.completedAt||'').slice(0,10)===date).map(x=>({name:x.title||'Completed payment',kind:'planned',amount:x.amount,detail:'Completed planned payment',date,sort:2}));
- const debts=(state.debts||[]).filter(x=>x.status!=='paid'&&x.dueDate===date).map(x=>({name:(x.person||'Debt / Loan')+' repayment',kind:'planned',amount:x.remaining??x.amount,detail:'Debt / loan due',date,sort:3}));
- const goals=(state.goals||[]).filter(x=>x.date===date&&!x.purchaseCompletedAt).map(x=>({name:(x.name||'Savings goal')+' target date',kind:'planned',amount:x.target,detail:'Goal deadline',date,sort:4}));
+ const debts=(state.debts||[]).filter(x=>x.status!=='paid'&&x.dueDate===date&&Number(x.remaining??(Number(x.amount||0)-Number(x.repaid||0)))>0).map(x=>({name:(x.person||'Debt / Loan')+' repayment',kind:'planned',amount:x.remaining??Math.max(0,Number(x.amount||0)-Number(x.repaid||0)),detail:'Debt / loan due',date,sort:3}));
+ const goals=(state.goals||[]).filter(x=>String(x.date||x.targetDate||'').slice(0,10)===date&&!x.purchaseCompletedAt&&Number(x.current||0)<Number(x.target||Infinity)).map(x=>({name:(x.name||'Savings goal')+' target date',kind:'planned',amount:Math.max(0,Number(x.target||0)-Number(x.current||0)),detail:'Goal deadline',date,sort:4}));
  const contributions=(state.goals||[]).flatMap(g=>(Array.isArray(g.contributions)?g.contributions:[]).filter(x=>x.date===date).map(x=>({name:(g.name||'Savings goal')+' contribution',kind:'savings',amount:x.amount,detail:x.note||'Savings contribution',date,sort:5})));
  return [...tx,...plans,...completed,...debts,...goals,...contributions].sort((a,b)=>a.sort-b.sort);
 }
@@ -2936,7 +2936,7 @@ function renderCalendar(){
  $('mfCalendarMonth').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
  const cells=[];for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=localDateKey(d),events=eventList(key),inMonth=d.getMonth()===m,visible=events.filter(e=>calendarFilter==='all'||e.kind===calendarFilter);cells.push('<button type="button" class="mf-calendar-day'+(!inMonth?' muted':'')+(key===selectedDate?' selected':'')+(key===localDateKey(new Date())?' today':'')+'" data-mf-date="'+key+'" aria-label="'+key+', '+visible.length+' visible event(s)"><span>'+d.getDate()+'</span><span class="mf-calendar-markers">'+(['income','expense','planned','savings'].filter(k=>visible.some(e=>e.kind===k)).map(k=>'<i class="'+k+'"></i>').join(''))+'</span></button>');}
  $('mfCalendarDays').hidden=calendarAgenda;$('mfCalendarWeekdays').hidden=calendarAgenda;$('mfCalendarDays').innerHTML=cells.join('');
- const events=monthEvents(),totals={income:0,expense:0,planned:0};events.forEach(e=>{if(e.kind==='income'&&e.detail.startsWith('Recorded transaction'))totals.income+=Number(e.amount||0);else if(e.kind==='expense'&&e.detail.startsWith('Recorded transaction'))totals.expense+=Number(e.amount||0);else if(e.kind==='planned'&&e.detail==='Due payment')totals.planned+=Number(e.amount||0)});
+ const events=[];for(let day=1;day<=new Date(y,m+1,0).getDate();day++)events.push(...eventList(localDateKey(new Date(y,m,day))));const totals={income:0,expense:0,planned:0};events.forEach(e=>{if(e.kind==='income'&&e.detail.startsWith('Recorded transaction'))totals.income+=Number(e.amount||0);else if(e.kind==='expense'&&e.detail.startsWith('Recorded transaction'))totals.expense+=Number(e.amount||0);else if(e.kind==='planned'&&e.detail==='Due payment')totals.planned+=Number(e.amount||0)});
  $('mfCalendarSummary').innerHTML='<div><small>Recorded income</small><b>'+val(totals.income)+'</b></div><div><small>Recorded expenses</small><b>'+val(totals.expense)+'</b></div><div><small>Planned payments due</small><b>'+val(totals.planned)+'</b></div>';
  document.querySelectorAll('[data-mf-calendar-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mfCalendarFilter===calendarFilter)));
  $('mfCalendarView').setAttribute('aria-pressed',String(calendarAgenda));$('mfCalendarView').textContent=calendarAgenda?'Calendar view':'Agenda view';
@@ -2953,7 +2953,7 @@ $('mfCalendarNext').addEventListener('click',()=>{calendarCursor=new Date(calend
 $('mfCalendarToday').addEventListener('click',()=>{const d=new Date();calendarCursor=new Date(d.getFullYear(),d.getMonth(),1);selectedDate=localDateKey(d);renderCalendar()});
 $('mfCalendarView').addEventListener('click',()=>{calendarAgenda=!calendarAgenda;renderCalendar()});
 document.querySelector('.mf-calendar-filters').addEventListener('click',e=>{const b=e.target.closest('[data-mf-calendar-filter]');if(!b)return;calendarFilter=b.dataset.mfCalendarFilter;renderCalendar()});
-$('mfCalendarDays').addEventListener('click',e=>{const b=e.target.closest('[data-mf-date]');if(!b)return;selectedDate=b.dataset.mfDate;renderCalendar()});
+$('mfCalendarDays').addEventListener('click',e=>{const b=e.target.closest('[data-mf-date]');if(!b)return;selectedDate=b.dataset.mfDate;const picked=new Date(selectedDate+'T12:00:00');calendarCursor=new Date(picked.getFullYear(),picked.getMonth(),1);renderCalendar()});
 $('mfCalendarEvents').addEventListener('click',e=>{const b=e.target.closest('[data-mf-agenda-date]');if(!b)return;selectedDate=b.dataset.mfAgendaDate;calendarAgenda=false;renderCalendar()});
 $('mfWorkspaceSummary').addEventListener('click',e=>{const b=e.target.closest('[data-mf-page]');if(b&&typeof showPage==='function')showPage(b.dataset.mfPage)});
 document.querySelector('.home-quick-actions')?.addEventListener('click',e=>{const b=e.target.closest('[data-mf-page]');if(b&&typeof showPage==='function')showPage(b.dataset.mfPage)});
