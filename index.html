@@ -3247,4 +3247,78 @@ input,select,textarea{max-width:100%;min-width:0}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
+
+<script id="mfReliableSavingsPurchaseSave">
+(()=>{'use strict';
+ const api=window.mfQuickActionsApi;
+ if(!api||typeof api.save!=='function')return;
+ const byId=id=>document.getElementById(id);
+ function feedback(form,message,error=false){
+  let node=form.querySelector('.mf-save-feedback');
+  if(!node){node=document.createElement('p');node.className='mf-save-feedback';node.setAttribute('role','status');node.setAttribute('aria-live','polite');const actions=form.querySelector('.form-actions');if(actions)actions.insertAdjacentElement('afterend',node);else form.appendChild(node);}
+  node.textContent=message;node.dataset.state=error?'error':'success';
+ }
+ function validPositive(value){const n=Number(value);return Number.isFinite(n)&&n>0?n:null;}
+ document.addEventListener('submit',event=>{
+  const form=event.target;
+  if(!form||!['goalForm','contributionForm','plannedForm'].includes(form.id))return;
+  event.preventDefault();event.stopImmediatePropagation();
+  try{
+   const state=api.state;
+   state.goals=Array.isArray(state.goals)?state.goals:[];
+   state.payments=Array.isArray(state.payments)?state.payments:[];
+   if(form.id==='goalForm'){
+    const name=byId('goalName').value.trim(),target=validPositive(byId('goalTarget').value),currentRaw=byId('goalCurrent').value,current=Number(currentRaw||0),date=byId('goalDate').value;
+    if(!name||!target||!Number.isFinite(current)||current<0){form.reportValidity();feedback(form,'Please enter a goal name, a target above zero, and a valid saved amount.',true);return;}
+    const data={name,target,current,date};
+    if(editingGoalId!==null){
+     const index=state.goals.findIndex(g=>String(g.id)===String(editingGoalId));
+     if(index<0){feedback(form,'This savings goal could not be found. Refresh and try again.',true);return;}
+     state.goals[index]={...state.goals[index],...data};
+    }else{
+     const id='goal-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
+     if(typeof clearDeleted==='function')clearDeleted('goals',id);
+     state.goals.push({id,...data,contributions:[]});
+    }
+    editingGoalId=null;form.reset();byId('goalCurrent').value='0';
+    byId('goalFormTitle').textContent='Create a savings goal';byId('saveGoalButton').textContent='Create savings goal';byId('cancelGoalEdit').hidden=true;
+    api.save();feedback(form,'Savings goal saved successfully.');
+    return;
+   }
+   if(form.id==='contributionForm'){
+    const goal=state.goals.find(g=>String(g.id)===String(contributingGoalId)),amount=validPositive(byId('contributionAmount').value),date=byId('contributionDate').value;
+    if(!goal){feedback(form,'Choose a Savings Goal before adding a contribution.',true);return;}
+    if(!amount||!date){form.reportValidity();feedback(form,'Enter a valid amount and date.',true);return;}
+    goal.current=Number(goal.current||0)+amount;
+    goal.contributions=Array.isArray(goal.contributions)?goal.contributions:[];
+    goal.contributions.push({id:'contribution-'+Date.now(),amount,date,note:byId('contributionNote').value.trim()});
+    contributingGoalId=null;form.reset();byId('contributionPanel').classList.remove('open');
+    api.save();feedback(form,'Savings contribution saved successfully.');
+    return;
+   }
+   const title=byId('plannedTitle').value.trim(),amount=validPositive(byId('plannedAmount').value),dueDate=byId('plannedDate').value,goalSelect=byId('plannedSavingsGoal');
+   if(!title||!amount||!dueDate){form.reportValidity();feedback(form,'Complete the purchase name, amount and planned date.',true);return;}
+   const id='purchase-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),selected=goalSelect?.value||'__new__';
+   let goal;
+   if(selected==='__new__'){
+    goal={id:'purchase-goal-'+id,name:title,target:amount,current:0,date:dueDate,contributions:[],plannedPurchaseId:id,createdAt:new Date().toISOString()};
+    state.goals.push(goal);
+   }else{
+    goal=state.goals.find(g=>String(g.id)===String(selected));
+    if(!goal){feedback(form,'The selected Savings Goal was not found. Please choose it again.',true);return;}
+    if(goal.plannedPurchaseId&&state.payments.some(p=>String(p.id)===String(goal.plannedPurchaseId)&&p.status!=='paid')){feedback(form,'That Savings Goal is already linked to another active purchase. Choose another goal.',true);return;}
+    goal.target=amount;goal.date=dueDate;goal.plannedPurchaseId=id;
+   }
+   state.payments.push({id,type:'purchase',title,amount,dueDate,category:byId('plannedCategory').value,note:byId('plannedNote').value.trim(),status:'planned',linkedGoalId:goal.id,createdAt:new Date().toISOString()});
+   form.reset();byId('plannedDate').value=new Date().toISOString().slice(0,10);
+   api.save();window.dispatchEvent(new Event('mf:quick-modal-saved'));feedback(form,'Planned purchase saved successfully.');
+  }catch(error){console.error('My Finance save failed:',error);feedback(form,'Could not save this record: '+(error?.message||'Please try again.'),true);}
+ },true);
+})();
+</script>
+<style id="mfReliableSavingsPurchaseSaveStyles">
+.mf-save-feedback{margin:10px 0 0;padding:10px 12px;border-radius:12px;font-size:12px;font-weight:700;background:var(--soft-purple);color:var(--purple)}
+.mf-save-feedback[data-state="error"]{background:#fff0f1;color:#b42336}
+.mf-save-feedback[data-state="success"]{background:#eefaf2;color:#187344}
+</style>
 </body></html>
