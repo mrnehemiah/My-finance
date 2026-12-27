@@ -87,7 +87,7 @@ BEGIN
            IF v_collection='budgets' AND v_key='period' AND v_text NOT IN ('monthly','yearly') THEN RETURN false; END IF;
            IF v_collection='debts' AND v_key='direction' AND v_text NOT IN ('owe','lent') THEN RETURN false; END IF;
            IF v_collection='categories' AND v_key='type' AND v_text NOT IN ('both','income','expense') THEN RETURN false; END IF;
-           IF v_key IN ('date','dueDate','targetDate') AND v_text<>'' AND v_text !~ '^\\d{4}-\\d{2}-\\d{2}([T ].*)?$' THEN RETURN false; END IF;
+           IF v_key IN ('date','dueDate','targetDate') AND v_text<>'' AND v_text !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ].*)?$' THEN RETURN false; END IF;
          END IF;
        END LOOP;
      END LOOP;
