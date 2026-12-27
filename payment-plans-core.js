@@ -31,11 +31,12 @@
     return {valid:true,amount:value,error:""};
   }
   function addInterval(dateString,count,unit){
-    const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateString||""));
-    const n=Math.max(1,Math.floor(Number(count)||1));
-    if(!match)return null;
+    const match=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(dateString||""));
+    const rawCount=Number(count),n=Math.floor(rawCount);
+    if(!match||!Number.isFinite(rawCount)||n<1||n>10000)return null;
     const year=Number(match[1]),month=Number(match[2])-1,day=Number(match[3]);
     const date=new Date(Date.UTC(year,month,day));
+    if(date.getUTCFullYear()!==year||date.getUTCMonth()!==month||date.getUTCDate()!==day)return null;
     if(unit==="day"||unit==="daily")date.setUTCDate(date.getUTCDate()+n);
     else if(unit==="week"||unit==="weekly")date.setUTCDate(date.getUTCDate()+n*7);
     else if(unit==="month"||unit==="monthly"){
@@ -55,8 +56,11 @@
   function nextDueDate(plan){
     const rule=String(plan&&plan.recurrence||"none");
     if(rule==="none")return null;
-    if(rule==="custom")return addInterval(plan.dueDate,plan.customInterval,plan.customUnit);
-    return addInterval(plan.dueDate,1,rule);
+    const anchored=Boolean(plan&&plan.recurrenceAnchorDate);
+    const base=anchored?plan.recurrenceAnchorDate:plan.dueDate;
+    const count=anchored?Math.max(0,Math.floor(Number(plan.recurrenceIndex)||0))+1:1;
+    if(rule==="custom")return addInterval(base,count,plan.customInterval,plan.customUnit);
+    return addInterval(base,count,rule);
   }
   return {paidTotal,remaining,status,validatePayment,addInterval,nextDueDate};
 });
