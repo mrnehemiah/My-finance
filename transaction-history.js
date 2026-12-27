@@ -122,6 +122,7 @@ function init(){
  $('thClearFilters').onclick=()=>{$('thSearch').value='';$('thType').value='all';$('thStatus').value='all';$('thFrom').value='';$('thTo').value='';renderHistory()};
  $('thExportPdf').onclick=exportPdf;$('thExportExcel').onclick=exportExcel;$('thUndo').onclick=undoDelete;
  $('thList').addEventListener('click',e=>{const row=e.target.closest('[data-th-open]');if(!row)return;selectedId=row.dataset.thOpen;show('transaction-details');renderDetails()});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-delete-tx],[data-debt-delete],[data-plan-delete]');if(!b)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const id=b.dataset.deleteTx!==undefined?'tx:'+b.dataset.deleteTx:b.dataset.debtDelete!==undefined?'debt:'+b.dataset.debtDelete:'plan:'+b.dataset.planDelete;const r=findRecord(id);if(r)requestDelete(r)},true);
  $('thModalClose').onclick=closeEditor;$('thEditCancel').onclick=closeEditor;$('thEditModal').addEventListener('click',e=>{if(e.target===$('thEditModal'))closeEditor()});$('thEditForm').addEventListener('submit',saveEditor);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('thEditModal').hidden)closeEditor()});
  const originalShow=window.showPage;if(typeof originalShow==='function')window.showPage=function(id){originalShow(id);if(id==='transaction-history'){if($('pageTitle'))$('pageTitle').textContent='Transaction History';renderHistory()}if(id==='transaction-details'&&$('pageTitle'))$('pageTitle').textContent='Transaction Details'};
