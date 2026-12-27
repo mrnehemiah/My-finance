@@ -367,7 +367,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 /* Restore the independent floating bottom navigation; keep the drawer menu vertical */
 .mf-bottom-nav{display:none}
 @media(max-width:640px){
-  .mf-bottom-nav{position:fixed;z-index:1100;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:8px 5px;border:1px solid var(--line);border-radius:21px;background:color-mix(in srgb,var(--panel) 94%,transparent);box-shadow:0 12px 36px #24112f2b;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  .mf-bottom-nav{position:fixed;z-index:1100;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:8px 5px;border:1px solid var(--line);border-radius:21px;background:color-mix(in srgb,var(--panel) 94%,transparent);box-shadow:0 12px 36px #24112f2b;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
   .mf-bottom-nav button{min-width:0;min-height:58px;padding:7px 2px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid transparent;border-radius:14px;background:transparent;color:var(--muted);text-align:center}
   .mf-bottom-nav .nav-icon{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center}
   .mf-bottom-nav .nav-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -394,7 +394,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
 /* Bottom navigation visibility safeguard — mobile only */
 @media(max-width:640px){
-  #mobileBottomNav.mf-bottom-nav{display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:fixed!important;z-index:1200!important;left:10px!important;right:10px!important;bottom:max(10px,env(safe-area-inset-bottom))!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  #mobileBottomNav.mf-bottom-nav{display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:fixed!important;z-index:1200!important;left:10px!important;right:10px!important;bottom:max(10px,env(safe-area-inset-bottom))!important;grid-template-columns:repeat(6,minmax(0,1fr))!important}
   #mobileBottomNav.mf-bottom-nav button{display:flex!important;visibility:visible!important;opacity:1!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}
   body{padding-bottom:0}
 }
@@ -492,6 +492,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #debts .mf-debt-view{display:none}#debts .mf-debt-view.active{display:block}#debts .mf-debt-panel{border-radius:20px;padding:17px;margin:0 0 13px}#debts .mf-debt-panel h2{font-size:16px;margin:0 0 13px}#debts .mf-debt-insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mf-debt-mini{padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.mf-debt-mini span,.mf-debt-mini small{display:block;color:var(--muted);font-size:10px}.mf-debt-mini b{display:block;font-size:12px;margin:6px 0}.mf-debt-data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mf-debt-data-card{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.mf-debt-data-card span,.mf-debt-data-card small{display:block;color:var(--muted);font-size:10px}.mf-debt-data-card b{display:block;font-size:16px;margin:5px 0}.mf-debt-empty{padding:20px;text-align:center;color:var(--muted);font-size:12px;border:1px dashed var(--line);border-radius:14px}
 @media(max-width:640px){#debts .mf-debt-hero{padding:18px;border-radius:20px}#debts .mf-debt-total strong{font-size:26px}#debts .mf-debt-insight-grid{grid-template-columns:1fr}.mf-debt-data-grid{grid-template-columns:1fr 1fr}}
 </style>
+  <link rel="stylesheet" href="./ai-experience.css">
 </head>
 <body>
 <div class="auth-gate" id="authGate" role="main" aria-label="My Finance sign in" hidden>
@@ -543,6 +544,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <button data-page="transactions" aria-label="Activity"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4"/></svg></span><span class="nav-label">Activity</span></button>
     <button data-page="budgets" aria-label="Budget"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8V4m4 11v-6"/></svg></span><span class="nav-label">Budget</span></button>
     <button data-page="savings" aria-label="Savings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8c-1.5-3-5-3-7 0-2-3-5.5-3-7 0-2.5 5 4 10 7 12 3-2 9.5-7 7-12Z"/><path d="M12 8v8m-3-4h6"/></svg></span><span class="nav-label">Savings</span></button>
+    <button data-page="aiassistant" aria-label="My Finance Assistant"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4 4 0 0 0-4 4 4 4 0 0 0-3 6 4 4 0 0 0 4 6h6a4 4 0 0 0 4-6 4 4 0 0 0-3-6 4 4 0 0 0-4-4Z"/><path d="M12 4v15M8 8c2 0 3 1 4 3m4-3c-2 0-3 1-4 3M8 15c2 0 3-1 4-3m4 3c-2 0-3-1-4-3"/></svg></span><span class="nav-label">AI Assistant</span></button>
     <button data-page="more" aria-label="More"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span><span class="nav-label">More</span></button>
   </nav>
   <div class="mf-sidebar-bottom">
@@ -557,6 +559,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <button data-page="transactions" aria-label="Activity"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4"/></svg></span><span class="nav-label">Activity</span></button>
   <button data-page="budgets" aria-label="Budget"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8V4m4 11v-6"/></svg></span><span class="nav-label">Budget</span></button>
   <button data-page="savings" aria-label="Savings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8c-1.5-3-5-3-7 0-2-3-5.5-3-7 0-2.5 5 4 10 7 12 3-3 9.5-7 7-12Z"/><path d="M12 8v8m-3-4h6"/></svg></span><span class="nav-label">Savings</span></button>
+  <button data-page="aiassistant" aria-label="My Finance Assistant"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4 4 0 0 0-4 4 4 4 0 0 0-3 6 4 4 0 0 0 4 6h6a4 4 0 0 0 4-6 4 4 0 0 0-3-6 4 4 0 0 0-4-4Z"/><path d="M12 4v15M8 8c2 0 3 1 4 3m4-3c-2 0-3 1-4 3M8 15c2 0 3-1 4-3m4 3c-2 0-3-1-4-3"/></svg></span><span class="nav-label">AI</span></button>
   <button data-page="more" aria-label="More"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span><span class="nav-label">More</span></button>
 </nav>
 <main>
@@ -957,7 +960,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </section>
   <section class="page" id="settings"><div class="panel"><h2>Settings</h2><p class="muted">Personalise your workspace.</p><div class="form-grid"><div class="field"><label>Currency</label><select id="currency"><option value="TZS">Tanzanian Shilling (TZS)</option><option value="USD">US Dollar (USD)</option><option value="KES">Kenyan Shilling (KES)</option></select></div><div class="field"><label>Language</label><select id="language"><option>English</option><option>Kiswahili</option></select></div></div><div class="form-actions"><button class="btn" id="saveSettings">Save settings</button></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><div class="field" style="max-width:320px;margin:18px 0"><label for="themeMode">Appearance</label><select id="themeMode"><option value="adaptive">Adaptive (system)</option><option value="light">Light</option><option value="dark">Dark</option></select></div><button class="btn secondary" id="clearData">Clear all local data</button></div></section>
   <section class="page" id="aiassistant">
-    <div class="more-heading"><div><span class="more-kicker">YOUR PERSONAL MONEY COACH</span><h2>My Finance AI</h2><p>Ask questions and get guidance from your recorded financial summary.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg></span></div>
+    <div class="more-heading"><div><span class="more-kicker">YOUR PERSONAL MONEY COACH</span><h2>My Finance Assistant</h2><p>Your Intelligent Personal Financial Assistant.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg></span></div>
     <div class="panel mf-ai-panel">
       <div class="mf-ai-intro"><span class="mf-ai-avatar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg></span><div><b>My Finance AI</b><small>Powered by Neon AI Gateway · Private session</small></div><span class="mf-ai-status">● Ready</span></div>
       <div class="mf-ai-notice">AI reads the financial sections of your My Finance workspace to prepare analysis and suggestions. It does not connect to banks, transfer money or initiate real-world payments. Review every recommendation and approve record changes explicitly.</div>
@@ -1944,6 +1947,7 @@ window.mfQuickActionsApi={resetTransactionForm,updateTransactionPreview,get stat
 <script src="./ai-actions.js" defer></script>
 <script src="./ai-voice.js" defer></script>
 <script src="./ai-settings.js" defer></script>
+<script src="./ai-experience.js" defer></script>
 <script src="./notifications.js" defer></script>
 <script src="./budget-intelligence.js" defer></script>
 <style id="mfQuickModalStyles">

@@ -30,7 +30,7 @@
   const refreshOverview=()=>{document.getElementById('aiOverviewBalance').textContent=readMetric('balance');document.getElementById('aiOverviewIncome').textContent=readMetric('income');document.getElementById('aiOverviewExpenses').textContent=readMetric('expenses');};
   refreshOverview();window.addEventListener('myfinance:data-changed',refreshOverview);window.addEventListener('myfinance:cloud-loaded',refreshOverview);
   const panel=page.querySelector('.mf-ai-panel');if(!panel)return;panel.classList.add('ai-chat-panel');
-  const intro=panel.querySelector('.mf-ai-intro');if(intro)intro.remove();
+  const intro=panel.querySelector('.mf-ai-intro');if(intro){intro.replaceChildren();intro.classList.add('ai-intro-controls');}
   const notice=panel.querySelector('.mf-ai-notice');if(notice)notice.textContent='AI answers use available records from your My Finance workspace. They may be incomplete or estimated. Review important decisions. No bank access, money transfers or real-world payments are available.';
   const heading=document.createElement('div');heading.className='ai-chat-heading';heading.innerHTML='<div><b>Conversation</b><br><small>Private to your signed-in workspace</small></div><span class="ai-online">● AI interface ready</span>';panel.prepend(heading);
   const composer=document.createElement('div');composer.className='ai-composer-wrap';const examples=panel.querySelector('.mf-ai-examples');const oldForm=form;
