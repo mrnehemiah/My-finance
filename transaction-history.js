@@ -116,7 +116,6 @@ async function share(r){const text='My Finance · '+typeLabel(r)+'\n'+r.name+'\n
 function init(){
  const activityIntro=document.querySelector('#transactions .activity-intro');if(activityIntro&&!$('openTransactionHistory'))activityIntro.insertAdjacentHTML('beforeend','<button class="btn secondary" id="openTransactionHistory" type="button">Full transaction history</button>');
  $('openTransactionHistory')?.addEventListener('click',()=>show('transaction-history'));
- const more=document.querySelector('#more');if(more&&!$('moreHistoryLink')){const box=document.createElement('div');box.className='panel mf-section';box.id='moreHistoryLink';box.innerHTML='<div class="mf-section-heading"><div><h2>Transaction History</h2><p>Browse every income, expense, debt, loan, repayment, savings contribution and planned purchase.</p></div><button class="btn" type="button" id="moreHistoryOpen">Open history</button></div>';more.prepend(box);$('moreHistoryOpen').onclick=()=>show('transaction-history')}
  $('thBackActivity').onclick=()=>show('transactions');$('thBackHistory').onclick=()=>show('transaction-history');
  ['thSearch','thType','thStatus','thFrom','thTo'].forEach(id=>$(id).addEventListener(id==='thSearch'?'input':'change',renderHistory));
  $('thClearFilters').onclick=()=>{$('thSearch').value='';$('thType').value='all';$('thStatus').value='all';$('thFrom').value='';$('thTo').value='';renderHistory()};
