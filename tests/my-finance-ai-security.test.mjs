@@ -132,6 +132,25 @@ test("Worker rejects cross-origin requests and unauthenticated chat", async () =
   assert.equal(unauthenticated.status, 401);
 });
 
+test("Worker fails closed without rate-limit binding and returns 429 when user limit is exceeded", async () => {
+  const token = await signedToken();
+  const makeRequest = () => new Request("https://worker.test/chat", {
+    method: "POST",
+    headers: { Origin: "https://mrnehemiah.github.io", Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ question: "Habari?" })
+  });
+  const missingBinding = await worker.fetch(makeRequest(), { AUTH_AUDIENCE: AUDIENCE });
+  assert.equal(missingBinding.status, 503);
+
+  let limitedUser = "";
+  const overLimit = await worker.fetch(makeRequest(), {
+    AUTH_AUDIENCE: AUDIENCE,
+    AI_RATE_LIMIT: { limit: async ({ key }) => { limitedUser = key; return { success: false }; } }
+  });
+  assert.equal(overLimit.status, 429);
+  assert.equal(limitedUser, "test-user-123");
+});
+
 test("action approval migration enforces one allowlisted existing-record field edit", async () => {
   const sql = await readFile(new URL("../migrations/20261227_harden_ai_action_proposals.sql", import.meta.url), "utf8");
   assert.match(sql, /mf_ai_validate_workspace_edit/);
