@@ -147,7 +147,7 @@ function init(api){
   if(!nextDate|| (plan.recurrenceEndDate&&nextDate>plan.recurrenceEndDate))return;
   const series=String(plan.recurrenceSeriesId||plan.id),nextId=series+"-"+nextDate;
   if(plans().some(item=>String(item.id)===nextId))return;
-  plans().push({...plan,id:nextId,dueDate:nextDate,status:"planned",paymentRecords:[],nextOccurrenceCreated:false,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),previousOccurrenceId:plan.id});
+  plans().push({...plan,id:nextId,dueDate:nextDate,recurrenceAnchorDate:plan.recurrenceAnchorDate||plan.dueDate,recurrenceIndex:Number(plan.recurrenceIndex||0)+1,status:"planned",paymentRecords:[],nextOccurrenceCreated:false,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),previousOccurrenceId:plan.id});
   plan.nextOccurrenceCreated=true;
  };
  const openPage=window.showPage;
@@ -201,7 +201,7 @@ function init(api){
   if(recurrence!=="none"&&endDate&&endDate<dueDate){showNotice("ppPlanFeedback","Repeat-until date must be on or after the first due date.",true);return;}
   const customInterval=Math.max(1,Math.floor(Number($("ppCustomInterval").value)||1)),customUnit=$("ppCustomUnit").value;
   if(recurrence==="custom"&&(!Number.isFinite(customInterval)||customInterval<1)){showNotice("ppPlanFeedback","Enter a valid custom repeat interval.",true);return;}
-  const data={type:"payment",title,amount,dueDate,category:$("ppCategory").value,note:$("ppNote").value.trim(),recurrence,customInterval,customUnit,recurrenceEndDate:recurrence==="none"?"":endDate,reminderDays:Number($("ppReminder").value),updatedAt:new Date().toISOString()};
+  const data={type:"payment",title,amount,dueDate,category:$("ppCategory").value,note:$("ppNote").value.trim(),recurrence,customInterval,customUnit,recurrenceEndDate:recurrence==="none"?"":endDate,reminderDays:Number($("ppReminder").value),recurrenceAnchorDate:existing?(existing.previousOccurrenceId?(existing.recurrenceAnchorDate||existing.dueDate):dueDate):dueDate,recurrenceIndex:Number(existing?.recurrenceIndex||0),updatedAt:new Date().toISOString()};
   if(existing)Object.assign(existing,data);
   else{
    const id="payment-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);
