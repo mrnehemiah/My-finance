@@ -6,6 +6,7 @@
   "use strict";
   function paidTotal(plan){
     const records=Array.isArray(plan&&plan.paymentRecords)?plan.paymentRecords:[];
+    if(records.length===0&&plan&&plan.status==="paid")return Math.max(0,Number(plan.amount)||0);
     return records.reduce((sum,item)=>sum+Math.max(0,Number(item&&item.amount)||0),0);
   }
   function remaining(plan){
