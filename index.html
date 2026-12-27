@@ -492,6 +492,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #debts .mf-debt-view{display:none}#debts .mf-debt-view.active{display:block}#debts .mf-debt-panel{border-radius:20px;padding:17px;margin:0 0 13px}#debts .mf-debt-panel h2{font-size:16px;margin:0 0 13px}#debts .mf-debt-insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mf-debt-mini{padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.mf-debt-mini span,.mf-debt-mini small{display:block;color:var(--muted);font-size:10px}.mf-debt-mini b{display:block;font-size:12px;margin:6px 0}.mf-debt-data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mf-debt-data-card{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.mf-debt-data-card span,.mf-debt-data-card small{display:block;color:var(--muted);font-size:10px}.mf-debt-data-card b{display:block;font-size:16px;margin:5px 0}.mf-debt-empty{padding:20px;text-align:center;color:var(--muted);font-size:12px;border:1px dashed var(--line);border-radius:14px}
 @media(max-width:640px){#debts .mf-debt-hero{padding:18px;border-radius:20px}#debts .mf-debt-total strong{font-size:26px}#debts .mf-debt-insight-grid{grid-template-columns:1fr}.mf-debt-data-grid{grid-template-columns:1fr 1fr}}
 </style>
+  <link rel="stylesheet" href="./ai-experience.css">
 </head>
 <body>
 <div class="auth-gate" id="authGate" role="main" aria-label="My Finance sign in" hidden>
@@ -957,7 +958,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </section>
   <section class="page" id="settings"><div class="panel"><h2>Settings</h2><p class="muted">Personalise your workspace.</p><div class="form-grid"><div class="field"><label>Currency</label><select id="currency"><option value="TZS">Tanzanian Shilling (TZS)</option><option value="USD">US Dollar (USD)</option><option value="KES">Kenyan Shilling (KES)</option></select></div><div class="field"><label>Language</label><select id="language"><option>English</option><option>Kiswahili</option></select></div></div><div class="form-actions"><button class="btn" id="saveSettings">Save settings</button></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><div class="field" style="max-width:320px;margin:18px 0"><label for="themeMode">Appearance</label><select id="themeMode"><option value="adaptive">Adaptive (system)</option><option value="light">Light</option><option value="dark">Dark</option></select></div><button class="btn secondary" id="clearData">Clear all local data</button></div></section>
   <section class="page" id="aiassistant">
-    <div class="more-heading"><div><span class="more-kicker">YOUR PERSONAL MONEY COACH</span><h2>My Finance AI</h2><p>Ask questions and get guidance from your recorded financial summary.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg></span></div>
+    <div class="more-heading"><div><span class="more-kicker">YOUR PERSONAL MONEY COACH</span><h2>My Finance Assistant</h2><p>Your Intelligent Personal Financial Assistant.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg></span></div>
     <div class="panel mf-ai-panel">
       <div class="mf-ai-intro"><span class="mf-ai-avatar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg></span><div><b>My Finance AI</b><small>Powered by Neon AI Gateway · Private session</small></div><span class="mf-ai-status">● Ready</span></div>
       <div class="mf-ai-notice">AI reads the financial sections of your My Finance workspace to prepare analysis and suggestions. It does not connect to banks, transfer money or initiate real-world payments. Review every recommendation and approve record changes explicitly.</div>
@@ -1944,6 +1945,7 @@ window.mfQuickActionsApi={resetTransactionForm,updateTransactionPreview,get stat
 <script src="./ai-actions.js" defer></script>
 <script src="./ai-voice.js" defer></script>
 <script src="./ai-settings.js" defer></script>
+<script src="./ai-experience.js" defer></script>
 <script src="./notifications.js" defer></script>
 <script src="./budget-intelligence.js" defer></script>
 <style id="mfQuickModalStyles">
