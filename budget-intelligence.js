@@ -216,7 +216,7 @@
     const originalSpent=window.budgetSpentFor;
     window.budgetSpentFor=(b)=>spentFor(b.category,b.period||'monthly');
     const originalRender=window.renderBudgets;
-    window.renderBudgets=()=>{if(typeof originalRender==='function')originalRender();render();};
+    window.renderBudgets=()=>{if(typeof originalRender==='function')originalRender();const visible=(state().budgets||[]).filter(b=>{const selected=$('budgetViewPeriod')?.value||'monthly';return selected==='all'||(b.period||'monthly')===selected;});document.querySelectorAll('.budget-item').forEach((card,i)=>{const label=card.querySelector('.budget-category small');if(label&&visible[i])label.textContent=periodName(visible[i].period||'monthly')+' budget';});render();};
     const legacyPeriod=$('budgetPeriod');if(legacyPeriod){legacyPeriod.innerHTML=['daily','weekly','monthly','quarterly','half-yearly','yearly'].map(p=>'<option value="'+p+'">'+periodName(p)+'</option>').join('');}
     const legacyView=$('budgetViewPeriod');if(legacyView){legacyView.innerHTML=['daily','weekly','monthly','quarterly','half-yearly','yearly','all'].map(p=>'<option value="'+p+'">'+(p==='all'?'All budgets':periodName(p))+'</option>').join('');legacyView.value='monthly';legacyView.hidden=true;legacyView.setAttribute('aria-hidden','true');}
     if($('budgetCategory'))fillCategorySelects();
