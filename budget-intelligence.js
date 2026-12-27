@@ -33,7 +33,7 @@
     const rangeKey = p => p+':'+rangeFor(p).from;
     const expenses = () => (state().transactions||[]).filter(t=>t.type==='expense'&&t.date);
     const spentFor = (category,period,anchor=new Date()) => { const r=rangeFor(period,anchor); return expenses().filter(t=>t.category===category&&t.date>=r.from&&t.date<=r.to).reduce((n,t)=>n+Number(t.amount||0),0); };
-    const allCategories = () => [...new Set([...(state().categories||[]).map(c=>c.name),...expenses().map(t=>t.category),...(state().budgets||[]).map(b=>b.category)].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+    const allCategories = () => [...new Set(['Food','Transport','Shopping','Bills','Education','Rent','Salary / Allowance','Business','Other',...(state().categories||[]).map(c=>c.name),...expenses().map(t=>t.category),...(state().budgets||[]).map(b=>b.category)].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
     const style = document.createElement('style');
     style.textContent = `
       #budgetIntelligence{margin-top:18px;display:grid;gap:14px}
@@ -218,7 +218,7 @@
     const originalRender=window.renderBudgets;
     window.renderBudgets=()=>{if(typeof originalRender==='function')originalRender();render();};
     const legacyPeriod=$('budgetPeriod');if(legacyPeriod){legacyPeriod.innerHTML=['daily','weekly','monthly','quarterly','half-yearly','yearly'].map(p=>'<option value="'+p+'">'+periodName(p)+'</option>').join('');}
-    const legacyView=$('budgetViewPeriod');if(legacyView){legacyView.innerHTML=['daily','weekly','monthly','quarterly','half-yearly','yearly','all'].map(p=>'<option value="'+p+'">'+(p==='all'?'All budgets':periodName(p))+'</option>').join('');legacyView.value='monthly';}
+    const legacyView=$('budgetViewPeriod');if(legacyView){legacyView.innerHTML=['daily','weekly','monthly','quarterly','half-yearly','yearly','all'].map(p=>'<option value="'+p+'">'+(p==='all'?'All budgets':periodName(p))+'</option>').join('');legacyView.value='monthly';legacyView.hidden=true;legacyView.setAttribute('aria-hidden','true');}
     if($('budgetCategory'))fillCategorySelects();
     const form=$('budgetForm');if(form)form.addEventListener('submit',()=>setTimeout(render,0));
     window.addEventListener('myfinance:data-changed',()=>{applyRecurring();applyCarryForward();render();});
