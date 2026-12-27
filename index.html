@@ -1413,7 +1413,7 @@ function showPage(id){
  if(!target||!target.classList.contains('page'))return false;
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p===target));
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
- const names={dashboard:"Good day. Here's your money.",transactions:"Activity",budgets:"Budgets",savings:"Savings goals",more:"More tools",reports:"Reports",insights:"Smart Suggestions",,settings:"Settings",debts:"Debts & Loans",planned:"Planned Purchases",categories:"Categories",help:"Help & Support"};
+ const names={dashboard:"Good day. Here's your money.",transactions:"Activity",budgets:"Budgets",savings:"Savings goals",more:"More tools",reports:"Reports",insights:"Smart Suggestions",settings:"Settings",debts:"Debts & Loans",planned:"Planned Purchases",categories:"Categories",help:"Help & Support"};
  if(pageTitle)pageTitle.textContent=names[id]||"My Finance";
  try{
   if(id==='insights')renderSuggestions();
@@ -2726,20 +2726,55 @@ window.addEventListener('myfinance:data-changed',update);window.addEventListener
 })();
 </script>
 <script id="mfFinanceAssistantRuntime">
-/* Finance Assistant navigation and clean chat shell */
+/* Finance Assistant: side navigation and authenticated Cloudflare AI chat */
 (()=>{'use strict';
 const root=document.getElementById('mfAiWorkspace');if(!root)return;
 const tabs=[...root.querySelectorAll('[data-ai-view]')],panels=[...root.querySelectorAll('[data-ai-panel]')],title=document.getElementById('mfAiTitle');
 const names={chat:'Chat',tools:'Financial Tools',reports:'Financial Reports',settings:'Assistant Settings'};
-function activate(key){tabs.forEach(b=>b.classList.toggle('active',b.dataset.aiView===key));panels.forEach(p=>p.hidden=p.dataset.aiPanel!==key);title.textContent=names[key]||'Chat';closeMenu()}
-tabs.forEach(b=>b.addEventListener('click',()=>activate(b.dataset.aiView)));
 const menu=document.getElementById('mfAiMenu'),scrim=document.getElementById('mfAiScrim');
 function closeMenu(){root.classList.remove('ai-menu-open');menu.setAttribute('aria-expanded','false')}
+function activate(key){tabs.forEach(b=>b.classList.toggle('active',b.dataset.aiView===key));panels.forEach(p=>p.hidden=p.dataset.aiPanel!==key);title.textContent=names[key]||'Chat';closeMenu()}
+tabs.forEach(b=>b.addEventListener('click',()=>activate(b.dataset.aiView)));
 menu.addEventListener('click',()=>{const open=!root.classList.contains('ai-menu-open');root.classList.toggle('ai-menu-open',open);menu.setAttribute('aria-expanded',String(open))});
 scrim.addEventListener('click',closeMenu);
-const input=document.getElementById('mfAiInput'),send=document.getElementById('mfAiSend'),form=document.getElementById('mfAiComposer');
+const input=document.getElementById('mfAiInput'),send=document.getElementById('mfAiSend'),form=document.getElementById('mfAiComposer'),messages=document.getElementById('mfAiMessages');
+const API='https://my-finance-ai.myfinance-ai.workers.dev';
 input.addEventListener('input',()=>{send.disabled=!input.value.trim()});
-form.addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value)return;const welcome=document.getElementById('mfAiWelcome');welcome?.remove();const bubble=document.createElement('div');bubble.textContent=value;bubble.style.cssText='align-self:flex-end;max-width:min(82%,620px);padding:12px 15px;border-radius:17px 17px 5px 17px;background:linear-gradient(120deg,#e83e9b,#7438c8);color:white;white-space:pre-wrap;overflow-wrap:anywhere';document.getElementById('mfAiMessages').appendChild(bubble);input.value='';send.disabled=true;});
+const number=v=>Number.isFinite(Number(v))?Number(v):0;
+const sum=(rows,type)=>rows.filter(x=>x.type===type).reduce((a,x)=>a+number(x.amount),0);
+function buildContext(){
+ const data=typeof state!=='undefined'&&state?state:{},tx=Array.isArray(data.transactions)?data.transactions:[],now=new Date();
+ const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),period=key(now);
+ const current=tx.filter(t=>String(t.date||'').startsWith(period)&&number(t.amount)>0);
+ const income=sum(current,'income'),expenses=sum(current,'expense'),allIncome=sum(tx,'income'),allExpenses=sum(tx,'expense');
+ const categoryTotals={};current.filter(t=>t.type==='expense').forEach(t=>{const n=String(t.category||'Other');categoryTotals[n]=(categoryTotals[n]||0)+number(t.amount)});
+ const categories=Object.entries(categoryTotals).sort((a,b)=>b[1]-a[1]).slice(0,20).map(([name,amount])=>({name,amount}));
+ const categoryNames=[...(typeof defaultCategories!=='undefined'?defaultCategories:[]),...(data.categories||[]).map(c=>c.name)].filter(Boolean);
+ const categoryCatalog=[...new Set(categoryNames)].slice(0,60).map(name=>{const custom=(data.categories||[]).find(c=>c.name===name);return {name,type:custom?.type||'both',source:custom?'custom':'default'}});
+ const budgets=(data.budgets||[]).slice(0,50).map(b=>{const periodTx=tx.filter(t=>t.type==='expense'&&(b.period==='yearly'?String(t.date||'').startsWith(String(now.getFullYear())):String(t.date||'').startsWith(period)));return {category:b.category,period:b.period||'monthly',limit:number(b.limit),spent:periodTx.filter(t=>t.category===b.category).reduce((a,t)=>a+number(t.amount),0)}});
+ const goals=(data.goals||[]).slice(0,30).map(g=>({id:String(g.id??''),name:g.name||g.title||'Savings goal',target:number(g.target),current:number(g.current??g.saved),dueDate:g.date||g.dueDate||g.targetDate||'',contributionCount:(g.contributions||[]).length,contributions:(Array.isArray(g.contributions)?g.contributions:[]).slice(-20).map(c=>({amount:number(c.amount),date:String(c.date||''),note:String(c.note||'').slice(0,120)}))}));
+ const savingsContributions=goals.flatMap(g=>g.contributions.map(c=>({goal:g.name,...c}))).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,30);
+ const debts=(data.debts||[]).slice(0,100).map(d=>({id:String(d.id??''),person:String(d.person||'').slice(0,80),direction:d.direction,amount:number(d.amount),remaining:number(d.remaining??d.amount),repaid:number(d.repaid),dueDate:d.dueDate||'',status:d.status||'open',repayments:(Array.isArray(d.repayments)?d.repayments:[]).slice(-10).map(r=>({amount:number(r.amount),date:String(r.date||'')}))}));
+ const plannedPayments=(data.payments||[]).slice(0,100).map(p=>({id:String(p.id??''),title:String(p.title||'').slice(0,120),amount:number(p.amount),dueDate:p.dueDate||'',category:p.category||'',status:p.status||'planned'}));
+ const monthHistory=Array.from({length:12},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-(11-i),1),k=key(d),rows=tx.filter(t=>String(t.date||'').startsWith(k));return {month:k,income:sum(rows,'income'),expenses:sum(rows,'expense'),transactionCount:rows.length}});
+ const recentTransactions=[...tx].filter(t=>number(t.amount)>0).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,40).map(t=>({date:String(t.date||''),type:t.type,category:String(t.category||'Other').slice(0,80),amount:number(t.amount)}));
+ return {contextVersion:2,currency:data.currency||'TZS',period,income,expenses,balance:income-expenses,transactionCount:current.length,allTime:{income:allIncome,expenses:allExpenses,balance:allIncome-allExpenses,transactionCount:tx.length},categories,categoryCatalog,budgets,goals,savingsContributions,debts,plannedPayments,monthHistory,recentTransactions,dataSections:['Home','Activity','Budget','Categories','Savings','Debts & Loans','Planned Purchases','Reports & Insights','Financial History'],generatedAt:now.toISOString()};
+}
+function bubble(role,text){const el=document.createElement('div');el.className='mf-ai-message '+role;if(role==='assistant'){const b=document.createElement('b');b.textContent='Finance Assistant';el.appendChild(b)}const p=document.createElement('p');p.textContent=text;el.appendChild(p);messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();const question=input.value.trim();if(!question)return;
+ if(typeof window.myFinanceGetToken!=='function'){bubble('assistant','Tafadhali ingia kwenye akaunti yako tena ili kutumia Finance Assistant.');return}
+ input.value='';send.disabled=true;send.textContent='…';bubble('user',question);
+ const pending=bubble('assistant','Ninachambua taarifa zako za fedha…');pending.classList.add('mf-ai-typing');
+ try{
+  const token=await window.myFinanceGetToken();if(!token)throw new Error('Kikao chako hakijapatikana. Ingia tena.');
+  const response=await fetch(API+'/chat',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({question,context:buildContext(),aiPreferences:{responseLanguage:'auto',responseStyle:'coach',responseLength:'standard',creativity:0.2,allowDocumentAnalysis:true}}),cache:'no-store'});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload.error||'Finance Assistant haikuweza kujibu. Jaribu tena.');
+  pending.classList.remove('mf-ai-typing');pending.querySelector('p').textContent=(payload.answer||'Samahani, AI haikurudisha jibu.')+(payload.toolLabel?'\n\nZana: '+payload.toolLabel:'')+(payload.fallbackUsed?'\nModeli mbadala imetumika.':'');
+ }catch(error){pending.classList.remove('mf-ai-typing');pending.querySelector('p').textContent=error.message||'Imeshindikana kuwasiliana na AI. Jaribu tena.'}
+ finally{send.disabled=!input.value.trim();send.textContent='↑';input.focus()}
+});
 })();
 </script>
 <script id="mfDashboardPersonalizationRuntime">
