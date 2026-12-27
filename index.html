@@ -515,6 +515,28 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media(max-width:520px){.mf-balance-subgrid{gap:8px}.mf-balance-subcard{padding:11px 9px;border-radius:12px}.mf-balance-subcard span{font-size:8px}.mf-balance-subcard b{font-size:16px}.mf-balance-subcard small{font-size:8px}.mf-balance-details{padding:11px}.mf-balance-details>div{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.mf-balance-3d,.mf-balance-expand span{transition:none!important}.mf-balance-3d{transform:none!important}}
 </style>
+<style id="mfCompleteWorkspaceStyles">
+.mf-workspace-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.mf-workspace-tile{min-width:0;text-align:left;padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);display:grid;gap:6px;box-shadow:0 8px 22px #54246b08;transition:transform .18s,border-color .18s}
+.mf-workspace-tile:hover{transform:translateY(-2px);border-color:#c98ad9}
+.mf-workspace-tile span{font-size:12px;color:var(--muted);font-weight:650}.mf-workspace-tile b{font-size:clamp(15px,2vw,20px);letter-spacing:-.4px;overflow-wrap:anywhere}.mf-workspace-tile small{font-size:10px;color:var(--muted);line-height:1.4}
+.mf-customize-tools{margin-top:13px;padding:14px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:12px}
+.mf-customize-tools[hidden]{display:none}.mf-customize-tools>div{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0}
+.mf-customize-tools label{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:10px;background:var(--bg)}
+.mf-home-lower-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mf-daily-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mf-daily-grid>div{padding:13px;border-radius:13px;background:var(--bg);display:grid;gap:5px}
+.mf-daily-grid small{font-size:11px;color:var(--muted)}.mf-daily-grid b{font-size:17px;overflow-wrap:anywhere}
+.mf-live-dot{font-size:9px;letter-spacing:.1em;color:#8b4cc2;font-weight:800}.mf-live-dot:before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#30b77a}
+.mf-intelligence-item{padding:11px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.5}.mf-intelligence-item:last-child{border:0}.mf-intelligence-item b{display:block;margin-bottom:3px}
+.mf-calendar-controls{display:flex;align-items:center;gap:9px}.mf-calendar-controls button{width:30px;height:30px;border-radius:9px;background:var(--bg);color:var(--ink);font-size:19px}.mf-calendar-controls b{font-size:12px;min-width:105px;text-align:center}
+.mf-calendar-legend{display:flex;flex-wrap:wrap;gap:13px;margin:12px 0;color:var(--muted);font-size:10px}.mf-calendar-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:#8b4cc2}.mf-calendar-legend i.income{background:#2aa876}.mf-calendar-legend i.expense{background:#dc668c}.mf-calendar-legend i.planned{background:#e0a13b}
+.mf-calendar-weekdays,.mf-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.mf-calendar-weekdays span{text-align:center;font-size:10px;color:var(--muted);padding:7px 0}
+.mf-calendar-day{min-height:52px;padding:6px 3px;border-radius:10px;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;border:1px solid transparent}.mf-calendar-day.muted{opacity:.35}.mf-calendar-day.selected{border-color:#a65acb;background:#f8eafa}.mf-calendar-day.today{font-weight:850}.mf-calendar-markers{display:flex;gap:3px;min-height:5px}.mf-calendar-markers i{width:5px;height:5px;border-radius:50%;background:#8b4cc2}.mf-calendar-markers i.income{background:#2aa876}.mf-calendar-markers i.expense{background:#dc668c}.mf-calendar-markers i.planned{background:#e0a13b}
+.mf-calendar-events{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg);font-size:11px;color:var(--muted);line-height:1.6}.mf-calendar-events b{color:var(--ink)}
+@media(max-width:850px){.mf-workspace-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mf-home-lower-grid{grid-template-columns:1fr}}
+@media(max-width:420px){.mf-workspace-tile{padding:12px}.mf-calendar-day{min-height:43px;font-size:10px}.mf-calendar-weekdays span{font-size:9px}}
+</style>
 </head>
 <body>
 <div class="auth-gate" id="authGate" role="main" aria-label="My Finance sign in" hidden>
@@ -617,6 +639,37 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         <article class="mf-summary-card mf-income-card"><div class="mf-summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7m-8 0h8v8"/></svg></div><span>Total Income</span><b id="homeMonthIncome">TZS 0</b><small>This month</small></article>
         <article class="mf-summary-card mf-expense-card"><div class="mf-summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10m-8 0h8V9"/></svg></div><span>Total Expenses</span><b id="homeMonthExpenses">TZS 0</b><small>This month</small></article>
       </div>
+    <section class="panel mf-section mf-workspace-section" id="mfSummaryWorkspace">
+      <div class="mf-section-heading"><div><h2>Financial Snapshot</h2><p>All your key financial areas in one view</p></div><button class="mf-text-link" type="button" id="mfCustomizeToggle" aria-expanded="false">Customize</button></div>
+      <div class="mf-workspace-summary-grid" id="mfWorkspaceSummary">
+        <button class="mf-workspace-tile" type="button" data-mf-page="transactions"><span>Income</span><b id="mfSumIncome">TZS 0</b><small>All recorded income</small></button>
+        <button class="mf-workspace-tile" type="button" data-mf-page="transactions"><span>Expenses</span><b id="mfSumExpenses">TZS 0</b><small>All recorded expenses</small></button>
+        <button class="mf-workspace-tile" type="button" data-mf-page="savings"><span>Savings</span><b id="mfSumSavings">TZS 0</b><small>Current goal balances</small></button>
+        <button class="mf-workspace-tile" type="button" data-mf-page="budgets"><span>Budget</span><b id="mfSumBudget">TZS 0</b><small>Recorded budget limits</small></button>
+        <button class="mf-workspace-tile" type="button" data-mf-page="debit"><span>Debit</span><b id="mfSumDebit">TZS 0</b><small>Outstanding debit records</small></button>
+        <button class="mf-workspace-tile" type="button" data-mf-page="loan"><span>Loan</span><b id="mfSumLoan">TZS 0</b><small>Outstanding loan records</small></button>
+        <button class="mf-workspace-tile" type="button" data-mf-page="planned"><span>Planned Purchase</span><b id="mfSumPurchases">TZS 0</b><small id="mfSumPurchasesNote">Separately tagged purchases</small></button>
+        <button class="mf-workspace-tile" type="button" data-mf-page="planned"><span>Payments</span><b id="mfSumPayments">TZS 0</b><small>Outstanding planned payments</small></button>
+      </div>
+      <div class="mf-customize-tools" id="mfCustomizeTools" hidden><span>Choose which snapshot cards to show</span><div id="mfCustomizeChecks"></div><button type="button" class="mf-text-link" id="mfResetDashboard">Reset dashboard</button></div>
+    </section>
+    <section class="mf-home-lower-grid">
+      <section class="panel mf-section mf-daily-snapshot">
+        <div class="mf-section-heading"><div><h2>Daily Financial Snapshot</h2><p id="mfTodayLabel">Today's recorded activity</p></div><span class="mf-live-dot">TODAY</span></div>
+        <div class="mf-daily-grid"><div><small>Income</small><b id="mfTodayIncome">TZS 0</b></div><div><small>Expenses</small><b id="mfTodayExpenses">TZS 0</b></div><div><small>Savings</small><b id="mfTodaySavings">TZS 0</b></div><div><small>Payments completed</small><b id="mfTodayPayments">0</b></div></div>
+      </section>
+      <section class="panel mf-section mf-intelligence-panel">
+        <div class="mf-section-heading"><div><h2>Financial Intelligence</h2><p>Evidence-based insights from your records</p></div><span class="mf-insight-pill">Insights</span></div>
+        <div id="mfHomeIntelligence"></div>
+      </section>
+    </section>
+    <section class="panel mf-section mf-calendar-panel" id="mfFinancialCalendar">
+      <div class="mf-section-heading"><div><h2>Financial Calendar</h2><p>Income, expenses, due dates and planned payments</p></div><div class="mf-calendar-controls"><button type="button" id="mfCalendarPrev" aria-label="Previous month">‹</button><b id="mfCalendarMonth"></b><button type="button" id="mfCalendarNext" aria-label="Next month">›</button></div></div>
+      <div class="mf-calendar-legend"><span><i class="income"></i>Income</span><span><i class="expense"></i>Expense</span><span><i class="planned"></i>Planned / due</span></div>
+      <div class="mf-calendar-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <div class="mf-calendar-days" id="mfCalendarDays"></div>
+      <div class="mf-calendar-events" id="mfCalendarEvents" aria-live="polite">Select a date to see its financial events.</div>
+    </section>
     </section>
     <section class="panel mf-section home-quick-panel" aria-labelledby="homeQuickTitle">
       <div class="mf-section-heading"><div><h2 id="homeQuickTitle">Quick Actions</h2><p>Record and organise your money quickly</p></div><span class="home-section-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg></span></div>
@@ -2590,6 +2643,84 @@ if(typeof original==='function'&&!original.__mfBalanceWorkspaceWrapped){
 }
 update();
 window.addEventListener('myfinance:cloud-loaded',update);
+})();
+</script>
+<script id="mfCompleteWorkspaceRuntime">
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+if(!$('mfWorkspaceSummary'))return;
+let calendarCursor=new Date();calendarCursor.setDate(1);
+let selectedDate=localDateKey(new Date());
+const keys=['income','expense','savings','budget','debit','loan','purchases','payments'];
+const labels=['Income','Expenses','Savings','Budget','Debit','Loan','Planned Purchase','Payments'];
+function localDateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function val(n){return typeof money==='function'?money(n):'TZS '+Number(n||0).toLocaleString()}
+function safe(s){return typeof esc==='function'?esc(s):String(s)}
+function totalsFor(type){return (state.transactions||[]).filter(x=>x.type===type).reduce((n,x)=>n+Number(x.amount||0),0)}
+function update(){
+ if(typeof state==='undefined'||!Array.isArray(state.transactions))return;
+ const tx=state.transactions||[],debts=state.debts||[],payments=state.payments||[],goals=state.goals||[],budgets=state.budgets||[];
+ const sum=(arr,fn)=>arr.reduce((n,x)=>n+fn(x),0);
+ const income=totalsFor('income'),expenses=totalsFor('expense');
+ const savings=sum(goals.filter(g=>!g.purchaseCompletedAt),g=>Number(g.current||0));
+ const budget=sum(budgets,b=>Number(b.limit||0));
+ const debit=sum(debts.filter(d=>d.kind==='debit'&&d.status!=='paid'),d=>Math.max(0,Number(d.remaining??d.amount??0)));
+ const loan=sum(debts.filter(d=>d.kind==='loan'&&d.status!=='paid'),d=>Math.max(0,Number(d.remaining??d.amount??0)));
+ const purchases=sum(payments.filter(p=>p.status!=='paid'&&/purchase/i.test((p.category||'')+' '+(p.type||''))),p=>Number(p.amount||0));
+ const planned=sum(payments.filter(p=>p.status!=='paid'),p=>Number(p.amount||0));
+ const values=[income,expenses,savings,budget,debit,loan,purchases,planned];
+ keys.forEach((k,i)=>{const el=$('mfSum'+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.textContent=val(values[i])});
+ if($('mfSumPurchasesNote'))$('mfSumPurchasesNote').textContent=purchases?'Separately tagged purchases':'No separately tagged purchase records';
+ const today=new Date(),todayKey=localDateKey(today),todayTx=tx.filter(x=>x.date===todayKey);
+ $('mfTodayLabel').textContent=today.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+ $('mfTodayIncome').textContent=val(sum(todayTx.filter(x=>x.type==='income'),x=>Number(x.amount||0)));
+ $('mfTodayExpenses').textContent=val(sum(todayTx.filter(x=>x.type==='expense'),x=>Number(x.amount||0)));
+ $('mfTodaySavings').textContent=val(sum(goals.flatMap(g=>(g.contributions||[]).filter(c=>c.date===todayKey)),c=>Number(c.amount||0)));
+ $('mfTodayPayments').textContent=payments.filter(p=>p.status==='paid'&&(p.paidDate||p.completedAt||p.dueDate||'').slice(0,10)===todayKey).length;
+ const month=todayKey.slice(0,7),monthTx=tx.filter(x=>(x.date||'').startsWith(month));
+ const mi=sum(monthTx.filter(x=>x.type==='income'),x=>Number(x.amount||0)),me=sum(monthTx.filter(x=>x.type==='expense'),x=>Number(x.amount||0));
+ const openDebts=debts.filter(d=>d.status!=='paid'&&Number(d.remaining??d.amount??0)>0);
+ const dueSoon=payments.filter(p=>p.status!=='paid'&&p.dueDate&&p.dueDate>=todayKey&&p.dueDate<=localDateKey(new Date(today.getFullYear(),today.getMonth(),today.getDate()+7)));
+ const alerts=[];
+ if(budget&&me>budget)alerts.push({title:'Budget limit exceeded',body:'Recorded spending is above the combined budget limits.',level:'Review'});
+ if(dueSoon.length)alerts.push({title:'Upcoming payments',body:dueSoon.length+' planned payment(s) due within seven days.',level:'Soon'});
+ if(openDebts.some(d=>d.dueDate&&d.dueDate<todayKey))alerts.push({title:'Overdue debt or loan',body:'Review repayment dates in your Debt & Loan pages.',level:'Review'});
+ $('mfHomeIntelligence').innerHTML=[
+  {title:'Monthly cash flow',body:monthTx.length?('Recorded income '+val(mi)+' and expenses '+val(me)+'. Net cash flow: '+val(mi-me)+'.'):'Add transactions to calculate monthly cash flow.'},
+  {title:'Savings progress',body:goals.length?(goals.length+' active goal(s), with '+val(savings)+' currently recorded across goals.'):'Create a savings goal to track progress.'},
+  {title:'Data confidence',body:'Insights use recorded entries only. Forecasts and estimates are not presented as actual balances.'}
+ ].map(x=>'<div class="mf-intelligence-item"><b>'+safe(x.title)+'</b>'+safe(x.body)+'</div>').join('');
+ if($('mfHomeIntelligence'))$('mfHomeIntelligence').setAttribute('aria-live','polite');
+ renderCalendar();
+ applyDashboardVisibility();
+}
+function eventList(date){
+ const tx=(state.transactions||[]).filter(x=>x.date===date).map(x=>({name:x.note||x.category||x.type,kind:x.type,amount:x.amount}));
+ const plans=(state.payments||[]).filter(x=>x.status!=='paid'&&x.dueDate===date).map(x=>({name:x.title||'Planned payment',kind:'planned',amount:x.amount}));
+ const debts=(state.debts||[]).filter(x=>x.status!=='paid'&&x.dueDate===date).map(x=>({name:(x.person||'Debt / Loan')+' repayment',kind:'planned',amount:x.remaining??x.amount}));
+ const goals=(state.goals||[]).filter(x=>x.date===date).map(x=>({name:(x.name||'Savings goal')+' target date',kind:'planned',amount:x.target}));
+ return [...tx,...plans,...debts,...goals];
+}
+function renderCalendar(){
+ const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth(),first=new Date(y,m,1),offset=(first.getDay()+6)%7,start=new Date(y,m,1-offset),last=new Date(y,m+1,0);
+ $('mfCalendarMonth').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ const cells=[];for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=localDateKey(d),events=eventList(key),inMonth=d.getMonth()===m;cells.push('<button type="button" class="mf-calendar-day'+(!inMonth?' muted':'')+(key===selectedDate?' selected':'')+(key===localDateKey(new Date())?' today':'')+'" data-mf-date="'+key+'" aria-label="'+key+', '+events.length+' event(s)"><span>'+d.getDate()+'</span><span class="mf-calendar-markers">'+(events.some(e=>e.kind==='income')?'<i class="income"></i>':'')+(events.some(e=>e.kind==='expense')?'<i class="expense"></i>':'')+(events.some(e=>e.kind==='planned')?'<i class="planned"></i>':'')+'</span></button>');}
+ $('mfCalendarDays').innerHTML=cells.join('');renderCalendarEvents();
+}
+function renderCalendarEvents(){const events=eventList(selectedDate);$('mfCalendarEvents').innerHTML='<b>'+safe(new Date(selectedDate+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b><br>'+(events.length?events.map(e=>safe(e.name)+' · '+val(e.amount)).join('<br>'):'No financial events recorded for this date.');}
+$('mfCalendarPrev').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);renderCalendar()});
+$('mfCalendarNext').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1);renderCalendar()});
+$('mfCalendarDays').addEventListener('click',e=>{const b=e.target.closest('[data-mf-date]');if(!b)return;selectedDate=b.dataset.mfDate;const d=new Date(selectedDate+'T12:00:00');calendarCursor=new Date(d.getFullYear(),d.getMonth(),1);renderCalendar()});
+$('mfWorkspaceSummary').addEventListener('click',e=>{const b=e.target.closest('[data-mf-page]');if(b&&typeof showPage==='function')showPage(b.dataset.mfPage)});
+const prefKey='myFinanceDashboardSections:'+((localStorage.getItem('myFinanceActiveUser')||'guest'));
+function readPrefs(){try{return JSON.parse(localStorage.getItem(prefKey)||'{}')}catch{return {}}}
+function applyDashboardVisibility(){const prefs=readPrefs();document.querySelectorAll('.mf-workspace-tile').forEach((tile,i)=>{tile.hidden=prefs[keys[i]]===false})}
+function buildChecks(){const prefs=readPrefs();$('mfCustomizeChecks').innerHTML=keys.map((k,i)=>'<label><input type="checkbox" data-mf-visible="'+k+'" '+(prefs[k]===false?'':'checked')+'> '+labels[i]+'</label>').join('')}
+$('mfCustomizeToggle').addEventListener('click',()=>{const open=$('mfCustomizeToggle').getAttribute('aria-expanded')!=='true';$('mfCustomizeToggle').setAttribute('aria-expanded',String(open));$('mfCustomizeTools').hidden=!open;if(open)buildChecks()});
+$('mfCustomizeChecks').addEventListener('change',e=>{const k=e.target.dataset.mfVisible;if(!k)return;const p=readPrefs();p[k]=e.target.checked;localStorage.setItem(prefKey,JSON.stringify(p));applyDashboardVisibility()});
+$('mfResetDashboard').addEventListener('click',()=>{localStorage.removeItem(prefKey);buildChecks();applyDashboardVisibility()});
+const oldRender=window.render;if(typeof oldRender==='function'&&!oldRender.__mfCompleteWorkspace){const wrapped=function(){const result=oldRender.apply(this,arguments);update();return result};wrapped.__mfCompleteWorkspace=true;window.render=wrapped}
+window.addEventListener('myfinance:data-changed',update);window.addEventListener('myfinance:cloud-loaded',update);update();
 })();
 </script>
 </body></html>
