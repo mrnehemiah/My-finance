@@ -3333,5 +3333,80 @@ input,select,textarea{max-width:100%;min-width:0}
 .mf-save-feedback{margin:10px 0 0;padding:10px 12px;border-radius:12px;font-size:12px;font-weight:700;background:var(--soft-purple);color:var(--purple)}
 .mf-save-feedback[data-state="error"]{background:#fff0f1;color:#b42336}
 .mf-save-feedback[data-state="success"]{background:#eefaf2;color:#187344}
+
+/* Sidebar navigation — premium dimensional icon system */
+.mf-side-nav{gap:9px}
+.mf-side-nav>button{
+  position:relative;isolation:isolate;min-height:52px;padding:10px 13px 10px 12px;
+  gap:13px;border:1px solid transparent;border-radius:15px;
+  color:#eadff1;background:transparent;
+  transition:transform .22s ease,background .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.mf-side-nav>button .nav-icon{
+  position:relative;width:36px;height:36px;flex:0 0 36px;
+  display:grid;place-items:center;border-radius:12px;
+  color:#f7c8e5;
+  background:linear-gradient(145deg,#654477 0%,#432a58 58%,#342044 100%);
+  border:1px solid #ffffff20;
+  box-shadow:inset 0 1px 1px #ffffff38,inset 0 -3px 5px #1b102b66,0 5px 10px #170d234d;
+  transition:transform .22s ease,background .22s ease,box-shadow .22s ease,color .22s ease;
+}
+.mf-side-nav>button .nav-icon:before{
+  content:"";position:absolute;inset:2px 3px auto;height:42%;border-radius:9px;
+  background:linear-gradient(180deg,#ffffff30,transparent);pointer-events:none;
+}
+.mf-side-nav>button .nav-icon svg{
+  position:relative;width:21px;height:21px;fill:none;stroke:currentColor;
+  stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 1px 1px #160b24a6);
+}
+.mf-side-nav>button .nav-label{font-size:13px;font-weight:700;letter-spacing:-.12px}
+.mf-side-nav>button:hover{
+  transform:translateX(3px);background:#ffffff0d;border-color:#ffffff18;
+  box-shadow:0 7px 16px #160b2430;
+}
+.mf-side-nav>button:hover .nav-icon{
+  transform:translateY(-2px) rotate(-2deg);color:#fff;
+  background:linear-gradient(145deg,#e879b9 0%,#a35bd1 55%,#7043a8 100%);
+  box-shadow:inset 0 1px 2px #ffffff80,inset 0 -3px 5px #4a1d6470,0 8px 15px #e83e9b45;
+}
+.mf-side-nav>button.active{
+  color:#fff;background:linear-gradient(105deg,#e83e9b 0%,#9d4fc0 55%,#7438c8 100%);
+  border-color:#ffffff32;box-shadow:0 9px 20px #1b0e2d55,inset 0 1px 0 #ffffff40;
+}
+.mf-side-nav>button.active .nav-icon{
+  color:#fff;background:linear-gradient(145deg,#ffffff40,#ffffff12);
+  border-color:#ffffff58;box-shadow:inset 0 1px 2px #ffffff70,inset 0 -3px 5px #42134b38,0 4px 10px #32113f40;
+}
+.mf-side-nav>button.active .nav-icon svg{filter:drop-shadow(0 2px 2px #35103980)}
+.mf-side-nav>button:focus-visible,.mf-sidebar-bottom .mf-sidebar-action:focus-visible{
+  outline:2px solid #f6a8d5;outline-offset:3px;
+}
+.mf-sidebar-bottom .mf-sidebar-action{
+  display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 11px;
+  border:1px solid transparent;border-radius:13px;transition:background .2s ease,transform .2s ease,border-color .2s ease;
+}
+.mf-sidebar-bottom .mf-sidebar-action>span{
+  width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;
+  border-radius:11px;color:#e9b8df;
+  background:linear-gradient(145deg,#604071,#3b2850);
+  border:1px solid #ffffff20;
+  box-shadow:inset 0 1px 1px #ffffff35,inset 0 -3px 4px #1b102b66,0 4px 9px #170d2340;
+  transition:transform .2s ease,background .2s ease,box-shadow .2s ease;
+}
+.mf-sidebar-bottom .mf-sidebar-action>span svg{
+  width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #160b2480);
+}
+.mf-sidebar-bottom .mf-sidebar-action:hover{background:#ffffff0d;border-color:#ffffff16;transform:translateX(2px)}
+.mf-sidebar-bottom .mf-sidebar-action:hover>span{
+  transform:translateY(-1px);color:#fff;background:linear-gradient(145deg,#e879b9,#7545ad);
+  box-shadow:inset 0 1px 1px #ffffff70,0 6px 12px #e83e9b35;
+}
+@media(prefers-reduced-motion:reduce){
+  .mf-side-nav>button,.mf-side-nav>button .nav-icon,.mf-sidebar-bottom .mf-sidebar-action,
+  .mf-sidebar-bottom .mf-sidebar-action>span{transition:none}
+}
+
 </style>
 </body></html>
