@@ -537,6 +537,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media(max-width:850px){.mf-workspace-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mf-home-lower-grid{grid-template-columns:1fr}}
 @media(max-width:420px){.mf-workspace-tile{padding:12px}.mf-calendar-day{min-height:43px;font-size:10px}.mf-calendar-weekdays span{font-size:9px}}
 </style>
+<style id="mfExtendedAnalyticsStyles">
+.mf-analytics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.mf-mini-analytics{display:grid;gap:12px}.mf-mini-row{display:grid;gap:5px}.mf-mini-row-head{display:flex;justify-content:space-between;gap:8px;font-size:10px}.mf-mini-row-head b{font-size:10px;overflow-wrap:anywhere}.mf-mini-row-head span{color:var(--muted);white-space:nowrap}
+.mf-mini-track{height:8px;border-radius:99px;background:var(--bg);overflow:hidden}.mf-mini-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#a84fca,#e34b9d);max-width:100%}.mf-mini-empty{padding:13px;border-radius:12px;background:var(--bg);font-size:11px;color:var(--muted);line-height:1.5}
+@media(max-width:900px){.mf-analytics-grid{grid-template-columns:1fr 1fr}.mf-analytics-grid>section:last-child{grid-column:1/-1}}
+@media(max-width:560px){.mf-analytics-grid{grid-template-columns:1fr}.mf-analytics-grid>section:last-child{grid-column:auto}}
+</style>
 </head>
 <body>
 <div class="auth-gate" id="authGate" role="main" aria-label="My Finance sign in" hidden>
@@ -693,6 +700,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       </div>
       <div class="mf-chart-legend"><span><i class="mf-legend-income"></i>Income</span><span><i class="mf-legend-expense"></i>Expenses</span></div>
       <div class="bar-chart mf-chart" id="chart" aria-label="Income and expenses chart"></div>
+    </section>
+    <section class="mf-analytics-grid mf-section" id="mfExtendedAnalytics">
+      <section class="panel mf-section"><div class="mf-section-heading"><div><h2>Spending Breakdown</h2><p>Recorded expenses by category</p></div></div><div id="mfSpendingBreakdown" class="mf-mini-analytics"></div></section>
+      <section class="panel mf-section"><div class="mf-section-heading"><div><h2>Budget Usage</h2><p>Actual spending against category limits</p></div></div><div id="mfBudgetUsage" class="mf-mini-analytics"></div></section>
+      <section class="panel mf-section"><div class="mf-section-heading"><div><h2>Savings Progress</h2><p>Current balances against goal targets</p></div></div><div id="mfSavingsProgress" class="mf-mini-analytics"></div></section>
     </section>
     <section class="panel mf-section mf-transactions-panel">
       <div class="mf-section-heading"><div><h2>Recent Transactions</h2><p>Your latest recorded money movements</p></div><button class="mf-text-link" type="button" onclick="showPage('transactions')">See all <span class="mf-inline-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button></div>
@@ -2697,7 +2709,20 @@ function update(){
  ].map(x=>'<div class="mf-intelligence-item"><b>'+safe(x.title)+'</b>'+safe(x.body)+'</div>').join('');
  if($('mfHomeIntelligence'))$('mfHomeIntelligence').setAttribute('aria-live','polite');
  renderCalendar();
+ renderExtendedAnalytics();
  applyDashboardVisibility();
+}
+function renderExtendedAnalytics(){
+ const tx=state.transactions||[],budgets=state.budgets||[],goals=state.goals||[];
+ const sum=(arr,fn)=>arr.reduce((n,x)=>n+fn(x),0);
+ const expenses=tx.filter(x=>x.type==='expense');
+ const byCategory={};expenses.forEach(x=>{const k=x.category||'Uncategorised';byCategory[k]=(byCategory[k]||0)+Number(x.amount||0)});
+ const categoryRows=Object.entries(byCategory).sort((a,b)=>b[1]-a[1]).slice(0,6),maxSpend=Math.max(1,...categoryRows.map(x=>x[1]));
+ $('mfSpendingBreakdown').innerHTML=categoryRows.length?categoryRows.map(([name,amount])=>'<div class="mf-mini-row"><div class="mf-mini-row-head"><b>'+safe(name)+'</b><span>'+val(amount)+'</span></div><div class="mf-mini-track"><div class="mf-mini-fill" style="width:'+Math.max(2,amount/maxSpend*100)+'%"></div></div></div>').join(''):'<div class="mf-mini-empty">Record expenses to see your category breakdown.</div>';
+ const budgetRows=budgets.map(b=>{const spent=sum(expenses.filter(x=>x.category===b.category),x=>Number(x.amount||0));return {name:b.category||'Budget',limit:Number(b.limit||0),spent}}).filter(x=>x.limit>0).sort((a,b)=>(b.spent/b.limit)-(a.spent/a.limit)).slice(0,6);
+ $('mfBudgetUsage').innerHTML=budgetRows.length?budgetRows.map(x=>'<div class="mf-mini-row"><div class="mf-mini-row-head"><b>'+safe(x.name)+'</b><span>'+val(x.spent)+' / '+val(x.limit)+'</span></div><div class="mf-mini-track"><div class="mf-mini-fill" style="width:'+Math.min(100,x.spent/x.limit*100)+'%"></div></div></div>').join(''):'<div class="mf-mini-empty">Create category budgets to monitor their usage here.</div>';
+ const goalRows=goals.filter(g=>!g.purchaseCompletedAt).map(g=>({name:g.name||'Savings goal',current:Number(g.current||0),target:Number(g.target||0)})).sort((a,b)=>(b.target?b.current/b.target:0)-(a.target?a.current/a.target:0)).slice(0,6);
+ $('mfSavingsProgress').innerHTML=goalRows.length?goalRows.map(g=>'<div class="mf-mini-row"><div class="mf-mini-row-head"><b>'+safe(g.name)+'</b><span>'+val(g.current)+' / '+val(g.target)+'</span></div><div class="mf-mini-track"><div class="mf-mini-fill" style="width:'+Math.min(100,g.target?g.current/g.target*100:0)+'%"></div></div></div>').join(''):'<div class="mf-mini-empty">Create a savings goal to see progress here.</div>';
 }
 function eventList(date){
  const tx=(state.transactions||[]).filter(x=>x.date===date).map(x=>({name:x.note||x.category||x.type,kind:x.type,amount:x.amount}));
