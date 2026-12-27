@@ -138,13 +138,9 @@ main{padding:32px clamp(18px,4vw,58px);max-width:1500px}
 .home-alert-item>span:first-child{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:9px;background:var(--soft-pink);color:var(--pink)}
 .home-alert-item b{display:block;font-size:11px}.home-alert-item small{display:block;color:var(--muted);font-size:10px;margin-top:2px;line-height:1.4}
 .home-alert-empty{padding:18px 12px;text-align:center;border:1px dashed var(--line);border-radius:13px;color:var(--muted);font-size:12px}
-.home-ai-promo{display:flex;align-items:center;gap:15px;padding:20px;background:linear-gradient(115deg,var(--soft-pink),var(--soft-purple))}
-.home-ai-symbol{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(135deg,#e83e9b,#7438c8);color:#fff;box-shadow:0 8px 20px #9b45b533}
-.home-ai-copy{flex:1;min-width:0}.home-ai-copy h2{margin:3px 0;font-size:17px}.home-ai-copy p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
-.home-ai-button{white-space:nowrap}
 @media(max-width:1000px){.home-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.home-health-grid{grid-template-columns:1fr}.home-health-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:520px){.home-quick-actions{gap:8px}.home-action{padding:10px 8px;gap:8px}.home-action-icon{width:34px;height:34px;flex-basis:34px}.home-action b{font-size:11px}.home-action small{font-size:9px}.home-action-arrow{font-size:19px}.home-health-metric{padding:11px 8px}.home-ai-promo{align-items:flex-start;flex-wrap:wrap}.home-ai-copy{flex-basis:calc(100% - 70px)}.home-ai-button{margin-left:67px}}
+@media(max-width:520px){.home-quick-actions{gap:8px}.home-action{padding:10px 8px;gap:8px}.home-action-icon{width:34px;height:34px;flex-basis:34px}.home-action b{font-size:11px}.home-action small{font-size:9px}.home-action-arrow{font-size:19px}.home-health-metric{padding:11px 8px}}
 :root[data-theme="dark"] .home-action-icon.income{background:#234a3b;color:#8de0b5}
 /* Activity page */
 .activity-intro{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:2px 0 18px}.activity-intro h2{font-size:21px;letter-spacing:-.7px;margin:4px 0}.activity-intro p{margin:0}
@@ -417,11 +413,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media(max-width:640px){.workspace-record-actions{width:100%;margin-left:54px}.workspace-record-actions button{flex:1}}
 
 /* My Finance AI assistant */
-.mf-ai-panel{padding:0;overflow:hidden}.mf-ai-intro{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}.mf-ai-avatar{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#e83e9b,#7438c8);color:white;font-size:22px}.mf-ai-intro b,.mf-ai-intro small{display:block}.mf-ai-intro small{font-size:11px;color:var(--muted);margin-top:2px}.mf-ai-status{margin-left:auto;font-size:11px;color:#26956a;font-weight:750}.mf-ai-notice{margin:14px 18px 0;padding:11px 13px;border-radius:12px;background:var(--soft-purple);color:var(--muted);font-size:11px;line-height:1.55}.mf-ai-messages{display:grid;gap:12px;max-height:430px;overflow:auto;padding:18px}.mf-ai-message{max-width:88%;padding:13px 15px;border-radius:16px;font-size:13px;line-height:1.65;overflow-wrap:anywhere}.mf-ai-message p{margin:4px 0 0;white-space:pre-wrap}.mf-ai-message.assistant{background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:5px}.mf-ai-message.user{justify-self:end;background:linear-gradient(120deg,#e83e9b,#7438c8);color:white;border-bottom-right-radius:5px}.mf-ai-form{display:flex;gap:10px;padding:0 18px 14px;align-items:end}.mf-ai-form textarea{flex:1;min-width:0;resize:vertical;min-height:50px;max-height:130px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px}.mf-ai-form button{white-space:nowrap}.mf-ai-form button:disabled{opacity:.6;cursor:wait}.mf-ai-examples{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 18px}.mf-ai-examples button{padding:8px 11px;border-radius:99px;background:var(--soft-pink);color:var(--purple);font-size:11px;font-weight:700}.mf-ai-typing{color:var(--muted);font-style:italic}@media(max-width:560px){.mf-ai-form{flex-direction:column;align-items:stretch}.mf-ai-form button{width:100%}.mf-ai-message{max-width:96%}.mf-ai-intro{padding:15px}}
+
 
 /* Consistent outlined icon sizing across every workspace */
-.mf-summary-icon svg,.mf-balance-orb svg,.activity-total-icon svg,.budget-month-chip svg,.budget-notification svg,.saving-month svg,.saving-notification svg,.more-heading-mark svg,.mf-ai-avatar svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.mf-balance-orb svg,.more-heading-mark svg,.mf-ai-avatar svg{width:24px;height:24px}
+.mf-summary-icon svg,.mf-balance-orb svg,.activity-total-icon svg,.budget-month-chip svg,.budget-notification svg,.saving-month svg,.saving-notification svg,.more-heading-mark svg,{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mf-balance-orb svg,.more-heading-mark svg,{width:24px;height:24px}
 .mf-inline-arrow svg{width:14px;height:14px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mf-text-link .mf-inline-arrow{display:inline-flex;align-items:center}.btn>svg,.mf-text-link>svg{width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.budget-month-chip,.saving-month{display:inline-flex;align-items:center;gap:7px}
 .budget-notification,.saving-notification{display:grid;place-items:center}
 .suggestion-icon svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -432,20 +428,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
 /* Read-only Activity centre and transaction detail sheet */
 .activity-panel{min-height:280px}.activity-filters{display:flex;flex-wrap:wrap;gap:5px;max-width:100%}.activity-tab{flex:0 0 auto;white-space:nowrap}.activity-row{width:100%;display:flex;align-items:center;gap:12px;padding:13px 3px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);text-align:left;cursor:pointer;border-radius:12px;transition:background .18s,transform .18s}.activity-row:hover,.activity-row:focus-visible{background:var(--soft-pink);outline:2px solid color-mix(in srgb,var(--purple) 38%,transparent);outline-offset:-2px}.activity-symbol.debt{background:var(--soft-pink);color:var(--pink)}.activity-symbol.loan{background:var(--soft-purple);color:var(--purple)}.activity-symbol.savings{background:#e4f6ee;color:#21865c}.activity-symbol.planned{background:#fff2df;color:#a66b16}.activity-symbol.budget{background:#e8edff;color:#596fc1}.activity-amount.debt,.activity-amount.loan,.activity-amount.savings,.activity-amount.planned,.activity-amount.budget{color:var(--ink)}.activity-detail-backdrop[hidden]{display:none!important}.activity-detail-backdrop{position:fixed;inset:0;z-index:1200;display:flex;align-items:flex-end;justify-content:center;padding:18px;background:#160d20a6;backdrop-filter:blur(5px)}.activity-detail-sheet{width:min(100%,560px);max-height:min(82vh,760px);overflow:auto;padding:18px 21px 22px;border:1px solid var(--line);border-radius:25px 25px 20px 20px;background:var(--panel);color:var(--ink);box-shadow:0 25px 80px #160d2040;animation:activitySheetIn .22s ease-out}.activity-detail-handle{width:42px;height:4px;margin:0 auto 18px;border-radius:99px;background:var(--line)}.activity-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.activity-detail-head h2{margin:3px 0 0;font-size:19px}.activity-detail-close{width:36px;height:36px;border-radius:12px;background:var(--bg);color:var(--ink);font-size:25px;line-height:1}.activity-detail-amount{text-align:center;padding:17px 12px 20px;border-radius:17px;background:linear-gradient(120deg,var(--soft-pink),var(--soft-purple));margin-bottom:15px}.activity-detail-amount strong{display:block;font-size:27px}.activity-detail-amount span{display:block;color:var(--muted);font-size:11px;margin-top:5px}.activity-detail-fields{display:grid}.activity-detail-field{display:flex;justify-content:space-between;gap:14px;padding:12px 2px;border-bottom:1px solid var(--line);font-size:12px}.activity-detail-field span{color:var(--muted)}.activity-detail-field strong{text-align:right;overflow-wrap:anywhere}.activity-readonly-note{margin:16px 0 0;padding:11px 12px;border-radius:12px;background:var(--bg);color:var(--muted);font-size:11px;text-align:center}@keyframes activitySheetIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}@media(max-width:650px){.activity-detail-backdrop{padding:8px 8px max(8px,env(safe-area-inset-bottom))}.activity-detail-sheet{padding:15px 16px 18px;border-radius:23px 23px 18px 18px;max-height:84vh}.activity-filters{flex-wrap:nowrap;overflow-x:auto;width:100%;padding:4px;scrollbar-width:none}.activity-filters::-webkit-scrollbar{display:none}.activity-tab{padding:8px 11px}.activity-row{padding:13px 4px}}
-</style>
-<link rel="stylesheet" href="./ai-ui.css">
-<link rel="stylesheet" href="./ai-actions.css">
-<link rel="stylesheet" href="./ai-voice.css">
-<link rel="stylesheet" href="./ai-settings.css">
-<style>
-.mf-ai-toolkit{margin:18px 0 4px;padding:16px;border:1px solid #eadcf8;border-radius:18px;background:linear-gradient(135deg,#fffaff,#f8f3ff)}
-.mf-ai-toolkit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;color:#55258c}.mf-ai-toolkit-head span{font-size:12px;color:#8b73a6}
-.mf-ai-tool-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
-.mf-ai-tool-grid button{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:11px;border:1px solid #eee3f8;border-radius:13px;background:#fff;color:#43245e;transition:transform .18s,border-color .18s,box-shadow .18s}
-.mf-ai-tool-grid button:hover{transform:translateY(-2px);border-color:#bd91eb;box-shadow:0 8px 20px #7b42a514}
-.mf-ai-tool-grid button>span{font-size:20px;color:#9a55d2;font-weight:800}.mf-ai-tool-grid button b{font-size:12px;line-height:1.3}.mf-ai-tool-grid button small{font-size:10px;color:#8a7a98}
-@media(max-width:900px){.mf-ai-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:420px){.mf-ai-toolkit{padding:12px}.mf-ai-tool-grid{gap:7px}.mf-ai-tool-grid button{padding:9px}}
 </style>
 <style id="developerVerifiedBadgeStyles">
 #developer-profile .developer-profile-name{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
@@ -468,16 +450,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 :root{--mf-icon-size:20px;--mf-icon-depth:0 5px 13px #7438c826;--mf-icon-ring:inset 0 1px 0 #ffffffb8}
 .mf-icon-art{width:1.15em;height:1.15em;max-width:26px;max-height:26px;display:block;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #55216b20)}
 .mf-icon-art.is-filled{fill:currentColor;stroke:none}
-.nav .nav-icon,.mf-side-nav .nav-icon,.quick-icon,.more-link-icon,.home-action-icon,.dashboard-icon,.activity-symbol,.budget-category-icon,.saving-goal-icon,.saving-contribution-icon,.suggestion-icon,.category-stat-icon,.category-record-icon,.category-form-mark,.about-section-icon,.about-feature>span,.developer-section-icon,.developer-interest-grid article>span,.developer-skills b,.developer-contact-button>span,.home-alert-item>span:first-child,.mf-summary-icon,.mf-ai-avatar,.mf-ai-tool-grid button>span,.mf-balance-orb,.activity-total-icon,.budget-month-chip,.budget-notification,.saving-month,.saving-notification{
+.nav .nav-icon,.mf-side-nav .nav-icon,.quick-icon,.more-link-icon,.home-action-icon,.dashboard-icon,.activity-symbol,.budget-category-icon,.saving-goal-icon,.saving-contribution-icon,.suggestion-icon,.category-stat-icon,.category-record-icon,.category-form-mark,.about-section-icon,.about-feature>span,.developer-section-icon,.developer-interest-grid article>span,.developer-skills b,.developer-contact-button>span,.home-alert-item>span:first-child,.mf-summary-icon,,,.mf-balance-orb,.activity-total-icon,.budget-month-chip,.budget-notification,.saving-month,.saving-notification{
  display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle
 }
-.quick-icon,.more-link-icon,.home-action-icon,.dashboard-icon,.activity-symbol,.budget-category-icon,.saving-goal-icon,.saving-contribution-icon,.suggestion-icon,.category-stat-icon,.category-record-icon,.category-form-mark,.about-section-icon,.about-feature>span,.developer-section-icon,.developer-interest-grid article>span,.developer-skills b,.developer-contact-button>span,.home-alert-item>span:first-child,.mf-summary-icon,.mf-ai-avatar{
+.quick-icon,.more-link-icon,.home-action-icon,.dashboard-icon,.activity-symbol,.budget-category-icon,.saving-goal-icon,.saving-contribution-icon,.suggestion-icon,.category-stat-icon,.category-record-icon,.category-form-mark,.about-section-icon,.about-feature>span,.developer-section-icon,.developer-interest-grid article>span,.developer-skills b,.developer-contact-button>span,.home-alert-item>span:first-child,.mf-summary-icon,{
  box-shadow:var(--mf-icon-ring),var(--mf-icon-depth)
 }
 .nav .nav-icon svg,.mf-side-nav .nav-icon svg{filter:drop-shadow(0 2px 2px #160b2540);transition:transform .22s ease,filter .22s ease}
 .nav button:hover .nav-icon svg,.mf-side-nav button:hover .nav-icon svg{transform:translateY(-2px) scale(1.08);filter:drop-shadow(0 4px 4px #160b2544)}
-.quick-icon svg,.more-link-icon svg,.home-action-icon svg,.dashboard-icon svg,.activity-symbol svg,.budget-category-icon svg,.saving-goal-icon svg,.saving-contribution-icon svg,.suggestion-icon svg,.category-stat-icon svg,.category-record-icon svg,.category-form-mark svg,.about-section-icon svg,.about-feature>span svg,.developer-section-icon svg,.developer-interest-grid article>span svg,.developer-skills b svg,.developer-contact-button>span svg,.home-alert-item>span:first-child svg,.mf-summary-icon svg,.mf-ai-avatar svg,.mf-ai-tool-grid button>span svg{width:20px;height:20px;max-width:24px;max-height:24px;display:block}
-.mf-ai-tool-grid button>span{width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,#fce8f4,#efe5fa);box-shadow:inset 0 1px 0 #fff,0 5px 12px #7438c81a}
+.quick-icon svg,.more-link-icon svg,.home-action-icon svg,.dashboard-icon svg,.activity-symbol svg,.budget-category-icon svg,.saving-goal-icon svg,.saving-contribution-icon svg,.suggestion-icon svg,.category-stat-icon svg,.category-record-icon svg,.category-form-mark svg,.about-section-icon svg,.about-feature>span svg,.developer-section-icon svg,.developer-interest-grid article>span svg,.developer-skills b svg,.developer-contact-button>span svg,.home-alert-item>span:first-child svg,.mf-summary-icon svg,,{width:20px;height:20px;max-width:24px;max-height:24px;display:block}
+{width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,#fce8f4,#efe5fa);box-shadow:inset 0 1px 0 #fff,0 5px 12px #7438c81a}
 .category-record-icon{font-size:0}
 .category-record-icon .mf-icon-art{width:21px;height:21px}
 .mf-icon-art,.nav .nav-icon svg,.mf-side-nav .nav-icon svg{shape-rendering:geometricPrecision}
@@ -495,7 +477,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #debts .mf-debt-view{display:none}#debts .mf-debt-view.active{display:block}#debts .mf-debt-panel{border-radius:20px;padding:17px;margin:0 0 13px}#debts .mf-debt-panel h2{font-size:16px;margin:0 0 13px}#debts .mf-debt-insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mf-debt-mini{padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.mf-debt-mini span,.mf-debt-mini small{display:block;color:var(--muted);font-size:10px}.mf-debt-mini b{display:block;font-size:12px;margin:6px 0}.mf-debt-data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mf-debt-data-card{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.mf-debt-data-card span,.mf-debt-data-card small{display:block;color:var(--muted);font-size:10px}.mf-debt-data-card b{display:block;font-size:16px;margin:5px 0}.mf-debt-empty{padding:20px;text-align:center;color:var(--muted);font-size:12px;border:1px dashed var(--line);border-radius:14px}
 @media(max-width:640px){#debts .mf-debt-hero{padding:18px;border-radius:20px}#debts .mf-debt-total strong{font-size:26px}#debts .mf-debt-insight-grid{grid-template-columns:1fr}.mf-debt-data-grid{grid-template-columns:1fr 1fr}}
 </style>
-  <link rel="stylesheet" href="./ai-experience.css">
 <style id="mfHomeBalanceWorkspaceStyles">
 .mf-balance-3d{position:relative;isolation:isolate;transform-style:preserve-3d;transition:transform .22s ease,box-shadow .22s ease;will-change:transform}
 .mf-balance-3d:before{content:"";position:absolute;inset:1px;border:1px solid #ffffff55;border-radius:inherit;pointer-events:none;transform:translateZ(2px)}
@@ -566,7 +547,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <button data-page="transactions" aria-label="Activity"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4"/></svg></span><span class="nav-label">Activity</span></button>
     <button data-page="budgets" aria-label="Budget"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8V4m4 11v-6"/></svg></span><span class="nav-label">Budget</span></button>
     <button data-page="savings" aria-label="Savings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8c-1.5-3-5-3-7 0-2-3-5.5-3-7 0-2.5 5 4 10 7 12 3-2 9.5-7 7-12Z"/><path d="M12 8v8m-3-4h6"/></svg></span><span class="nav-label">Savings</span></button>
-    <button data-page="aiassistant" aria-label="My Finance Assistant"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4 4 0 0 0-4 4 4 4 0 0 0-3 6 4 4 0 0 0 4 6h6a4 4 0 0 0 4-6 4 4 0 0 0-3-6 4 4 0 0 0-4-4Z"/><path d="M12 4v15M8 8c2 0 3 1 4 3m4-3c-2 0-3 1-4 3M8 15c2 0 3-1 4-3m4 3c-2 0-3-1-4-3"/></svg></span><span class="nav-label">AI Assistant</span></button>
     <button data-page="more" aria-label="More"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span><span class="nav-label">More</span></button>
   </nav>
   <div class="mf-sidebar-bottom">
@@ -581,7 +561,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <button data-page="transactions" aria-label="Activity"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4"/></svg></span><span class="nav-label">Activity</span></button>
   <button data-page="budgets" aria-label="Budget"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8V4m4 11v-6"/></svg></span><span class="nav-label">Budget</span></button>
   <button data-page="savings" aria-label="Savings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8c-1.5-3-5-3-7 0-2-3-5.5-3-7 0-2.5 5 4 10 7 12 3-3 9.5-7 7-12Z"/><path d="M12 8v8m-3-4h6"/></svg></span><span class="nav-label">Savings</span></button>
-  <button data-page="aiassistant" aria-label="My Finance Assistant"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4 4 0 0 0-4 4 4 4 0 0 0-3 6 4 4 0 0 0 4 6h6a4 4 0 0 0 4-6 4 4 0 0 0-3-6 4 4 0 0 0-4-4Z"/><path d="M12 4v15M8 8c2 0 3 1 4 3m4-3c-2 0-3 1-4 3M8 15c2 0 3-1 4-3m4 3c-2 0-3-1-4-3"/></svg></span><span class="nav-label">AI</span></button>
   <button data-page="more" aria-label="More"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span><span class="nav-label">More</span></button>
 </nav>
 <main>
@@ -666,11 +645,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         <div id="homeFinancialAlerts" class="home-alert-list"></div>
       </section>
     </div>
-    <section class="panel mf-section home-ai-promo">
-      <div class="home-ai-symbol"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg></div>
-      <div class="home-ai-copy"><span class="more-kicker">YOUR PERSONAL MONEY COACH</span><h2>My Finance AI</h2><p>Ask questions and get insights based on your recorded income, expenses, budgets and savings goals.</p></div>
-      <button type="button" class="btn home-ai-button" data-home-action="ai">Ask AI <span aria-hidden="true">→</span></button>
-    </section>
     <section class="panel mf-section dashboard-panel">
       <div class="mf-section-heading"><div><h2>Financial Insights</h2><p>Suggestions based on your own records</p></div><span class="mf-insight-pill">Smart insights</span></div>
       <div id="financialInsights"></div>
@@ -712,7 +686,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <div class="more-heading"><div><span class="more-kicker">YOUR WORKSPACE</span><h2>More</h2><p>Manage your records, insights and preferences.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24"><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></svg></span></div>
     <div class="more-section"><div class="more-section-title"><span>01</span><div><h3>Reports &amp; Insights</h3><p>Understand where your money goes.</p></div></div><div class="more-grid">
       <button class="more-link" type="button" data-open-page="insights"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg></span><span><b>Smart Suggestions</b><small>Personal ideas from your money history</small></span><span class="more-chevron">›</span></button>
-      <button class="more-link" type="button" data-open-page="aiassistant"><span class="more-link-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg></span><span><b>My Finance AI</b><small>Ask questions about your money and get personal guidance</small></span><span class="more-chevron">›</span></button>
       <button class="more-link" type="button" data-open-page="reports"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16"/><path d="M8 15v-4m4 4V7m4 8V4m4 11v-6"/></svg></span><span><b>Financial Reports</b><small>Income, expenses and trends</small></span><span class="more-chevron">›</span></button>
       <button class="more-link" type="button" data-open-page="transactions"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4"/></svg></span><span><b>Transaction History</b><small>Review and manage your records</small></span><span class="more-chevron">›</span></button>
     </div></div>
@@ -968,28 +941,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <footer class="about-footer"><div class="about-footer-mark">M<span>F</span></div><strong>My Finance</strong><p data-en="Plan with clarity. Track with confidence." data-sw="Panga kwa uelewa. Fuatilia kwa uhakika.">Plan with clarity. Track with confidence.</p><small>© 2026 My Finance · <button type="button" class="about-founder-link" data-open-page="developer-profile">Mr Nehemiah</button></small></footer>
   </section>
   <section class="page" id="settings"><div class="panel"><h2>Settings</h2><p class="muted">Personalise your workspace.</p><div class="form-grid"><div class="field"><label>Currency</label><select id="currency"><option value="TZS">Tanzanian Shilling (TZS)</option><option value="USD">US Dollar (USD)</option><option value="KES">Kenyan Shilling (KES)</option></select></div><div class="field"><label>Language</label><select id="language"><option>English</option><option>Kiswahili</option></select></div></div><div class="form-actions"><button class="btn" id="saveSettings">Save settings</button></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><div class="field" style="max-width:320px;margin:18px 0"><label for="themeMode">Appearance</label><select id="themeMode"><option value="adaptive">Adaptive (system)</option><option value="light">Light</option><option value="dark">Dark</option></select></div><button class="btn secondary" id="clearData">Clear all local data</button></div></section>
-  <section class="page" id="aiassistant">
-    <div class="more-heading"><div><span class="more-kicker">YOUR PERSONAL MONEY COACH</span><h2>My Finance Assistant</h2><p>Your Intelligent Personal Financial Assistant.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg></span></div>
-    <div class="panel mf-ai-panel">
-      <div class="mf-ai-intro"><span class="mf-ai-avatar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg></span><div><b>My Finance AI</b><small>Powered by Neon AI Gateway · Private session</small></div><span class="mf-ai-status">● Ready</span></div>
-      <div class="mf-ai-notice">AI reads the financial sections of your My Finance workspace to prepare analysis and suggestions. It does not connect to banks, transfer money or initiate real-world payments. Review every recommendation and approve record changes explicitly.</div>
-      <div id="mfAiMessages" class="mf-ai-messages" aria-live="polite"><div class="mf-ai-message assistant"><b>Habari! 👋</b><p>Mimi ni msaidizi wako wa My Finance. Naweza kukusaidia kuchambua matumizi, kupanga bajeti na kuweka malengo ya akiba. Ungependa kujua nini kuhusu fedha zako?</p></div></div>
-      <form id="mfAiForm" class="mf-ai-form"><textarea id="mfAiQuestion" rows="2" maxlength="1800" placeholder="Uliza kuhusu mapato, matumizi, bajeti au akiba yako..." required></textarea><button class="btn" id="mfAiSend" type="submit">Tuma swali ✦</button></form>
-      <div class="mf-ai-examples"><button type="button" data-ai-prompt="Nisaidie kuchambua matumizi yangu ya mwezi huu.">Chambua matumizi yangu</button><button type="button" data-ai-prompt="Nipangie bajeti inayolingana na mapato yangu.">Nipangie bajeti</button><button type="button" data-ai-prompt="Ninawezaje kuongeza akiba yangu?">Nionyeshe njia za kuweka akiba</button></div><div class="mf-ai-toolkit" aria-label="Zana za My Finance AI"><div class="mf-ai-toolkit-head"><b>AI Financial Toolkit</b><span>Zana 10 za uchambuzi</span></div><div class="mf-ai-tool-grid">
-<button type="button" data-ai-prompt="Tumia Financial Calculator: nihesabie muhtasari wa mapato, matumizi na salio langu."><span>∑</span><b>Financial Calculator</b><small>Hesabu za fedha</small></button>
-<button type="button" data-ai-prompt="Tumia Budget Planner: chambua bajeti zangu, matumizi dhidi ya mipaka na pendekeza mpango unaowezekana."><span>▤</span><b>Budget Planner</b><small>Mpango wa bajeti</small></button>
-<button type="button" data-ai-prompt="Tumia Savings Planner: tengeneza mpango wa akiba unaozingatia malengo na ziada ya mapato yangu."><span>◈</span><b>Savings Planner</b><small>Malengo ya akiba</small></button>
-<button type="button" data-ai-prompt="Tumia Debt Manager: chambua madeni ninayodaiwa na ninayodai, salio na tarehe za kulipa."><span>⇄</span><b>Debt Manager</b><small>Madeni na mikopo</small></button>
-<button type="button" data-ai-prompt="Tumia Financial Reports: andaa ripoti ya mapato, matumizi, bajeti, akiba na madeni yangu."><span>▥</span><b>Financial Reports</b><small>Ripoti za fedha</small></button>
-<button type="button" data-ai-prompt="Tumia Document Analyzer: chambua nyaraka nilizoweka, linganisha namba na bainisha makosa."><span>▧</span><b>Document Analyzer</b><small>Uchambuzi wa nyaraka</small></button>
-<button type="button" data-ai-prompt="Tumia Spending Insights: tambua maeneo ninayotumia fedha nyingi na mabadiliko ya matumizi."><span>◉</span><b>Spending Insights</b><small>Maarifa ya matumizi</small></button>
-<button type="button" data-ai-prompt="Tumia Goal Tracker: kagua maendeleo ya malengo yangu na kiasi kilichobaki."><span>◎</span><b>Goal Tracker</b><small>Ufuatiliaji wa malengo</small></button>
-<button type="button" data-ai-prompt="Tumia Financial Forecasting: kadiria mwenendo wa mapato, matumizi na salio kwa miezi mitatu ijayo."><span>⌁</span><b>Financial Forecasting</b><small>Makadirio ya fedha</small></button>
-<button type="button" data-ai-prompt="Tumia Data Visualization: onyesha muundo wa matumizi, mapato, bajeti na malengo kwa jedwali na chati zinazofaa."><span>▥</span><b>Data Visualization</b><small>Chati na takwimu</small></button>
-</div></div>
-    </div>
-  </section>
-
   <section class="page" id="developer-profile" aria-labelledby="developerProfileTitle" lang="en">
     <div class="developer-toolbar">
       <button type="button" class="developer-back" id="developerProfileBack"><span aria-hidden="true">←</span> <span data-profile-en>Back to About</span><span data-profile-sw hidden>Rudi Kuhusu Sisi</span></button>
@@ -1312,7 +1263,7 @@ function showPage(id){
  if(!target||!target.classList.contains('page'))return false;
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p===target));
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
- const names={dashboard:"Good day. Here's your money.",transactions:"Activity",budgets:"Budgets",savings:"Savings goals",more:"More tools",reports:"Reports",insights:"Smart Suggestions",aiassistant:"My Finance AI",settings:"Settings",debts:"Debts & Loans",planned:"Planned Purchases",categories:"Categories",help:"Help & Support"};
+ const names={dashboard:"Good day. Here's your money.",transactions:"Activity",budgets:"Budgets",savings:"Savings goals",more:"More tools",reports:"Reports",insights:"Smart Suggestions",,settings:"Settings",debts:"Debts & Loans",planned:"Planned Purchases",categories:"Categories",help:"Help & Support"};
  if(pageTitle)pageTitle.textContent=names[id]||"My Finance";
  try{
   if(id==='insights')renderSuggestions();
@@ -1387,7 +1338,6 @@ document.querySelectorAll('[data-home-action]').forEach(button=>button.addEventL
  if(action==='income'||action==='expense'){window.dispatchEvent(new CustomEvent('mf:quick-modal',{detail:{type:'transaction',transactionType:action}}));return;}
  if(action==='debt'){window.dispatchEvent(new CustomEvent('mf:quick-modal',{detail:{type:'debt'}}));return;}
  if(action==='planned'){window.dispatchEvent(new CustomEvent('mf:quick-modal',{detail:{type:'planned'}}));return;}
- if(action==='ai'){showPage('aiassistant');document.getElementById('mfAiQuestion')?.focus();}
 }));
 document.getElementById('homeFinancialAlerts')?.addEventListener('click',event=>{const button=event.target.closest('[data-alert-page]');if(button)showPage(button.dataset.alertPage);});cancelEditTx.addEventListener('click',resetTransactionForm);
 document.addEventListener('click',event=>{
@@ -1552,60 +1502,6 @@ let syncReady = false, syncBusy = false, syncPending = false, syncTimer = null, 
 function setSyncStatus(text, error=false){if(syncStatus){syncStatus.textContent=text;syncStatus.dataset.state=error?"error":"ok";}}
 async function getSyncToken(){const result=await authClient.token();const token=result?.data?.token;if(!token)throw new Error("Could not obtain a secure session token.");return token;}
 window.myFinanceGetToken=getSyncToken;window.myFinanceDataApiUrl=DATA_API_URL;
-const MF_AI_API_URL="https://my-finance-ai.myfinance-ai.workers.dev";
-const mfAiForm=document.getElementById("mfAiForm"),mfAiQuestion=document.getElementById("mfAiQuestion"),mfAiMessages=document.getElementById("mfAiMessages"),mfAiSend=document.getElementById("mfAiSend");
-function mfAiContext(){
- const tx=Array.isArray(state.transactions)?state.transactions:[],now=new Date();
- const monthKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
- const currentMonth=monthKey(now),current=tx.filter(t=>String(t.date||"").startsWith(currentMonth)&&Number(t.amount)>0);
- const sum=(items,type)=>items.filter(t=>t.type===type).reduce((a,t)=>a+Number(t.amount||0),0);
- const income=sum(current,"income"),expenses=sum(current,"expense");
- const allTimeIncome=sum(tx,"income"),allTimeExpenses=sum(tx,"expense");
- const categoryTotals={};
- current.filter(t=>t.type==="expense").forEach(t=>{const name=String(t.category||"Other");categoryTotals[name]=(categoryTotals[name]||0)+Number(t.amount||0)});
- const categories=Object.entries(categoryTotals).sort((a,b)=>b[1]-a[1]).slice(0,20).map(([name,amount])=>({name,amount}));
- const categoryCatalog=[...new Set([...(typeof defaultCategories!=="undefined"?defaultCategories:[]),...(state.categories||[]).map(c=>c.name)])].filter(Boolean).map(name=>{const custom=(state.categories||[]).find(c=>c.name===name);return {name,type:custom?.type||"both",source:custom?"custom":"default"};}).slice(0,60);
- const budgets=(state.budgets||[]).slice(0,50).map(b=>{
-  const period=b.period||"monthly",periodTx=tx.filter(t=>t.type==="expense"&&(period==="yearly"?String(t.date||"").startsWith(String(now.getFullYear())):String(t.date||"").startsWith(currentMonth)));
-  return {category:b.category,period,limit:Number(b.limit||0),spent:periodTx.filter(t=>t.category===b.category).reduce((a,t)=>a+Number(t.amount||0),0)};
- });
- const goals=(state.goals||[]).slice(0,30).map(g=>{
-  const contributions=(Array.isArray(g.contributions)?g.contributions:[]).slice(-20).map(c=>({amount:Number(c.amount||0),date:String(c.date||""),note:String(c.note||"").slice(0,120)}));
-  return {id:String(g.id??""),name:g.name||g.title||"Savings goal",target:Number(g.target||0),current:Number(g.current||g.saved||0),dueDate:g.date||g.dueDate||g.targetDate||"",contributionCount:(g.contributions||[]).length,contributions};
- });
- const savingsContributions=goals.flatMap(g=>g.contributions.map(c=>({goal:g.name,...c}))).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,30);
- const debts=(state.debts||[]).slice(0,100).map(d=>({id:String(d.id??""),person:String(d.person||"").slice(0,80),direction:d.direction,amount:Number(d.amount||0),remaining:Number(d.remaining??d.amount??0),repaid:Number(d.repaid||0),dueDate:d.dueDate||"",status:d.status||"open",repayments:(Array.isArray(d.repayments)?d.repayments:[]).slice(-10).map(r=>({amount:Number(r.amount||0),date:String(r.date||"")}))}));
- const plannedPayments=(state.payments||[]).slice(0,100).map(p=>({id:String(p.id??""),title:String(p.title||"").slice(0,120),amount:Number(p.amount||0),dueDate:p.dueDate||"",category:p.category||"",status:p.status||"planned"}));
- const monthHistory=Array.from({length:12},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-(11-i),1),key=monthKey(d),items=tx.filter(t=>String(t.date||"").startsWith(key));return {month:key,income:sum(items,"income"),expenses:sum(items,"expense"),transactionCount:items.length};});
- const recentTransactions=[...tx].filter(t=>Number(t.amount)>0).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||Number(b.id||0)-Number(a.id||0)).slice(0,40).map(t=>({date:String(t.date||""),type:t.type,category:String(t.category||"Other").slice(0,80),amount:Number(t.amount||0)}));
- return {contextVersion:2,currency:state.currency||"TZS",period:currentMonth,income,expenses,balance:income-expenses,transactionCount:current.length,allTime:{income:allTimeIncome,expenses:allTimeExpenses,balance:allTimeIncome-allTimeExpenses,transactionCount:tx.length},categories,categoryCatalog,budgets,goals,savingsContributions,debts,plannedPayments,monthHistory,recentTransactions,dataSections:["Home","Activity","Budget","Categories","Savings","Debts & Loans","Planned Purchases","Reports & Insights","Financial History"],generatedAt:now.toISOString()};
-}
-function mfAiBubble(role,content){
- const node=document.createElement("div");node.className="mf-ai-message "+role;
- if(role==="assistant"){const strong=document.createElement("b");strong.textContent="My Finance AI";node.appendChild(strong);}
- const p=document.createElement("p");p.textContent=content;node.appendChild(p);mfAiMessages.appendChild(node);mfAiMessages.scrollTop=mfAiMessages.scrollHeight;return node;
-}
-async function mfAiAsk(question){
- let q=String(question||"").trim();if(!q&&!window.myFinanceHasSelectedAttachments?.())return;if(!q)q="Chambua faili nililoweka na unieleze mambo muhimu.";
- mfAiQuestion.value="";mfAiSend.disabled=true;mfAiSend.textContent="Inachambua…";let pending=null;
- try{
-  const aiPreferences=window.myFinanceGetAiPreferences?.()||{};if(aiPreferences.allowDocumentAnalysis===false&&window.myFinanceHasSelectedAttachments?.())throw new Error("Umezima uchambuzi wa nyaraka kwenye AI Settings.");
-  const attachments=await window.myFinancePrepareAttachments?.()||{documentText:"",attachmentNames:[]};
-  mfAiBubble("user",q+(attachments.attachmentNames.length?"\n\n📎 "+attachments.attachmentNames.join(", "):""));
-  pending=mfAiBubble("assistant","Ninachambua muhtasari na faili zako…");pending.classList.add("mf-ai-typing");
-  const token=await getSyncToken();
-  const response=await fetch(MF_AI_API_URL+"/chat",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({question:q,context:mfAiContext(),aiPreferences,documentText:attachments.documentText,attachmentNames:attachments.attachmentNames,images:attachments.images||[]}),cache:"no-store"});
-  const payload=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(payload.error||"AI haikuweza kujibu. Jaribu tena.");
-  pending.classList.remove("mf-ai-typing");pending.querySelector("p").textContent=(payload.answer||"Samahani, hakuna jibu lililorudi.")+(payload.toolLabel?"\\n\\nZana: "+payload.toolLabel:"")+(payload.fallbackUsed?"\\nMfumo umetumia modeli mbadala baada ya jaribio la kwanza.":"");
- }catch(error){if(pending){pending.classList.remove("mf-ai-typing");pending.querySelector("p").textContent=error.message||"Imeshindikana kuwasiliana na AI. Jaribu tena.";}else mfAiBubble("assistant",error.message||"Imeshindikana kupakia au kusoma faili. Jaribu tena.");}
- finally{mfAiSend.disabled=false;mfAiSend.textContent="Tuma swali ✦";mfAiQuestion.focus();}
-}
-mfAiForm.addEventListener("submit",e=>{e.preventDefault();mfAiAsk(mfAiQuestion.value);});
-window.addEventListener("myfinance:data-changed",()=>window.dispatchEvent(new CustomEvent("myfinance:ai-context-updated",{detail:{updatedAt:new Date().toISOString()}})));
-window.addEventListener("myfinance:cloud-loaded",()=>window.dispatchEvent(new CustomEvent("myfinance:ai-context-updated",{detail:{updatedAt:new Date().toISOString(),source:"cloud"}})));
-document.querySelectorAll("[data-ai-prompt]").forEach(b=>b.addEventListener("click",()=>mfAiAsk(b.dataset.aiPrompt)));
-
 const avatarPicker=document.getElementById("profilePhotoPicker");
 const avatarUploadButton=document.getElementById("uploadProfilePhoto");
 function showAvatarPhoto(url, initials){
@@ -1992,12 +1888,6 @@ try {
 }
 window.mfQuickActionsApi={resetTransactionForm,updateTransactionPreview,get state(){return state;},save};
 </script>
-<script src="./ai-ui.js" defer></script>
-<script src="./ai-conversation.js" defer></script>
-<script src="./ai-actions.js" defer></script>
-<script src="./ai-voice.js" defer></script>
-<script src="./ai-settings.js" defer></script>
-<script src="./ai-experience.js" defer></script>
 <script src="./notifications.js" defer></script>
 <script src="./budget-intelligence.js" defer></script>
 <style id="mfQuickModalStyles">
@@ -2496,7 +2386,7 @@ window.mfCloseQuickModal=close;
   chart:'M4 19V5m0 14h16M8 15v-4m4 4V7m4 8V4'
  };
  const render=name=>'<svg class="mf-icon-art" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+(paths[name]||paths.sparkles)+'"/></svg>';
- const selectors=['.category-stat-icon','.category-record-icon','.category-bar-name span:first-child','.about-section-icon','.about-feature>span','.mf-ai-tool-grid button>span','.home-alert-item>span:first-child'];
+ const selectors=['.category-stat-icon','.category-record-icon','.category-bar-name span:first-child','.about-section-icon','.about-feature>span','','.home-alert-item>span:first-child'];
  const convert=root=>{
   if(!root||root.nodeType!==1)return;
   if(root.matches&&root.matches(selectors.join(','))){
