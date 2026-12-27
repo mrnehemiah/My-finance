@@ -191,7 +191,7 @@ function init(api){
   else if(action==="postpone"){
    const next=window.prompt("Enter the new due date (YYYY-MM-DD):",plan.dueDate||today());
    if(!next)return;
-   if(!/^\d{4}-\d{2}-\d{2}$/.test(next)||Number.isNaN(Date.parse(next+"T00:00:00"))){window.alert("Enter a valid date in YYYY-MM-DD format.");return;}
+   const parsed=new Date(next+"T00:00:00");if(!/^\d{4}-\d{2}-\d{2}$/.test(next)||Number.isNaN(parsed.getTime())||localDate(parsed)!==next){window.alert("Enter a valid date in YYYY-MM-DD format.");return;}
    plan.dueDate=next;plan.updatedAt=new Date().toISOString();api.save();
   }else if(action==="cancel"){
    if(!window.confirm("Cancel this payment plan? Recorded payments will remain in its history."))return;
