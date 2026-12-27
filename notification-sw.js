@@ -4,7 +4,8 @@ self.addEventListener('push',event=>{
  const fallback={title:'My Finance',body:'You have a new financial update.',url:'/?openNotifications=1'};
  let payload={};
  try{const raw=event.data?.text();if(raw){try{payload=JSON.parse(raw)}catch(_){payload={body:raw}}}}catch(_){}
- const nested=payload&&typeof payload.notification==='object'&&payload.notification?{...payload,...payload.notification}:payload;
+ const base=payload&&typeof payload==='object'?payload:{};
+ const nested=base.notification&&typeof base.notification==='object'?{...base,...base.notification}:base;
  const title=String(nested.title||fallback.title).slice(0,120);
  const body=String(nested.body||fallback.body).slice(0,500);
  const tag=String(nested.tag||nested.id||'my-finance-update').slice(0,160);
