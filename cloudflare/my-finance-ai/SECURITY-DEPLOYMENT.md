@@ -40,8 +40,9 @@ this document, GitHub Actions logs or test fixtures.
   stale previews from overwriting newer cloud data.
 - Every prepared, executed, cancelled, expired or undone event is audited.
 - The frontend does not fall back to local-only edits if the secure RPC is missing.
-- The migration `20261227_harden_ai_action_proposals.sql` is review-only in this PR.
-  It has **not** been applied to Neon or any other database.
+- The base migration `20261226_ai_action_approval_center.sql` and the hardening migration
+  `20261227_harden_ai_action_proposals.sql` are both review-only in this PR sequence.
+  Neither has **not** been applied to Neon or any other database.
 
 ## Release boundary
 
