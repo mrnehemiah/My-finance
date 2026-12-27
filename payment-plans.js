@@ -74,6 +74,7 @@ function init(api){
   $("ppRecordAmount").value="";
   $("ppRecordAmount").max=String(left(plan));
   $("ppRecordDate").value=today();
+  $("ppRecordDate").max=today();
   $("ppRecordSource").value="external";
   $("ppRecordFeedback").hidden=true;
   $("ppPlanEditor").hidden=true;
@@ -216,6 +217,7 @@ function init(api){
   const amount=Number($("ppRecordAmount").value),validation=core.validatePayment(amount,left(plan)),date=$("ppRecordDate").value,source=$("ppRecordSource").value;
   if(!validation.valid){showNotice("ppRecordFeedback",validation.error,true);return;}
   if(!date){showNotice("ppRecordFeedback","Choose the payment date.",true);return;}
+  if(date>today()){showNotice("ppRecordFeedback","Payment date cannot be in the future.",true);return;}
   const tx=Array.isArray(state().transactions)?state().transactions:[];
   const balance=tx.reduce((sum,item)=>sum+(item.type==="income"?Number(item.amount||0):item.type==="expense"?-Number(item.amount||0):0),0);
   if(source==="main"&&amount>balance){showNotice("ppRecordFeedback","Main Balance is not enough for this payment. Choose an outside payment or record a smaller amount.",true);return;}
