@@ -1,24 +1,27 @@
 name: Plan for Payment tests
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
       - feature/plan-for-payment-partial-payments
     paths:
+      - "index.html"
       - "payment-plans.js"
       - "payment-plans-core.js"
       - "notifications.js"
-      - "tests/payment-plans-core.test.cjs"
+      - "tests/**"
       - ".github/workflows/payment-plans-tests.yml"
   pull_request:
     branches:
       - main
     paths:
+      - "index.html"
       - "payment-plans.js"
       - "payment-plans-core.js"
       - "notifications.js"
-      - "tests/payment-plans-core.test.cjs"
+      - "tests/**"
       - ".github/workflows/payment-plans-tests.yml"
 
 jobs:
@@ -34,5 +37,5 @@ jobs:
           node --check payment-plans.js
           node --check payment-plans-core.js
           node --check notifications.js
-      - name: Run payment plan logic tests
-        run: node --test tests/payment-plans-core.test.cjs
+      - name: Test payment plan calculations and page scripts
+        run: node --test tests/*.test.cjs
