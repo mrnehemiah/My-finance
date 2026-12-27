@@ -2195,4 +2195,56 @@ window.mfCloseQuickModal=close;
 })();
 </script>
 
+
+<style id="mfDeveloperModernIconStyles">
+#developer-profile .developer-section-icon,#developer-profile .developer-interest-grid article>span,#developer-profile .developer-skills b,#developer-profile .developer-contact-button>span,#developer-profile .developer-back>span:first-child{display:grid;place-items:center}
+#developer-profile .mf-icon{width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#developer-profile .developer-section-icon .mf-icon{width:21px;height:21px}
+#developer-profile .developer-interest-grid article>span .mf-icon{width:22px;height:22px}
+#developer-profile .developer-skills b .mf-icon{width:19px;height:19px}
+#developer-profile .developer-contact-button>span .mf-icon{width:19px;height:19px}
+#developer-profile .developer-back>span:first-child .mf-icon{width:17px;height:17px}
+#developer-profile .developer-contact-button>i .mf-icon{width:15px;height:15px}
+#developer-profile .developer-section-icon{box-shadow:inset 0 1px 0 #ffffffa0,0 5px 13px #54246b12}
+#developer-profile .developer-interest-grid article>span{box-shadow:inset 0 1px 0 #ffffffa0}
+</style>
+<script id="mfDeveloperModernIcons">
+(()=>{'use strict';
+ const root=document.getElementById('developer-profile');if(!root)return;
+ const paths={
+  sparkles:'<path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Z"/><path d="m19 14 1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14Z"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h2a4 4 0 0 0 4-4V9a4 4 0 0 1 4-4"/>',
+  school:'<path d="m3 9 9-5 9 5-9 5-9-5Z"/><path d="M7 11v5c3 2 7 2 10 0v-5M21 9v6"/>',
+  compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
+  heart:'<path d="M20.8 8.8c0 5.2-8.8 10-8.8 10s-8.8-4.8-8.8-10A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z"/>',
+  code:'<path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>',
+  languages:'<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2v3M13 21l5-12 5 12M15 17h6"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  football:'<circle cx="12" cy="12" r="9"/><path d="m12 7 3 2-1 4h-4L9 9l3-2ZM9 9l-4-1M14 13l3 4M10 13l-3 4M15 9l4-1M12 7V3"/>',
+  gamepad:'<path d="M7 8h10a5 5 0 0 1 4.8 6.4l-.6 2A2 2 0 0 1 18 18l-3-3H9l-3 3a2 2 0 0 1-3.2-1.6l-.6-2A5 5 0 0 1 7 8Z"/><path d="M7 11v4M5 13h4M16 12h.01M19 14h.01"/>',
+  music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  spreadsheet:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11M3 14h18"/>',
+  presentation:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4M8 21h8M7 13l3-3 3 2 4-4"/>',
+  document:'<path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M9 13h6M9 17h6"/>',
+  phone:'<path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M10 17h4"/>',
+  facebook:'<path d="M14 21v-8h3l.5-4H14V7c0-1.2.4-2 2-2h2V1.5C17.3 1.3 16.2 1 15 1c-3.2 0-5 1.9-5 5.4V9H7v4h3v8"/>',
+  instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  back:'<path d="m15 18-6-6 6-6"/>'
+ };
+ const icon=name=>'<svg class="mf-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(paths[name]||paths.sparkles)+'</svg>';
+ const sectionNames=['sparkles','target','route','school','compass','heart','code','languages','mail'];
+ root.querySelectorAll('.developer-section-heading .developer-section-icon').forEach((el,i)=>el.innerHTML=icon(sectionNames[i]||'sparkles'));
+ const interests=root.querySelectorAll('.developer-interest-grid article>span');
+ ['football','gamepad','music'].forEach((name,i)=>{if(interests[i])interests[i].innerHTML=icon(name)});
+ const skills=root.querySelectorAll('.developer-skills b');
+ ['code','code','spreadsheet','presentation','document'].forEach((name,i)=>{if(skills[i])skills[i].innerHTML=icon(name)});
+ const contacts=root.querySelectorAll('.developer-contact-button>span');
+ ['phone','phone','facebook','instagram'].forEach((name,i)=>{if(contacts[i])contacts[i].innerHTML=icon(name)});
+ root.querySelectorAll('.developer-contact-button>i').forEach(el=>el.innerHTML=icon('arrow'));
+ const back=root.querySelector('.developer-back>span:first-child');if(back)back.innerHTML=icon('back');
+})();
+</script>
+
 </body></html>
