@@ -639,6 +639,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         <article class="mf-summary-card mf-income-card"><div class="mf-summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7m-8 0h8v8"/></svg></div><span>Total Income</span><b id="homeMonthIncome">TZS 0</b><small>This month</small></article>
         <article class="mf-summary-card mf-expense-card"><div class="mf-summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10m-8 0h8V9"/></svg></div><span>Total Expenses</span><b id="homeMonthExpenses">TZS 0</b><small>This month</small></article>
       </div>
+    </section>
     <section class="panel mf-section mf-workspace-section" id="mfSummaryWorkspace">
       <div class="mf-section-heading"><div><h2>Financial Snapshot</h2><p>All your key financial areas in one view</p></div><button class="mf-text-link" type="button" id="mfCustomizeToggle" aria-expanded="false">Customize</button></div>
       <div class="mf-workspace-summary-grid" id="mfWorkspaceSummary">
@@ -669,7 +670,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <div class="mf-calendar-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
       <div class="mf-calendar-days" id="mfCalendarDays"></div>
       <div class="mf-calendar-events" id="mfCalendarEvents" aria-live="polite">Select a date to see its financial events.</div>
-    </section>
     </section>
     <section class="panel mf-section home-quick-panel" aria-labelledby="homeQuickTitle">
       <div class="mf-section-heading"><div><h2 id="homeQuickTitle">Quick Actions</h2><p>Record and organise your money quickly</p></div><span class="home-section-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg></span></div>
@@ -2652,6 +2652,7 @@ if(!$('mfWorkspaceSummary'))return;
 let calendarCursor=new Date();calendarCursor.setDate(1);
 let selectedDate=localDateKey(new Date());
 const keys=['income','expense','savings','budget','debit','loan','purchases','payments'];
+const valueIds=['mfSumIncome','mfSumExpenses','mfSumSavings','mfSumBudget','mfSumDebit','mfSumLoan','mfSumPurchases','mfSumPayments'];
 const labels=['Income','Expenses','Savings','Budget','Debit','Loan','Planned Purchase','Payments'];
 function localDateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function val(n){return typeof money==='function'?money(n):'TZS '+Number(n||0).toLocaleString()}
@@ -2669,14 +2670,14 @@ function update(){
  const purchases=sum(payments.filter(p=>p.status!=='paid'&&/purchase/i.test((p.category||'')+' '+(p.type||''))),p=>Number(p.amount||0));
  const planned=sum(payments.filter(p=>p.status!=='paid'),p=>Number(p.amount||0));
  const values=[income,expenses,savings,budget,debit,loan,purchases,planned];
- keys.forEach((k,i)=>{const el=$('mfSum'+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.textContent=val(values[i])});
+ keys.forEach((k,i)=>{const el=$(valueIds[i]);if(el)el.textContent=val(values[i])});
  if($('mfSumPurchasesNote'))$('mfSumPurchasesNote').textContent=purchases?'Separately tagged purchases':'No separately tagged purchase records';
  const today=new Date(),todayKey=localDateKey(today),todayTx=tx.filter(x=>x.date===todayKey);
  $('mfTodayLabel').textContent=today.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
  $('mfTodayIncome').textContent=val(sum(todayTx.filter(x=>x.type==='income'),x=>Number(x.amount||0)));
  $('mfTodayExpenses').textContent=val(sum(todayTx.filter(x=>x.type==='expense'),x=>Number(x.amount||0)));
  $('mfTodaySavings').textContent=val(sum(goals.flatMap(g=>(g.contributions||[]).filter(c=>c.date===todayKey)),c=>Number(c.amount||0)));
- $('mfTodayPayments').textContent=payments.filter(p=>p.status==='paid'&&(p.paidDate||p.completedAt||p.dueDate||'').slice(0,10)===todayKey).length;
+ $('mfTodayPayments').textContent=payments.filter(p=>p.status==='paid'&&(p.paidDate||p.completedAt||'').slice(0,10)===todayKey).length;
  const month=todayKey.slice(0,7),monthTx=tx.filter(x=>(x.date||'').startsWith(month));
  const mi=sum(monthTx.filter(x=>x.type==='income'),x=>Number(x.amount||0)),me=sum(monthTx.filter(x=>x.type==='expense'),x=>Number(x.amount||0));
  const openDebts=debts.filter(d=>d.status!=='paid'&&Number(d.remaining??d.amount??0)>0);
