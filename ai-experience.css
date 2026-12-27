@@ -24,3 +24,15 @@
 @keyframes mfaBrainFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}@keyframes mfaOrbPulse{0%,100%{transform:scale(.88);opacity:.72}50%{transform:scale(1.12);opacity:1}}
 @media(max-width:650px){.mfa-workspace-tab{padding:9px 11px;font-size:11px}.mfa-metric-grid{gap:6px}.mfa-metric{padding:10px 8px}.mfa-prompt-grid{grid-template-columns:1fr}.mfa-floating-ai{right:12px;bottom:88px;padding:8px 12px 8px 8px}.mfa-floating-ai span:last-child{display:none}.mfa-feedback-summary{gap:5px}.mfa-feedback-summary div{padding:9px 6px}.mfa-onboarding-points{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#aiassistant .ai-topbar-title .mf-ai-avatar,.mf-ai-message.mf-ai-typing:before{animation:none}.mfa-prompt-card,.mfa-workspace-tab{transition:none}}
+/* Keep the onboarding primary action visible on short mobile screens. */
+.mfa-onboarding{padding:12px;align-items:center;overflow:hidden}
+.mfa-onboarding-card{display:flex;flex-direction:column;align-items:stretch;width:min(100%,520px);max-height:calc(100dvh - 24px);max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:clamp(15px,4vw,26px);padding-bottom:max(14px,env(safe-area-inset-bottom));}
+.mfa-onboarding-card .mfa-onboarding-brain{flex:0 0 auto;width:clamp(54px,15vw,82px);height:clamp(54px,15vw,82px);margin:0 auto 10px}
+.mfa-onboarding-card h2{flex:0 0 auto;margin:5px 0 8px}
+.mfa-onboarding-card p{flex:0 0 auto;margin:0 0 9px}
+.mfa-onboarding-card .mfa-onboarding-points{flex:0 0 auto;margin:10px 0;gap:6px}
+.mfa-onboarding-card .mfa-onboarding-points span{padding:8px;font-size:10px}
+.mfa-onboarding-card>#mfaOnboardingStart{position:sticky;bottom:0;z-index:3;display:flex;flex:0 0 auto;align-items:center;justify-content:center;width:100%;min-height:48px;margin:12px 0 0;padding:13px 18px;border:0;border-radius:13px;background:linear-gradient(125deg,#EC4899,#8B5CF6);color:#fff;font-size:13px;font-weight:900;line-height:1.25;box-shadow:0 7px 22px #8b5cf555;visibility:visible;opacity:1;cursor:pointer}
+.mfa-onboarding-card>#mfaOnboardingStart:focus-visible{outline:3px solid #a78bfa;outline-offset:3px}
+@media(max-width:650px){.mfa-onboarding{padding:10px}.mfa-onboarding-card{max-height:calc(100dvh - 20px);max-height:calc(100vh - 20px);padding:14px 15px max(13px,env(safe-area-inset-bottom));border-radius:19px}.mfa-onboarding-card .mfa-onboarding-brain{margin-bottom:7px}.mfa-onboarding-card p{font-size:11px;line-height:1.4}.mfa-onboarding-card .mfa-onboarding-points{grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0}.mfa-onboarding-card .mfa-onboarding-points span{font-size:9px;padding:7px}.mfa-onboarding-card>#mfaOnboardingStart{min-height:50px;margin-top:9px}}
+@media(prefers-reduced-motion:reduce){.mfa-onboarding-card>#mfaOnboardingStart{transition:none}}
