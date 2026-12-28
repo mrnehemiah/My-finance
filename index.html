@@ -3409,7 +3409,7 @@ input,select,textarea{max-width:100%;min-width:0}
     }else{
      const id='goal-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
      if(typeof clearDeleted==='function')clearDeleted('goals',id);
-     state.goals.push({id,...data,contributions:[]});
+     state.goals.push({id,...data,contributions:current>0?[{id:'opening-'+id,amount:current,date:today,note:'Opening saved balance'}]:[]});
     }
     editingGoalId=null;form.reset();byId('goalCurrent').value='0';
     byId('goalFormTitle').textContent='Create a savings goal';byId('saveGoalButton').textContent='Create savings goal';byId('cancelGoalEdit').hidden=true;
