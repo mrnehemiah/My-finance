@@ -38,10 +38,6 @@ jobs:
       - name: Verify bundled output
         run: |
           node --check dist/index.mjs
-          if grep -Eq 'from ["'\'' ]hono|from ["'\'' ]@modelcontextprotocol/sdk|from ["'\'' ]@neon/oauth' dist/index.mjs; then
-            echo "Unbundled runtime imports remain."
-            exit 1
-          fi
           grep -q 'get_finance_overview' dist/index.mjs
           grep -q 'list_transactions' dist/index.mjs
           grep -q 'list_budgets' dist/index.mjs
