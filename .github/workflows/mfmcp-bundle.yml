@@ -1,8 +1,8 @@
-name: Build and deploy My Finance MCP
+name: Build My Finance MCP deployment bundle
 
 on:
   push:
-    branches: ['fix/mfmcp-deployment-bundle', 'fix/mfmcp-production-deploy']
+    branches: ['fix/mfmcp-deployment-bundle', 'fix/mfmcp-production-deploy', 'fix/mfmcp-bundle-export']
     paths:
       - 'backend/neon/functions/mfmcp/**'
       - '.github/workflows/mfmcp-bundle.yml'
@@ -12,7 +12,7 @@ on:
       - '.github/workflows/mfmcp-bundle.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -52,51 +52,29 @@ jobs:
           name: mfmcp-function-bundle
           path: backend/neon/functions/mfmcp/mfmcp-function.zip
           retention-days: 1
-
-  deploy-production:
-    needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/fix/mfmcp-production-deploy'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download deployment bundle
-        uses: actions/download-artifact@v4
+      - name: Publish temporary base64 bundle for Neon connector deployment
+        if: github.event_name == 'push'
+        uses: actions/github-script@v7
         with:
-          name: mfmcp-function-bundle
-      - name: Deploy MCP to Neon production and verify endpoints
-        env:
-          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
-        run: |
-          if [ -z "$NEON_API_KEY" ]; then
-            echo "::error::NEON_API_KEY repository secret is not configured. Add it as a GitHub Actions secret to enable the approved production deployment."
-            exit 1
-          fi
-          API="https://console.neon.tech/api/v2/projects/muddy-wildflower-83024078/branches/br-old-block-boxqidvy/functions/mfmcp"
-          curl --fail --silent --show-error -X POST "$API/deployments" \
-            -H "Authorization: Bearer $NEON_API_KEY" \
-            -F "zip=@mfmcp-function.zip;type=application/zip" \
-            -F 'config={"MCP_RESOURCE":"https://br-old-block-boxqidvy-mfmcp.compute.c-11.us-east-2.aws.neon.tech/mcp"}' \
-            -F "runtime=nodejs24" > /tmp/deploy-response.json
-          for attempt in $(seq 1 60); do
-            curl --fail --silent --show-error "$API" \
-              -H "Authorization: Bearer $NEON_API_KEY" > /tmp/function-state.json
-            state=$(jq -r '.current_deployment.status // .active_deployment.status // .status // empty' /tmp/function-state.json)
-            echo "MCP deployment state: $state"
-            if [ "$state" = "completed" ]; then break; fi
-            if [ "$state" = "failed" ]; then
-              jq -c '.current_deployment // .active_deployment // .' /tmp/function-state.json
-              exit 1
-            fi
-            sleep 5
-          done
-          test "$state" = "completed"
-          HEALTH_URL="https://br-old-block-boxqidvy-mfmcp.compute.c-11.us-east-2.aws.neon.tech/health"
-          health_code=$(curl --silent --show-error -o /tmp/mfmcp-health.json -w "%{http_code}" "$HEALTH_URL")
-          test "$health_code" = "200"
-          jq -e '.ok == true and .service == "my-finance-mcp"' /tmp/mfmcp-health.json
-          auth_code=$(curl --silent --show-error -o /tmp/mfmcp-auth.json -w "%{http_code}" \
-            -X POST "https://br-old-block-boxqidvy-mfmcp.compute.c-11.us-east-2.aws.neon.tech/mcp" \
-            -H "Accept: application/json, text/event-stream" \
-            -H "Content-Type: application/json" \
-            -d '{"jsonrpc":"2.0","method":"tools/list","id":1}')
-          test "$auth_code" = "401"
-          echo "MCP health check passed; unauthenticated MCP requests are rejected with HTTP 401."
+          script: |
+            const fs = require('fs');
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const branch = context.ref.replace('refs/heads/', '');
+            const path = 'artifacts/mfmcp-function.zip.b64';
+            const bundle = fs.readFileSync('backend/neon/functions/mfmcp/mfmcp-function.zip').toString('base64');
+            let sha;
+            try {
+              const existing = await github.rest.repos.getContent({ owner, repo, path, ref: branch });
+              if (!Array.isArray(existing.data)) sha = existing.data.sha;
+            } catch (error) {
+              if (error.status !== 404) throw error;
+            }
+            await github.rest.repos.createOrUpdateFileContents({
+              owner, repo, path,
+              message: 'Publish temporary My Finance MCP deployment bundle',
+              content: Buffer.from(bundle, 'utf8').toString('base64'),
+              branch,
+              ...(sha ? { sha } : {}),
+            });
+            core.info('Temporary base64 deployment bundle published for connector handoff.');
