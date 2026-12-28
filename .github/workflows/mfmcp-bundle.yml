@@ -1,0 +1,58 @@
+name: Build My Finance MCP deployment bundle
+
+on:
+  push:
+    branches: ['fix/mfmcp-deployment-bundle']
+    paths:
+      - 'backend/neon/functions/mfmcp/**'
+      - '.github/workflows/mfmcp-bundle.yml'
+  pull_request:
+    paths:
+      - 'backend/neon/functions/mfmcp/**'
+      - '.github/workflows/mfmcp-bundle.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/neon/functions/mfmcp
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install function dependencies
+        run: npm install --no-audit --no-fund
+      - name: Bundle all runtime dependencies for Node.js 24
+        run: >-
+          npx --yes esbuild@0.25.12 index.mjs
+          --bundle --platform=node --target=node24 --format=esm
+          --banner:js="import{createRequire as ___cr}from'module';import{fileURLToPath as ___f}from'url';import{dirname as ___d}from'path';const require=___cr(import.meta.url);const __filename=___f(import.meta.url);const __dirname=___d(__filename);"
+          --outfile=dist/index.mjs
+      - name: Verify bundled output
+        run: |
+          node --check dist/index.mjs
+          if grep -Eq 'from ["'\'' ]hono|from ["'\'' ]@modelcontextprotocol/sdk|from ["'\'' ]@neon/oauth' dist/index.mjs; then
+            echo "Unbundled runtime imports remain."
+            exit 1
+          fi
+          grep -q 'get_finance_overview' dist/index.mjs
+          grep -q 'list_transactions' dist/index.mjs
+          grep -q 'list_budgets' dist/index.mjs
+          grep -q 'list_savings_goals' dist/index.mjs
+      - name: Package Neon Function
+        run: |
+          cd dist
+          zip -j ../mfmcp-function.zip index.mjs
+      - name: Upload deployment bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: mfmcp-function-bundle
+          path: backend/neon/functions/mfmcp/mfmcp-function.zip
+          retention-days: 1
