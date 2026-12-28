@@ -2861,7 +2861,7 @@ function update(){
  const debts=Array.isArray(state.debts)?state.debts:[];
  const outstanding=d=>Math.max(0,Number(d.remaining??(Number(d.amount||0)-Number(d.repaid||0))));
  const receivables=debts.filter(d=>d.direction==='lent'&&d.status!=='paid'&&(d.cashTransferred===true||tx.some(t=>String(t.linkedDebtId)===String(d.id)))).reduce((n,d)=>n+outstanding(d),0);
- const liabilities=debts.filter(d=>(d.direction==='owe'||d.direction==='borrowed')&&d.status!=='paid').reduce((n,d)=>n+outstanding(d),0);
+ const liabilities=debts.filter(d=>d.status!=='paid'&&(d.kind==='loan'?d.cashReceived!==false:(d.direction==='owe'||d.direction==='borrowed'))).reduce((n,d)=>n+outstanding(d),0);
  const currency=state.currency||'TZS';
  const fmt=n=>new Intl.NumberFormat(undefined,{style:'currency',currency,maximumFractionDigits:2}).format(Number(n||0));
  document.getElementById('mfAvailableBalance').textContent=fmt(main);
