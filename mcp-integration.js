@@ -2,9 +2,9 @@ let Client, StreamableHTTPClientTransport, UnauthorizedError;
 async function loadSdk() {
   if (Client && StreamableHTTPClientTransport) return;
   const [clientModule, transportModule, authModule] = await Promise.all([
-    import("https://esm.sh/@modelcontextprotocol/sdk@1.30.0/client/index.js"),
-    import("https://esm.sh/@modelcontextprotocol/sdk@1.30.0/client/streamableHttp.js"),
-    import("https://esm.sh/@modelcontextprotocol/sdk@1.30.0/client/auth.js")
+    import("https://cdn.jsdelivr.net/npm/@modelcontextprotocol/sdk@1.30.0/client/index.js/+esm"),
+    import("https://cdn.jsdelivr.net/npm/@modelcontextprotocol/sdk@1.30.0/client/streamableHttp.js/+esm"),
+    import("https://cdn.jsdelivr.net/npm/@modelcontextprotocol/sdk@1.30.0/client/auth.js/+esm")
   ]);
   // CDN ESM wrappers may nest exports under one or more default objects.
 function pickConstructor(moduleNamespace, exportName) {
