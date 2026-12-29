@@ -150,3 +150,20 @@ test("Budget navigation respects compact glossy icon design and smooth 350ms pag
   assert.match(source, /scrollTo\(\{left:targetLeft/);
   assert.match(source, /mfSharedBudgetPanel/);
 });
+
+
+test("Rollover, extension and pause/lock tabs have dedicated management dashboards", () => {
+  const source = fs.readFileSync(require.resolve("../budget-v2.js"), "utf8");
+  const css = fs.readFileSync(require.resolve("../budget-redesign.css"), "utf8");
+  for (const id of ["b2RolloverPanel","b2ExtensionPanel","b2PausePanel"]) {
+    assert.ok(source.includes('id="' + id + '"') || source.includes('id=\\\"' + id + '\\\"'), "Missing management dashboard: " + id);
+  }
+  assert.match(source, /function renderBudgetManagementPanels/);
+  assert.match(source, /data-b2-rollover/);
+  assert.match(source, /data-b2-extension-settings/);
+  assert.match(source, /data-b2-pause/);
+  assert.match(source, /page\.addEventListener\("click"/);
+  assert.match(source, /activateBudgetPage\("overview"\)/);
+  assert.match(css, /b2-management-summary/);
+  assert.match(css, /b2-management-row/);
+});
