@@ -5,7 +5,7 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const sql = fs.readFileSync(path.join(root, "backend/neon/migrations/20261229_shared_budget.sql"), "utf8");
-const periodSql = fs.readFileSync(path.join(root, "backend/neon/migrations/20261229143300_shared_budget_period_spend.sql"), "utf8");
+const periodSql = fs.readFileSync(path.join(root, "backend/neon/migrations/20261230_shared_budget_period_spend.sql"), "utf8");
 const ui = fs.readFileSync(path.join(root, "shared-budget.js"), "utf8");
 const runtime = fs.readFileSync(path.join(root, "workspace-runtime.mjs"), "utf8");
 const html = fs.readFileSync(path.join(root, "budget.html"), "utf8");
