@@ -29,7 +29,30 @@ if(workspace.authenticated){
  const money=n=>(state().currency||"TZS")+" "+Number(n||0).toLocaleString("en-US",{maximumFractionDigits:0});
  const categories=()=>{state().categories=Array.isArray(state().categories)?state().categories:[];return state().categories;};
  const allCategoryNames=()=>[...new Set([...defaultCategories,...categories().filter(c=>!c.archived).map(c=>c.name)])];
+
+ function renderCategoryBudgets(){
+  const list=$("categoryBudgetList");if(!list)return;
+  const current=state(),tx=Array.isArray(current.transactions)?current.transactions:[],rows=Array.isArray(current.budgets)?current.budgets:[];
+  const periodRange=period=>{const d=new Date(),y=d.getFullYear(),m=d.getMonth(),day=d.getDate();let a,b;if(period==="daily")a=b=new Date(y,m,day);else if(period==="weekly"){a=new Date(y,m,day-((d.getDay()+6)%7));b=new Date(a);b.setDate(a.getDate()+6);}else if(period==="quarterly"){const q=Math.floor(m/3)*3;a=new Date(y,q,1);b=new Date(y,q+3,0);}else if(period==="half-yearly"){const q=m<6?0:6;a=new Date(y,q,1);b=new Date(y,q+6,0);}else if(period==="yearly"){a=new Date(y,0,1);b=new Date(y,11,31);}else{a=new Date(y,m,1);b=new Date(y,m+1,0);}const key=x=>[x.getFullYear(),String(x.getMonth()+1).padStart(2,"0"),String(x.getDate()).padStart(2,"0")].join("-");return{start:key(a),end:key(b)};};
+  const valid=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||""));
+  const label={daily:"Daily",weekly:"Weekly",monthly:"Monthly",quarterly:"Quarterly","half-yearly":"Half-yearly",yearly:"Yearly"};
+  const categoryByName=new Map([...defaultCategories.map(name=>({name,icon:categoryIconValue({name,source:"default"}),color:"#9B5DE5"})),...categories().filter(c=>!c.archived)].map(c=>[String(c.name).toLowerCase(),c]));
+  const cards=rows.filter(b=>b&&b.category).map(b=>{
+   const base=periodRange(b.period||"monthly"),start=valid(b.extensionStartDate)?b.extensionStartDate:base.start,end=valid(b.extensionEndDate)&&b.extensionEndDate>=start?b.extensionEndDate:base.end,from=valid(b.startDate)&&b.startDate>start?b.startDate:start;
+   const spent=tx.filter(t=>t&&t.type==="expense"&&String(t.category||"")===String(b.category)&&valid(t.date)&&t.date>=from&&t.date<=end).reduce((n,t)=>n+Math.max(0,Number(t.amount)||0),0);
+   const limit=Math.max(0,Number(b.limit)||0)+Math.max(0,Number(b.carryForwardAmount)||0),remaining=limit-spent,ratio=limit>0?Math.round(spent/limit*100):(spent>0?100:0),cat=categoryByName.get(String(b.category).toLowerCase())||{icon:"◈",color:"#9B5DE5"};
+   return {b,spent,limit,remaining,ratio,cat,period:label[b.period||"monthly"]||"Monthly"};
+  });
+  list.innerHTML=cards.length?cards.map(x=>{
+   const color=safeColor(x.cat.color),icon=categoryIconValue({...x.cat,name:x.b.category,source:categories().some(c=>c.name===x.b.category)?"custom":"default"});
+   const fill=x.ratio>=100?"#D45A82":color;
+   return '<article class="budget-category-card"><div class="budget-category-head"><span class="budget-category-icon" style="background:'+color+'20;color:'+color+'">'+iconSvg(icon)+'</span><span class="budget-category-title"><b>'+esc(x.b.category)+'</b><small>'+esc(x.period)+' budget</small></span><span class="budget-category-state '+(x.remaining<0?"over":"")+'">'+(x.b.isPaused?"Paused":x.remaining<0?"Over budget":x.ratio>=90?"Near limit":"On track")+'</span></div><div class="budget-category-values"><span><small>Spent</small><strong>'+money(x.spent)+'</strong></span><span><small>Budget</small><strong>'+money(x.limit)+'</strong></span><span><small>Remaining</small><strong>'+ (x.remaining<0?"−"+money(-x.remaining):money(x.remaining))+'</strong></span></div><div class="budget-category-progress" role="progressbar" aria-label="'+esc(x.b.category)+' budget usage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.min(100,x.ratio)+'"><span style="width:'+Math.min(100,x.ratio)+'%;background:'+fill+'"></span></div><div class="budget-category-foot"><span>'+x.ratio+'% used</span><span>'+ (x.remaining<0?"Exceeded by "+money(-x.remaining):money(x.remaining)+" left")+'</span></div></article>';
+  }).join(""):'<div class="empty">No category budgets yet. Create a budget in the Budget section and it will appear here.</div>';
+ }
+ const settingsToggle=$("categorySettingsToggle"),settingsPanel=$("categorySettingsPanel");
+ settingsToggle?.addEventListener("click",()=>{const open=settingsPanel.hidden;settingsPanel.hidden=!open;settingsToggle.setAttribute("aria-expanded",String(open));if(open)settingsPanel.scrollIntoView({behavior:"smooth",block:"start"});});
  function render(){
+  renderCategoryBudgets();
   const current=state(),transactions=Array.isArray(current.transactions)?current.transactions:[],budgets=Array.isArray(current.budgets)?current.budgets:[],payments=Array.isArray(current.payments)?current.payments:[];
   const monthKey=new Date().toISOString().slice(0,7),catalog=[...defaultCategories.map(name=>({name,type:"both",source:"default",icon:"✦",color:"#9B5DE5"})),...categories().filter(c=>!c.archived).map(c=>({...c,source:"custom"}))].filter((c,i,a)=>a.findIndex(x=>x.name.toLowerCase()===c.name.toLowerCase())===i);
   const sum=(name,type)=>transactions.filter(t=>t.category===name&&t.type===type).reduce((n,t)=>n+Number(t.amount||0),0),eligible=(c,type)=>c.type==="both"||c.type===type;
