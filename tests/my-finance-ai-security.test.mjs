@@ -379,6 +379,7 @@ test("financial recommendations explain evidence and remain read-only", async ()
   assert.ok(result.recommendations.some(x => x.area === "cash_flow" && x.priority === "high"));
   assert.ok(result.recommendations.some(x => x.area === "budget" && x.evidence.includes("Food")));
   assert.ok(result.recommendations.some(x => x.area === "debt"));
+  assert.ok(result.recommendations.some(x => x.area === "planned_payments"));
   assert.ok(result.recommendations.every(x => x.evidence && x.action));
   assert.deepEqual(context, before);
   assert.match(result.limitations, /does not edit records, initiate payments or transfer money/i);
@@ -388,7 +389,7 @@ test("financial recommendations avoid inventing a savings contribution when cash
   const { runFinancialTool } = await import("../cloudflare/my-finance-ai/worker.js");
   const result = runFinancialTool("financial_recommendations", {
     period: "2026-12", currency: "TZS", income: 100000, expenses: 120000,
-    goals: [{ name: "Emergency", target: 100000, current: 0 }]
+    goals: [{ name: "Emergency", target: 100000, saved: 0 }]
   });
   assert.ok(!result.recommendations.some(x => x.area === "savings"));
 });
