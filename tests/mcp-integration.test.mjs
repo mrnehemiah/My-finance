@@ -38,6 +38,8 @@ test("browser client reads only the four published MCP tools", () => {
 test("MCP endpoint permits only the My Finance GitHub Pages origin", () => {
   assert.match(server, /origin:\s*"https:\/\/mrnehemiah\.github\.io"/);
   assert.match(server, /exposeHeaders:\s*\["Mcp-Session-Id", "MCP-Protocol-Version", "WWW-Authenticate"\]/);
+  assert.match(server, /all_time_income/);
+  assert.match(server, /current_month_income/);
   assert.equal((server.match(/readOnlyHint:\s*true/g) || []).length, 4);
   assert.doesNotMatch(server, /registerTool\("(?:create|update|delete|transfer|pay)_/i);
 });
