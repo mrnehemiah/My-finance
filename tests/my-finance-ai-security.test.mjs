@@ -111,6 +111,18 @@ test("context sanitization bounds untrusted collections and values", () => {
   assert.equal(context.currency, "TZS");
 });
 
+test("assistant routes unrelated knowledge questions to general conversation", () => {
+  for (const question of [
+    "Explain photosynthesis in simple terms",
+    "Translate this sentence into French",
+    "Who invented the telephone?",
+    "How does a computer processor work?",
+    "Nieleze historia ya Tanzania"
+  ]) {
+    assert.equal(chooseTool(question, false), "general_conversation");
+  }
+});
+
 test("assistant routes greetings and general questions without forcing finance reports", () => {
   assert.equal(chooseTool("Habari za asubuhi?", false), "general_conversation");
   assert.equal(chooseTool("Who founded My Finance?", false), "app_help");
