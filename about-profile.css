@@ -23,3 +23,7 @@
 @media(max-width:700px){.developer-hero{padding:28px 17px 23px}.developer-panel{padding:17px}.developer-section{margin-top:21px}.developer-interest-grid{grid-template-columns:1fr}.developer-interest-grid article{display:grid;grid-template-columns:38px 1fr;column-gap:10px;align-items:center}.developer-interest-grid article>span{grid-row:span 2;margin:0}.developer-interest-grid article p{grid-column:2}.developer-skills{grid-template-columns:1fr}}
 @media(max-width:480px){.developer-toolbar{align-items:flex-start}.developer-back{padding:9px 10px;font-size:11px}.developer-language button{padding:8px 9px;font-size:10px}.developer-hero{border-radius:22px}.developer-section-heading h2{font-size:18px}.developer-timeline li{grid-template-columns:1fr;gap:4px;padding-bottom:16px}.developer-contact-grid,.developer-language-list{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.developer-contact-button{transition:none}}
+
+/* Shared SVG icon artwork for the About and developer profile pages. */
+.mf-page-icon{display:block;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible;filter:drop-shadow(0 1px 1px rgba(45,24,72,.14))}
+.about-section-icon .mf-page-icon{width:21px;height:21px}.about-feature>span .mf-page-icon,.developer-section-icon .mf-page-icon{width:19px;height:19px}.developer-interest-grid article>span .mf-page-icon{width:24px;height:24px}.developer-contact-button>span .mf-page-icon{width:18px;height:18px}.developer-skills b .mf-page-icon{width:16px;height:16px}
