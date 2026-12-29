@@ -63,8 +63,8 @@ function runFinancialTool(t,c){
  case "spending_insights":return {totalExpenses:m(c.expenses),categories:cats.map(x=>({category:x.category,amount:m(x.amount),sharePercent:c.expenses?Math.round(x.amount/c.expenses*1000)/10:null}))};
  case "goal_tracker":return {goals};
  case "financial_forecasting":{
-  const validMonth=x=>/^\\d{4}-\\d{2}$/.test(String(x.month||""))&&Number(String(x.month).slice(5,7))>=1&&Number(String(x.month).slice(5,7))<=12&&Number.isFinite(Number(x.income))&&Number.isFinite(Number(x.expenses))&&Number(x.income)>=0&&Number(x.expenses)>=0;
-  const currentPeriod=/^\\d{4}-\\d{2}$/.test(String(c.period||""))?c.period:new Date().toISOString().slice(0,7);
+  const validMonth=x=>/^\d{4}-\d{2}$/.test(String(x.month||""))&&Number(String(x.month).slice(5,7))>=1&&Number(String(x.month).slice(5,7))<=12&&Number.isFinite(Number(x.income))&&Number.isFinite(Number(x.expenses))&&Number(x.income)>=0&&Number(x.expenses)>=0;
+  const currentPeriod=/^\d{4}-\d{2}$/.test(String(c.period||""))?c.period:new Date().toISOString().slice(0,7);
   const seen=new Set(),completed=c.monthHistory.filter(validMonth).filter(x=>String(x.month)<currentPeriod).sort((a,b)=>String(a.month).localeCompare(String(b.month))).filter(x=>{if(seen.has(x.month))return false;seen.add(x.month);return true;}).slice(-6);
   const count=completed.length,weightTotal=count*(count+1)/2;
   const weighted=key=>count?completed.reduce((sum,x,i)=>sum+Number(x[key])*(i+1),0)/weightTotal:null;
@@ -72,7 +72,7 @@ function runFinancialTool(t,c){
   const netValues=completed.map(x=>Number(x.income)-Number(x.expenses));
   const first=completed[0],last=completed[count-1],netTrend=count>=2?Math.round(((Number(last.income)-Number(last.expenses))-(Number(first.income)-Number(first.expenses)))*100)/100:null;
   const monthKey=(offset)=>{const d=new Date(Date.UTC(Number(currentPeriod.slice(0,4)),Number(currentPeriod.slice(5,7))-1+offset,1));return d.toISOString().slice(0,7);};
-  const scheduled=c.plannedPayments.filter(x=>x.status!=="paid"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.dueDate||""))&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0);
+  const scheduled=c.plannedPayments.filter(x=>x.status!=="paid"&&/^\d{4}-\d{2}-\d{2}$/.test(String(x.dueDate||""))&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0);
   const forecasts=count?Array.from({length:3},(_,i)=>{
    const month=monthKey(i+1),known=scheduled.filter(x=>x.dueDate.slice(0,7)===month),commitments=known.reduce((sum,x)=>sum+Number(x.amount),0),baseNet=avgNet;
    return {month,projectedIncome:m(avgIncome),projectedExpenses:m(avgExpenses),operatingNet:m(baseNet),knownPlannedPayments:m(commitments),netAfterKnownPayments:m(baseNet-commitments),plannedPaymentCount:known.length,range:{lowerNet:m(Math.min(...netValues)-commitments),upperNet:m(Math.max(...netValues)-commitments)}};
