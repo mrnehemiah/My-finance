@@ -16,6 +16,17 @@
     else{start=new Date(day.getFullYear(),day.getMonth(),1);end=new Date(day.getFullYear(),day.getMonth()+1,0);}
     return {start:dateKey(start),end:dateKey(end),period:p};
   }
+  function carryForwardBaseline(snapshotLimit,createdAt,previousStart,previousEnd,currentLimit){
+    if(snapshotLimit!==null&&snapshotLimit!==undefined&&snapshotLimit!==""&&Number.isFinite(Number(snapshotLimit))&&Number(snapshotLimit)>=0)return Number(snapshotLimit);
+    const created=String(createdAt||"").slice(0,10);
+    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(created)||!previousStart||!previousEnd)return null;
+    if(created>previousEnd)return 0;
+    if(created<=previousStart){
+      const limit=Number(currentLimit);
+      return Number.isFinite(limit)&&limit>=0?limit:null;
+    }
+    return null;
+  }
   function carryForward(previousLimit,previousSpent){
     const limit=Number(previousLimit),spent=Number(previousSpent);
     if(previousLimit===null||previousLimit===undefined||previousLimit===""||!Number.isFinite(limit)||limit<0||!Number.isFinite(spent)||spent<0)return null;
@@ -62,5 +73,5 @@
     else return null;
     return next.toISOString().slice(0,10);
   }
-  return {periodRange,carryForward,mergeFinancialRecords,nextPurchaseDate};
+  return {periodRange,carryForwardBaseline,carryForward,mergeFinancialRecords,nextPurchaseDate};
 });
