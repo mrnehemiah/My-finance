@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { getRange } = require("../budget-v2.js");
+const { getRange, getPreviousRange, sumExpensesInRange, sumExpensesForCategories } = require("../budget-v2.js");
 
 test("monthly budget range covers the full calendar month", () => {
   assert.deepEqual(getRange("monthly", new Date(2026, 1, 12)), { start: "2026-02-01", end: "2026-02-28" });
@@ -19,4 +19,36 @@ test("half-yearly budget range follows Jan-Jun and Jul-Dec", () => {
 });
 test("yearly budget range follows the calendar year", () => {
   assert.deepEqual(getRange("yearly", new Date(2026, 11, 29)), { start: "2026-01-01", end: "2026-12-31" });
+});
+test("previous period range is the immediately preceding complete period", () => {
+  assert.deepEqual(getPreviousRange("monthly", new Date(2026, 11, 29)), { start: "2026-11-01", end: "2026-11-30" });
+  assert.deepEqual(getPreviousRange("weekly", new Date(2026, 11, 29)), { start: "2026-12-21", end: "2026-12-27" });
+  assert.deepEqual(getPreviousRange("quarterly", new Date(2026, 4, 18)), { start: "2026-01-01", end: "2026-03-31" });
+});
+test("budget spending is filtered by category and period start date", () => {
+  const transactions = [
+    { type: "expense", category: "Food", amount: 100, date: "2026-12-01" },
+    { type: "expense", category: "Food", amount: 50, date: "2026-12-10" },
+    { type: "expense", category: "Transport", amount: 80, date: "2026-12-10" },
+    { type: "income", category: "Food", amount: 900, date: "2026-12-10" },
+    { type: "expense", category: "Food", amount: 70, date: "2027-01-01" }
+  ];
+  assert.equal(sumExpensesInRange(transactions, { start: "2026-12-01", end: "2026-12-31" }, "Food", "2026-12-05"), 50);
+});
+test("expense totals ignore malformed dates and negative values", () => {
+  const transactions = [
+    { type: "expense", category: "Food", amount: 25, date: "2026-12-05" },
+    { type: "expense", category: "Food", amount: -10, date: "2026-12-06" },
+    { type: "expense", category: "Food", amount: 100, date: "not-a-date" }
+  ];
+  assert.equal(sumExpensesInRange(transactions, { start: "2026-12-01", end: "2026-12-31" }, "Food"), 25);
+});
+
+test("previous-period comparison includes only categories with budgets", () => {
+  const transactions = [
+    { type: "expense", category: "Food", amount: 40, date: "2026-11-10" },
+    { type: "expense", category: "Transport", amount: 30, date: "2026-11-11" },
+    { type: "expense", category: "Shopping", amount: 100, date: "2026-11-12" }
+  ];
+  assert.equal(sumExpensesForCategories(transactions, { start: "2026-11-01", end: "2026-11-30" }, ["Food", "Transport"]), 70);
 });
