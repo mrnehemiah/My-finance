@@ -145,7 +145,7 @@ function init(api){
  const createNextOccurrence=plan=>{
   if((plan.recurrence||"none")==="none"||plan.nextOccurrenceCreated||!plan.dueDate||plan.status==="cancelled")return;
   const nextDate=core.nextDueDate(plan);
-  if(!nextDate|| (plan.recurrenceEndDate&&nextDate>plan.recurrenceEndDate))return;
+  if(!nextDate)return;if(plan.recurrenceEndDate&&nextDate>plan.recurrenceEndDate){plan.nextOccurrenceCreated=true;return;}
   const series=String(plan.recurrenceSeriesId||plan.id),nextId=series+"-"+nextDate;
   if(plans().some(item=>String(item.id)===nextId))return;
   plans().push({...plan,id:nextId,dueDate:nextDate,recurrenceAnchorDate:plan.recurrenceAnchorDate||plan.dueDate,recurrenceIndex:Number(plan.recurrenceIndex||0)+1,status:"planned",paymentRecords:[],nextOccurrenceCreated:false,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),previousOccurrenceId:plan.id});
@@ -203,8 +203,14 @@ function init(api){
   const customInterval=Math.max(1,Math.floor(Number($("ppCustomInterval").value)||1)),customUnit=$("ppCustomUnit").value;
   if(recurrence==="custom"&&(!Number.isFinite(customInterval)||customInterval<1)){showNotice("ppPlanFeedback","Enter a valid custom repeat interval.",true);return;}
   const data={type:"payment",title,amount,dueDate,category:$("ppCategory").value,note:$("ppNote").value.trim(),recurrence,customInterval,customUnit,recurrenceEndDate:recurrence==="none"?"":endDate,reminderDays:Number($("ppReminder").value),recurrenceAnchorDate:existing?(existing.previousOccurrenceId?(existing.recurrenceAnchorDate||existing.dueDate):dueDate):dueDate,recurrenceIndex:Number(existing?.recurrenceIndex||0),updatedAt:new Date().toISOString()};
-  if(existing)Object.assign(existing,data);
-  else{
+  if(existing){
+   const series=String(existing.recurrenceSeriesId||existing.id),currentIndex=Number(existing.recurrenceIndex||0);
+   const future=plans().filter(item=>String(item.id)!==String(existing.id)&&String(item.recurrenceSeriesId||item.id)===series&&Number(item.recurrenceIndex||0)>currentIndex&&item.status!=="paid"&&item.status!=="cancelled"&&core.paidTotal(item)===0);
+   future.forEach(item=>window.mfMarkDeleted?.("payments",item.id));
+   if(future.length)state().payments=plans().filter(item=>!future.includes(item));
+   existing.nextOccurrenceCreated=false;Object.assign(existing,data);existing.recurrenceSeriesId=recurrence==="none"?"":series;
+   if(recurrence!=="none")createNextOccurrence(existing);
+  }else{
    const id="payment-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);
    data.id=id;data.status="planned";data.paymentRecords=[];data.recurrenceSeriesId=recurrence==="none"?"":id;data.createdAt=new Date().toISOString();data.nextOccurrenceCreated=false;
    plans().push(data);
