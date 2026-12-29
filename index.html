@@ -3249,44 +3249,12 @@ input,select,textarea{max-width:100%;min-width:0}
  function validPositive(value){const n=Number(value);return Number.isFinite(n)&&n>0?n:null;}
  document.addEventListener('submit',event=>{
   const form=event.target;
-  if(!form||!['plannedForm','goalForm','contributionForm'].includes(form.id))return;
+  if(!form||form.id!=='plannedForm')return;
   event.preventDefault();event.stopImmediatePropagation();
   try{
    const state=api.state;
    state.goals=Array.isArray(state.goals)?state.goals:[];
    state.payments=Array.isArray(state.payments)?state.payments:[];
-   if(form.id==='goalForm'){
-    const name=byId('goalName').value.trim(),target=validPositive(byId('goalTarget').value),currentRaw=byId('goalCurrent').value,current=Number(currentRaw||0),date=byId('goalDate').value;
-    if(!name||!target||!Number.isFinite(current)||current<0){form.reportValidity();feedback(form,'Please enter a goal name, a target above zero, and a valid saved amount.',true);return;}
-    const data={name,target,current,date};
-    if(editingGoalId!==null){
-     const index=state.goals.findIndex(g=>String(g.id)===String(editingGoalId));
-     if(index<0){feedback(form,'This savings goal could not be found. Refresh and try again.',true);return;}
-     const existing=state.goals[index],history=Array.isArray(existing.contributions)?existing.contributions:(existing.contributions=[]),recorded=history.reduce((sum,item)=>sum+(Number(item.amount)||0),0),oldCurrent=Math.max(0,Number(existing.current)||0),stamp=new Date().toISOString();
-     if(Math.abs(recorded-oldCurrent)>0.000001)history.push({id:'reconcile-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),amount:oldCurrent-recorded,date:today,note:'Opening balance reconciliation',kind:'adjustment',createdAt:stamp});
-     if(Math.abs(current-oldCurrent)>0.000001)history.push({id:'adjustment-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),amount:current-oldCurrent,date:today,note:'Manual saved-balance adjustment',kind:'adjustment',createdAt:stamp});
-     state.goals[index]={...existing,...data,contributions:history};
-    }else{
-     const id='goal-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
-     if(typeof clearDeleted==='function')clearDeleted('goals',id);
-     state.goals.push({id,...data,contributions:current>0?[{id:'opening-'+id,amount:current,date:today,note:'Opening saved balance'}]:[]});
-    }
-    editingGoalId=null;form.reset();byId('goalCurrent').value='0';
-    byId('goalFormTitle').textContent='Create a savings goal';byId('saveGoalButton').textContent='Create savings goal';byId('cancelGoalEdit').hidden=true;
-    api.save();feedback(form,'Savings goal saved successfully.');
-    return;
-   }
-   if(form.id==='contributionForm'){
-    const goal=state.goals.find(g=>String(g.id)===String(contributingGoalId)),amount=validPositive(byId('contributionAmount').value),date=byId('contributionDate').value;
-    if(!goal){feedback(form,'Choose a Savings Goal before adding a contribution.',true);return;}
-    if(!amount||!date){form.reportValidity();feedback(form,'Enter a valid amount and date.',true);return;}
-    goal.current=Number(goal.current||0)+amount;
-    goal.contributions=Array.isArray(goal.contributions)?goal.contributions:[];
-    goal.contributions.push({id:'contribution-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),amount,date,note:byId('contributionNote').value.trim()});
-    contributingGoalId=null;form.reset();byId('contributionPanel').classList.remove('open');
-    api.save();feedback(form,'Savings contribution saved successfully.');
-    return;
-   }
    const title=byId('plannedTitle').value.trim(),amount=validPositive(byId('plannedAmount').value),dueDate=byId('plannedDate').value,goalSelect=byId('plannedSavingsGoal'),recurrence=byId('plannedRecurrence')?.value||'none',recurrenceEndDate=byId('plannedRecurrenceEnd')?.value||'';
    if(!title||!amount||!dueDate){form.reportValidity();feedback(form,'Complete the purchase name, amount and planned date.',true);return;}
    if(recurrence!=='none'&&recurrenceEndDate&&recurrenceEndDate<dueDate){feedback(form,'Repeat-until date must be on or after the planned date.',true);return;}
