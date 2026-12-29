@@ -167,3 +167,19 @@ test("Rollover, extension and pause/lock tabs have dedicated management dashboar
   assert.match(css, /b2-management-summary/);
   assert.match(css, /b2-management-row/);
 });
+
+test("Automatic extensions cannot be triggered manually or change the selected mode", () => {
+  const source = fs.readFileSync(require.resolve("../budget-v2.js"), "utf8");
+  assert.match(source, /function extendBudget\(b,mode\)\{if\(mode!=="manual"\|\|b\.extensionMode!=="manual"\)/);
+  assert.match(source, /const canExtend=mode==="manual"/);
+  assert.match(source, /target\.extensionMode!=="manual"/);
+  assert.match(source, /Automatic extensions run at the end of the period/);
+  assert.match(source, /function applyAutomaticExtensions\(\)/);
+});
+
+test("Manual extension validates the configured allowance and day bounds", () => {
+  const source = fs.readFileSync(require.resolve("../budget-v2.js"), "utf8");
+  assert.match(source, /Number\.isInteger\(max\).*max<1\|\|count>=max/);
+  assert.match(source, /!Number\.isInteger\(days\)\|\|days<1\|\|days>30/);
+  assert.match(source, /recordBudgetExtension\(b,"Manual extension approved",from,to,days,"manual"\)/);
+});
