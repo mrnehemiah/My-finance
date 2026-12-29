@@ -18,7 +18,7 @@
   }
   function carryForward(previousLimit,previousSpent){
     const limit=Number(previousLimit),spent=Number(previousSpent);
-    if(!Number.isFinite(limit)||limit<0||!Number.isFinite(spent)||spent<0)return null;
+    if(previousLimit===null||previousLimit===undefined||previousLimit===""||!Number.isFinite(limit)||limit<0||!Number.isFinite(spent)||spent<0)return null;
     return Math.max(0,limit-spent);
   }
   function mergeFinancialRecords(localItems,cloudItems,keyOf,deletedKeys=new Set()){
@@ -52,7 +52,7 @@
     return [...map.entries()].filter(([key])=>!deletedKeys.has(String(key))).map(([,item])=>item);
   }
   function nextPurchaseDate(date,rule){
-    const match=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(date||""));
+    const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(date||""));
     if(!match)return null;
     const year=Number(match[1]),month=Number(match[2])-1,day=Number(match[3]),next=new Date(Date.UTC(year,month,day));
     if(next.getUTCFullYear()!==year||next.getUTCMonth()!==month||next.getUTCDate()!==day)return null;
