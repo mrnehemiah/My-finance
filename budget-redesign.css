@@ -21,13 +21,13 @@ body #budgets .b2-topnav a{flex:0 0 auto;display:inline-flex;align-items:center;
 body #budgets .b2-topnav a:hover,body #budgets .b2-topnav a.active{background:var(--soft-purple);border-color:var(--line);color:var(--purple)}
 body #budgets .b2-head-actions{order:3;display:flex;justify-content:flex-start;margin:0}
 body #budgets .b2-head-actions .b2-btn{min-height:43px;padding:11px 17px;background:#087f8c;color:#fff;border:0;border-radius:10px;box-shadow:none}
-body #budgets .b2-hero{order:1;padding:25px 27px;border:1px solid #203c54;border-radius:17px;background:linear-gradient(120deg,#14283f 0%,#1c4054 100%);box-shadow:0 14px 30px rgba(20,40,63,.12);color:#fff}
-body #budgets .b2-hero:after{border-color:#9ce5d955;box-shadow:0 0 0 20px #9ce5d915,0 0 0 42px #9ce5d90b}
-body #budgets .b2-top{color:#c8d9e2}
+body #budgets .b2-hero{order:1;padding:25px 27px;border:1px solid #0F766E;border-radius:17px;background:linear-gradient(120deg,#0D9488 0%,#0F766E 100%);box-shadow:0 14px 30px rgba(13,148,136,.16);color:#fff}
+body #budgets .b2-hero:after{border-color:#B9F3EA55;box-shadow:0 0 0 20px #B9F3EA15,0 0 0 42px #B9F3EA0B}
+body #budgets .b2-top{color:#D7F3EF}
 body #budgets .b2-total{font-size:clamp(30px,4vw,42px);letter-spacing:-1.3px}
-body #budgets .b2-caption,body #budgets .b2-foot{color:#c5d6df}
+body #budgets .b2-caption,body #budgets .b2-foot{color:#D7F3EF}
 body #budgets .b2-track{height:9px;background:#ffffff30}
-body #budgets .b2-track span{background:#62d4c4}
+body #budgets .b2-track span{background:#A6F0E5}
 body #budgets .b2-progress-label{color:#e8f2f5}
 body #budgets .b2-stats{order:2;gap:12px;margin:0}
 body #budgets .b2-stat{padding:17px 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shadow)}
