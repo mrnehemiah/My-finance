@@ -5,6 +5,7 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const sql = fs.readFileSync(path.join(root, "backend/neon/migrations/20261229_shared_budget.sql"), "utf8");
+const periodSql = fs.readFileSync(path.join(root, "backend/neon/migrations/20261229143300_shared_budget_period_spend.sql"), "utf8");
 const ui = fs.readFileSync(path.join(root, "shared-budget.js"), "utf8");
 const runtime = fs.readFileSync(path.join(root, "workspace-runtime.mjs"), "utf8");
 const html = fs.readFileSync(path.join(root, "budget.html"), "utf8");
@@ -65,4 +66,16 @@ test("shared budget client uses authenticated RPCs and never saves to personal w
   assert.doesNotMatch(ui, /api\.state\.(transactions|budgets|goals|debts|payments)\s*=/);
   assert.match(runtime, /getToken};/);
   assert.match(html, /shared-budget\.js/);
+});
+
+test("Shared Budget usage totals are calculated inside the current configured period", () => {
+  assert.match(periodSql, /CREATE OR REPLACE FUNCTION public\.mf_shared_budget_list\(\)/);
+  assert.match(periodSql, /WHEN 'weekly' THEN date_trunc\('week', CURRENT_DATE::timestamp\)::date/);
+  assert.match(periodSql, /WHEN 'monthly' THEN date_trunc\('month', CURRENT_DATE::timestamp\)::date/);
+  assert.match(periodSql, /WHEN 'quarterly' THEN date_trunc\('quarter', CURRENT_DATE::timestamp\)::date/);
+  assert.match(periodSql, /date_trunc\('year', CURRENT_DATE::timestamp\)::date/);
+  assert.match(periodSql, /GREATEST\(b\.start_date/);
+  assert.match(periodSql, /LEAST\(COALESCE\(b\.end_date/);
+  assert.match(periodSql, /GRANT EXECUTE ON FUNCTION public\.mf_shared_budget_list\(\) TO authenticated/);
+  assert.doesNotMatch(periodSql, /\b(DROP|TRUNCATE)\s+(TABLE|public\.my_finance_user_data)\b/i);
 });
