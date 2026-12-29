@@ -393,3 +393,51 @@ test("financial recommendations avoid inventing a savings contribution when cash
   });
   assert.ok(!result.recommendations.some(x => x.area === "savings"));
 });
+
+
+test("AI routes early warning requests to a dedicated tool", async () => {
+  const { chooseTool } = await import("../cloudflare/my-finance-ai/worker.js");
+  assert.equal(chooseTool("Nipe tahadhari za fedha", false), "financial_early_warning");
+  assert.equal(chooseTool("Show my financial early warning system", false), "financial_early_warning");
+});
+
+test("financial early warning detects cash-flow, budget and due-date risks without mutation", async () => {
+  const { runFinancialTool } = await import("../cloudflare/my-finance-ai/worker.js");
+  const context = {
+    asOfDate: "2026-12-29", period: "2026-12", currency: "TZS",
+    income: 400000, expenses: 450000, transactionCount: 20,
+    budgets: [
+      { category: "Food", limit: 100000, spent: 105000 },
+      { category: "Transport", limit: 50000, spent: 42000 }
+    ],
+    debts: [{ direction: "owe", amount: 200000, repaid: 50000, remaining: 150000, dueDate: "2026-12-31", status: "open" }],
+    plannedPayments: [{ amount: 80000, dueDate: "2026-12-20", status: "planned" }],
+    monthHistory: [
+      { month: "2026-09", income: 300000, expenses: 320000 },
+      { month: "2026-10", income: 310000, expenses: 330000 },
+      { month: "2026-11", income: 320000, expenses: 340000 }
+    ]
+  };
+  const before = structuredClone(context);
+  const result = runFinancialTool("financial_early_warning", context);
+  assert.ok(result.alerts.some(x => x.code === "negative_current_net"));
+  assert.ok(result.alerts.some(x => x.code === "budget_over_limit" && x.title.includes("Food")));
+  assert.ok(result.alerts.some(x => x.code === "budget_near_limit"));
+  assert.ok(result.alerts.some(x => x.code === "commitment_overdue"));
+  assert.ok(result.alerts.some(x => x.code === "commitment_due_soon"));
+  assert.ok(result.alerts.some(x => x.code === "repeated_monthly_deficit"));
+  assert.ok(result.alerts.every(x => x.evidence && x.action));
+  assert.deepEqual(context, before);
+  assert.match(result.limitations, /does not edit records, initiate payments or transfer money/i);
+});
+
+test("financial early warning does not flag goals without due dates or missing financial totals", async () => {
+  const { runFinancialTool } = await import("../cloudflare/my-finance-ai/worker.js");
+  const result = runFinancialTool("financial_early_warning", {
+    asOfDate: "2026-12-29", currency: "TZS",
+    goals: [{ name: "Emergency", target: 1000000, saved: 0 }],
+    plannedPayments: [{ amount: 50000, status: "planned" }]
+  });
+  assert.equal(result.alertCount, 0);
+  assert.equal(result.severityCounts.critical, 0);
+});
