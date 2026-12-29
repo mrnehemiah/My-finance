@@ -147,7 +147,7 @@ function init(api){
   const nextDate=core.nextDueDate(plan);
   if(!nextDate)return;if(plan.recurrenceEndDate&&nextDate>plan.recurrenceEndDate){plan.nextOccurrenceCreated=true;return;}
   const series=String(plan.recurrenceSeriesId||plan.id),nextId=series+"-"+nextDate;
-  if(plans().some(item=>String(item.id)===nextId))return;
+  if(plans().some(item=>String(item.id)===nextId)){plan.nextOccurrenceCreated=true;return;}
   plans().push({...plan,id:nextId,dueDate:nextDate,recurrenceAnchorDate:plan.recurrenceAnchorDate||plan.dueDate,recurrenceIndex:Number(plan.recurrenceIndex||0)+1,status:"planned",paymentRecords:[],nextOccurrenceCreated:false,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),previousOccurrenceId:plan.id});
   plan.nextOccurrenceCreated=true;
  };
