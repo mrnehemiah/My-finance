@@ -21,6 +21,7 @@ const iconPaths={
 };
 const categoryIconValue=category=>category.source==="default"?({Food:"🍽️",Transport:"🚗",Education:"🎓",Rent:"🏠",Shopping:"🛍️","Salary / Allowance":"💰",Business:"💼",Bills:"📦",Health:"💊",Utilities:"💡",Other:"📦"}[category.name]||"✦"):(category.icon||"◈");
 const iconSvg=value=>'<svg class="mf-category-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+(iconPaths[value]||iconPaths["✦"])+'"/></svg>';
+const formMark=document.querySelector(".form-mark");if(formMark)formMark.innerHTML=iconSvg("＋");
 
 const workspace=await initWorkspace({appId:"categoriesApp",statusId:"syncStatus",mountId:"categoriesApp",fallbackHref:"./index.html",fallbackLabel:"Return to Dashboard"});
 if(workspace.authenticated){
