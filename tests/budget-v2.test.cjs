@@ -112,7 +112,7 @@ test("Every Budget section navigation label points to an existing section and sc
   const source = fs.readFileSync(require.resolve("../budget-v2.js"), "utf8");
   const targets = ["b2Overview", "b2Categories", "b2AnalyticsPanel", "b2HistoryPanel", "b2RecurringPanel", "b2CalendarPanel", "b2GoalsPanel", "b2HealthPanel", "b2AssistantPanel", "b2ReportsPanel", "b2ChangeLogPanel"];
   for (const id of targets) {
-    assert.ok(source.includes('id="' + id + '"'), "Missing Budget section: " + id);
+    assert.ok(source.includes('id="' + id + '"') || source.includes('id=\\\"' + id + '\\\"'), "Missing Budget section: " + id);
     assert.ok(source.includes('href="#' + id + '"'), "Missing navigation link for: " + id);
   }
   assert.match(source, /target\.scrollIntoView\(/);
