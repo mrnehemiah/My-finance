@@ -27,6 +27,8 @@ jobs:
         run: node --test tests/financial-integrity-core.test.cjs
       - name: Test Budget period calculations
         run: node --test tests/budget-v2.test.cjs
+      - name: Test Shared Budget isolation and permissions
+        run: node --test tests/shared-budget.test.cjs
       - name: Test planned purchase integrity regressions
         run: node --test tests/planned-purchase-integrity.test.cjs
       - name: Test read-only MCP app integration

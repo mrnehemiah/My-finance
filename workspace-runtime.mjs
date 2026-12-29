@@ -77,7 +77,7 @@ export async function initWorkspace({appId="workspaceApp",statusId="syncStatus",
   if(!cloud||JSON.stringify(merged)!==JSON.stringify(cloud))await pushCloudData();else setStatus("✓ Cloud sync is on. Your records are up to date.");
  }
  function exposeApi(user){
-  const api={get state(){return state;},save,markDeleted,get userId(){return user.id;}};
+  const api={get state(){return state;},save,markDeleted,get userId(){return user.id;},get email(){return user.email||"";},get dataApiUrl(){return DATA_API_URL;},getToken};
   window.mfWorkspaceApi=api;window.mfQuickActionsApi=api;
   Object.defineProperty(window,"state",{configurable:true,get:()=>state,set:value=>{state=value;}});
   Object.defineProperty(window,"KEY",{configurable:true,get:()=>KEY});
