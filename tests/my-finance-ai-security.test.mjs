@@ -377,7 +377,7 @@ test("financial recommendations explain evidence and remain read-only", async ()
   const before = structuredClone(context);
   const result = runFinancialTool("financial_recommendations", context);
   assert.ok(result.recommendations.some(x => x.area === "cash_flow" && x.priority === "high"));
-  assert.ok(result.recommendations.some(x => x.area === "budget" && x.evidence.includes("Food")));
+  assert.ok(result.recommendations.some(x => x.area === "budget" && x.title.includes("Food")));
   assert.ok(result.recommendations.some(x => x.area === "debt"));
   assert.ok(result.recommendations.some(x => x.area === "planned_payments"));
   assert.ok(result.recommendations.every(x => x.evidence && x.action));
