@@ -228,7 +228,7 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.my_finance_shared_budget_members WHERE budget_id=p_budget_id AND user_id=uid) THEN
     RAISE EXCEPTION 'You are not a member of this shared budget';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.my_finance_shared_budgets WHERE id=p_budget_id AND status='active') THEN
+  IF NOT EXISTS (SELECT 1 FROM public.my_finance_shared_budgets WHERE id=p_budget_id AND status='active' AND p_spent_on>=start_date AND (end_date IS NULL OR p_spent_on<=end_date)) THEN
     RAISE EXCEPTION 'Shared budget is not active';
   END IF;
   IF p_amount IS NULL OR p_amount<=0 OR p_amount>9999999999999999
@@ -242,6 +242,32 @@ BEGIN
   VALUES(p_budget_id,uid,p_amount,btrim(p_category),NULLIF(btrim(p_description),''),p_spent_on)
   RETURNING id INTO expense_id;
   RETURN jsonb_build_object('id',expense_id,'budgetId',p_budget_id,'amount',p_amount,'category',btrim(p_category),'spentOn',p_spent_on);
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.mf_shared_budget_update(
+  p_budget_id uuid,p_name text,p_limit_amount numeric,p_period text,p_currency text
+) RETURNS jsonb
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $$
+DECLARE uid text := auth.user_id();
+BEGIN
+  IF uid IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.my_finance_shared_budget_members WHERE budget_id=p_budget_id AND user_id=uid AND role='owner') THEN
+    RAISE EXCEPTION 'Only the budget owner can change budget settings';
+  END IF;
+  IF p_name IS NULL OR length(btrim(p_name)) NOT BETWEEN 2 AND 100
+     OR p_limit_amount IS NULL OR p_limit_amount<=0
+     OR p_period IS NULL OR p_period NOT IN ('weekly','monthly','quarterly','yearly')
+     OR p_currency IS NULL OR p_currency !~ '^[A-Z]{3}$' THEN
+    RAISE EXCEPTION 'Invalid shared budget settings';
+  END IF;
+  UPDATE public.my_finance_shared_budgets
+  SET name=btrim(p_name),limit_amount=p_limit_amount,period=p_period,currency=p_currency,updated_at=now()
+  WHERE id=p_budget_id AND owner_id=uid AND status='active';
+  IF NOT FOUND THEN RAISE EXCEPTION 'Shared budget not found or not editable'; END IF;
+  RETURN jsonb_build_object('id',p_budget_id,'name',btrim(p_name),'limitAmount',p_limit_amount,'period',p_period,'currency',p_currency);
 END;
 $$;
 
@@ -295,6 +321,7 @@ REVOKE ALL ON FUNCTION public.mf_shared_budget_remove_member(uuid,text) FROM PUB
 REVOKE ALL ON FUNCTION public.mf_shared_budget_add_expense(uuid,numeric,text,text,date) FROM PUBLIC, anonymous;
 REVOKE ALL ON FUNCTION public.mf_shared_budget_expenses_list(uuid) FROM PUBLIC, anonymous;
 REVOKE ALL ON FUNCTION public.mf_shared_budget_members_list(uuid) FROM PUBLIC, anonymous;
+REVOKE ALL ON FUNCTION public.mf_shared_budget_update(uuid,text,numeric,text,text) FROM PUBLIC, anonymous;
 
 GRANT EXECUTE ON FUNCTION public.mf_shared_budget_create(text,numeric,text,text,date,date) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.mf_shared_budget_list() TO authenticated;
@@ -305,3 +332,4 @@ GRANT EXECUTE ON FUNCTION public.mf_shared_budget_remove_member(uuid,text) TO au
 GRANT EXECUTE ON FUNCTION public.mf_shared_budget_add_expense(uuid,numeric,text,text,date) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.mf_shared_budget_expenses_list(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.mf_shared_budget_members_list(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.mf_shared_budget_update(uuid,text,numeric,text,text) TO authenticated;
