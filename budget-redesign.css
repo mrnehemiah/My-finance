@@ -141,3 +141,8 @@ body #budgets .b2-bar span.warn{background:linear-gradient(90deg,#d69a36,#e6b65d
 body #budgets .b2-bar span.over{background:linear-gradient(90deg,#d35b63,#b83252)}
 @media(max-width:520px){body #budgets .b2-category-values{gap:6px}body #budgets .b2-category-values strong{font-size:11px}body #budgets .b2-category-values small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){body #budgets .b2-bar span{transition:none}}
+
+/* Keep section destinations visible below the Budget navigation when tapped. */
+body #budgets [id^="b2"]:is(section,.b2-hero){scroll-margin-top:18px;}
+body #budgets .b2-topnav a{touch-action:pan-x;}
+body #budgets .b2-topnav a.active{color:var(--purple);background:var(--soft-purple);border-color:var(--line);}
