@@ -108,15 +108,15 @@ test("Budget categories show spent, budget, remaining and accessible progress", 
   assert.match(css, /\.b2-progress-meta/);
 });
 
-test("Every Budget section navigation label points to an existing section and scrolls it into view", () => {
+test("Every Budget navigation label maps to its dedicated page", () => {
   const source = fs.readFileSync(require.resolve("../budget-v2.js"), "utf8");
   const targets = ["b2Overview", "b2Categories", "b2AnalyticsPanel", "b2HistoryPanel", "b2RecurringPanel", "b2CalendarPanel", "b2GoalsPanel", "b2HealthPanel", "b2AssistantPanel", "b2ReportsPanel", "b2ChangeLogPanel"];
   for (const id of targets) {
     assert.ok(source.includes('id="' + id + '"') || source.includes('id=\\\"' + id + '\\\"'), "Missing Budget section: " + id);
     assert.ok(source.includes('href="#' + id + '"'), "Missing navigation link for: " + id);
   }
-  assert.match(source, /target\.scrollIntoView\(/);
-  assert.match(source, /target\.focus\(\{preventScroll:true\}\)/);
+  assert.match(source, /activateBudgetPage\(route\)/);
+  assert.match(source, /searchParams\.set\("view",key\)/);
   assert.match(source, /aria-current/);
   assert.match(source, /History Analytics/);
 });
