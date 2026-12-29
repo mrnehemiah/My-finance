@@ -162,6 +162,8 @@ test("Rollover, extension and pause/lock tabs have dedicated management dashboar
   assert.match(source, /data-b2-rollover/);
   assert.match(source, /data-b2-extension-settings/);
   assert.match(source, /data-b2-pause/);
+  assert.match(source, /page\.addEventListener\("click"/);
+  assert.match(source, /activateBudgetPage\("overview"\)/);
   assert.match(css, /b2-management-summary/);
   assert.match(css, /b2-management-row/);
 });
