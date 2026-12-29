@@ -13,7 +13,7 @@ h1{font-size:22px;margin:5px 0}p{color:var(--muted);font-size:13px}#message{marg
 </head>
 <body><main><div class="mark">M</div><h1>Securing My Finance connection</h1><p>Completing your approved, read-only connection to your own financial records.</p><div id="message" role="status" aria-live="polite">Verifying authorization…</div></main>
 <script type="module">
-const sdkModule = await import("./mcp-sdk.bundle.js?v=20261229-cimd-sdk1322");
+const sdkModule = await import("./mcp-sdk.bundle.js?v=20261229-cimd-clientid-seed");
 const Client = sdkModule.Client;
 const StreamableHTTPClientTransport = sdkModule.StreamableHTTPClientTransport;
 const MCP_URL = "https://br-old-block-boxqidvy-mfmcp.compute.c-11.us-east-2.aws.neon.tech/mcp";
@@ -28,7 +28,7 @@ class Provider {
   get clientMetadataUrl(){return CLIENT_METADATA_URL}
   get clientMetadata(){return {client_name:"My Finance",redirect_uris:[CALLBACK_URL],application_type:"web",grant_types:["authorization_code","refresh_token"],response_types:["code"],token_endpoint_auth_method:"none"}}
   state(){const s=read().state;if(s)return s;const value=crypto.randomUUID();write({state:value});return value}
-  clientInformation(){return read().clientInformation}
+  clientInformation(){const stored=read().clientInformation;if(stored?.client_id===CLIENT_METADATA_URL)return stored;const value={client_id:CLIENT_METADATA_URL};write({clientInformation:value});return value}
   saveClientInformation(value){write({clientInformation:value})}
   tokens(){return read().tokens}
   saveTokens(value){write({tokens:value})}
