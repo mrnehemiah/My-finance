@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { createMcpAuth } from "@neon/oauth/mcp";
@@ -107,6 +108,13 @@ function createServer(userId) {
 }
 
 const app = new Hono();
+app.use("*", cors({
+  origin: "https://mrnehemiah.github.io",
+  allowMethods: ["GET", "POST", "DELETE", "OPTIONS"],
+  allowHeaders: ["Authorization", "Content-Type", "Mcp-Session-Id", "MCP-Protocol-Version", "Last-Event-ID"],
+  exposeHeaders: ["Mcp-Session-Id", "MCP-Protocol-Version", "WWW-Authenticate"],
+  maxAge: 86400,
+}));
 app.use(honoMcp(mcpAuth, { path: "/mcp" }));
 app.all("/mcp", async (c) => {
   const userId = c.get("auth").sub;
