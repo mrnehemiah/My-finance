@@ -23,19 +23,17 @@ test("all inline JavaScript in index.html parses", () => {
 
 test("Savings goals and contributions use dedicated submit handlers", () => {
   const html = fs.readFileSync("index.html", "utf8");
-  // The shared capture handler must leave Savings forms to their dedicated handlers.
-  assert.match(html, /if\\(!form\\|\\|form\\.id!=='plannedForm'\\)return;/);
-  assert.match(html, /goalForm\\.onsubmit\\s*=\\s*e=>/);
-  assert.match(html, /contributionForm\\.onsubmit\\s*=\\s*e=>/);
-  // Planned purchases continue to use their own form listener.
-  assert.match(html, /document\\.getElementById\\('plannedForm'\\)\\.addEventListener\\('submit'/);
+  assert.match(html, /if\(!form\|\|form\.id!=='plannedForm'\)return;/);
+  assert.match(html, /goalForm\.onsubmit\s*=\s*e=>/);
+  assert.match(html, /contributionForm\.onsubmit\s*=\s*e=>/);
+  assert.match(html, /document\.getElementById\('plannedForm'\)\.addEventListener\('submit'/);
 });
 
 test("Plan for Payment only records externally completed payments", () => {
   const script = fs.readFileSync("payment-plans.js", "utf8");
   assert.doesNotMatch(script, /ppRecordSource/);
   assert.doesNotMatch(script, /payment-expense-/);
-  assert.doesNotMatch(script, /source==="main"\\s*&&\\s*amount/);
+  assert.doesNotMatch(script, /source==="main"\s*&&\s*amount/);
   assert.match(script, /source:"external"/);
   assert.match(script, /recordOnly:true/);
   assert.match(script, /does not send or move money/i);
@@ -44,8 +42,8 @@ test("Plan for Payment only records externally completed payments", () => {
 test("Financial Intelligence centre JavaScript parses and stays record-only", () => {
   const source = fs.readFileSync("financial-intelligence.js", "utf8");
   assert.doesNotThrow(() => new vm.Script(source, { filename: "financial-intelligence.js" }));
-  assert.match(source, /state\\.assets/);
-  assert.match(source, /state\\.investments/);
+  assert.match(source, /state\.assets/);
+  assert.match(source, /state\.investments/);
   assert.match(source, /function monthlyAverage/);
   assert.match(source, /function calculateScenario/);
   assert.match(source, /Savings goals and planned purchases are not added again as assets/);
