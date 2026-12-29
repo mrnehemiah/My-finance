@@ -71,3 +71,16 @@ test("Budget navigation and controls remain usable on narrow screens", () => {
   assert.match(source, /button:focus-visible/);
   assert.match(source, /prefers-reduced-motion:reduce/);
 });
+
+test("Budget v3 visual system is scoped to the Budget page and orders key tasks first", () => {
+  const html = fs.readFileSync(require.resolve("../budget.html"), "utf8");
+  const css = fs.readFileSync(require.resolve("../budget-redesign.css"), "utf8");
+  assert.match(html, /budget-redesign\.css/);
+  assert.match(css, /#budgets \.b2-hero/);
+  assert.match(css, /#budgets #b2Categories/);
+  assert.match(css, /#budgets #b2FormPanel/);
+  assert.match(css, /#14283f|#14243a/);
+  assert.match(css, /#087f8c/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.doesNotMatch(css, /(^|[,\s])\.budget-shell\s*\{/);
+});
