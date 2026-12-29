@@ -65,7 +65,7 @@
     section.id='budgetIntelligence';
     section.innerHTML=`
       <section class="bi-panel">
-        <div class="bi-head"><div><h3>Budget period &amp; overview</h3><p>Chagua muda wa bajeti na uone matumizi ya kipindi hicho.</p></div><select id="biPeriod" aria-label="Budget period"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option><option value="quarterly">Quarterly</option><option value="half-yearly">Half-yearly</option><option value="yearly">Yearly</option></select></div>
+        <div class="bi-head"><div><h3>Budget period &amp; overview</h3><p>Chagua muda wa bajeti na uone matumizi ya kipindi hicho.</p></div><select id="biPeriod" aria-label="Budget period"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option><option value="quarterly">Quarterly</option><option value="half-yearly">Half-yearly</option><option value="yearly">Yearly</option><option value="all">All budget periods</option></select></div>
         <div class="bi-grid"><div class="bi-stat"><small>Planned budget</small><b id="biTotal">TZS 0</b></div><div class="bi-stat"><small>Spent</small><b id="biSpent">TZS 0</b></div><div class="bi-stat"><small>Remaining</small><b id="biRemaining">TZS 0</b></div><div class="bi-stat"><small>Period</small><b id="biRange">—</b></div></div>
         <div id="biCategoryRows" style="margin-top:12px"></div>
       </section>
@@ -87,21 +87,21 @@
     ];
     let calendarMonth=new Date().getMonth(),calendarYear=new Date().getFullYear(),proposal=[];
     const period=()=>$('biPeriod').value;
-    const currentBudgets=()=> (state().budgets||[]).filter(b=>(b.period||'monthly')===period());
+    const currentBudgets=()=> (state().budgets||[]).filter(b=>period()==='all'||(b.period||'monthly')===period());
     const fillCategorySelects=()=>{
       const opts=allCategories().map(n=>'<option value="'+safe(n)+'">'+safe(n)+'</option>').join('');
       $('biRecurringCategory').innerHTML=opts||'<option value="">Add a category first</option>';
       const select=$('budgetCategory'); if(select){const chosen=select.value;select.innerHTML=opts+((!allCategories().length)?'<option>Other</option>':'');if(allCategories().includes(chosen))select.value=chosen;}
     };
     const periodSummary=()=>{
-      const p=period(),items=currentBudgets(),total=items.reduce((n,b)=>n+Number(b.limit||0)+Number(b.carryForwardAmount||0),0);
-      const spent=items.reduce((n,b)=>n+spentFor(b.category,p),0),remain=total-spent,r=rangeFor(p);
-      $('biTotal').textContent=money(total);$('biSpent').textContent=money(spent);$('biRemaining').textContent=(remain<0?'−':'')+money(Math.abs(remain));$('biRange').textContent=r.from+' – '+r.to;
+      const p=period(),items=currentBudgets(),r=p==='all'?null:rangeFor(p),total=p==='all'?null:items.reduce((n,b)=>n+Number(b.limit||0)+Math.max(0,Number(b.carryForwardAmount||0)),0);
+      const spent=p==='all'?null:items.reduce((n,b)=>n+spentFor(b.category,b.period||'monthly'),0),remain=total===null?null:total-spent;
+      $('biTotal').textContent=total===null?'—':money(total);$('biSpent').textContent=spent===null?'—':money(spent);$('biRemaining').textContent=remain===null?'—':(remain<0?'−':'')+money(Math.abs(remain));$('biRange').textContent=r?r.from+' – '+r.to:'All periods · see individual budget rows';
       $('biCategoryRows').innerHTML=items.length?items.map(b=>{
-        const used=spentFor(b.category,p),cap=Number(b.limit||0)+Number(b.carryForwardAmount||0),pct=cap?used/cap*100:0;
-        return '<div class="bi-row"><div style="flex:1;min-width:0"><b>'+safe(b.category)+'</b><div class="bi-muted">'+money(used)+' / '+money(cap)+' · '+Math.round(pct)+'%</div><div class="bi-bar"><span style="width:'+Math.min(100,pct)+'%;background:'+(pct>100?'#d94878':pct>=90?'#d18b28':'')+'"></span></div></div><span class="bi-tag">'+(pct>100?'Over':pct>=100?'100%':pct>=90?'90%':pct>=70?'70%':'On track')+'</span></div>';
+        const used=spentFor(b.category,b.period||'monthly'),cap=Number(b.limit||0)+Math.max(0,Number(b.carryForwardAmount||0)),pct=cap?used/cap*100:0;
+        return '<div class="bi-row"><div style="flex:1;min-width:0"><b>'+safe(b.category)+'</b><div class="bi-muted">'+money(used)+' / '+money(cap)+' · '+Math.round(pct)+'%</div>'+(b.carryForwardNeedsBaseline?'<div class="bi-muted">Carry Forward paused: previous-period budget baseline is unavailable.</div>':'')+'<div class="bi-bar"><span style="width:'+Math.min(100,pct)+'%;background:'+(pct>100?'#d94878':pct>=90?'#d18b28':'')+'"></span></div></div><span class="bi-tag">'+(pct>100?'Over':pct>=100?'100%':pct>=90?'90%':pct>=70?'70%':'On track')+'</span></div>';
       }).join(''):'<p class="bi-muted">Hakuna bajeti kwa kipindi hiki bado.</p>';
-      const alerts=items.map(b=>({b,pct:(Number(b.limit||0)+Number(b.carryForwardAmount||0))?spentFor(b.category,p)/(Number(b.limit||0)+Number(b.carryForwardAmount||0))*100:0})).filter(x=>x.pct>=70);
+      const alerts=items.map(b=>({b,pct:(Number(b.limit||0)+Number(b.carryForwardAmount||0))?spentFor(b.category,b.period||'monthly')/(Number(b.limit||0)+Number(b.carryForwardAmount||0))*100:0})).filter(x=>x.pct>=70);
       const alertBox=$('budgetAlerts');if(alertBox)alertBox.innerHTML=alerts.length?alerts.map(x=>'<div class="budget-alert-row"><span class="budget-alert-dot">!</span><span><b>'+safe(x.b.category)+'</b><small>'+(x.pct>100?'Budget exceeded · ':x.pct>=100?'Budget limit reached · ':x.pct>=90?'High alert · ':'Early warning · ')+Math.round(x.pct)+'% used</small></span></div>').join(''):'<p class="muted">Hakuna tahadhari kwa sasa. Bajeti zako ziko ndani ya viwango.</p>';
     };
     const previousRange = p => {const now=new Date(),r=rangeFor(p,now),start=new Date(r.from+'T00:00:00');let prevAnchor;
@@ -114,7 +114,7 @@
       return rangeFor(p,prevAnchor);
     };
     const compare=()=>{
-      const p=period(),nowRange=rangeFor(p),prev=previousRange(p),tx=expenses();
+      const p=period();if(p==='all'){$('biCompare').innerHTML='<div class="bi-stat"><small>Comparison</small><b>Choose one period</b><small>Select daily, weekly, monthly, quarterly, half-yearly or yearly to compare periods accurately.</small></div>';return;}const nowRange=rangeFor(p),prev=previousRange(p),tx=expenses();
       const sum=r=>tx.filter(t=>t.date>=r.from&&t.date<=r.to).reduce((n,t)=>n+Number(t.amount||0),0);
       const a=sum(nowRange),b=sum(prev),diff=a-b,pct=b?Math.round(diff/b*100):null;
       $('biCompare').innerHTML='<div class="bi-stat"><small>Current '+periodName(p)+'</small><b>'+money(a)+'</b><small>'+nowRange.from+' – '+nowRange.to+'</small></div><div class="bi-stat"><small>Previous '+periodName(p)+'</small><b>'+money(b)+'</b><small>'+prev.from+' – '+prev.to+'</small></div><div class="bi-stat"><small>Change</small><b style="color:'+(diff>0?'#c04468':'#18845b')+'">'+(diff>0?'+':'')+money(diff)+'</b><small>'+(pct===null?'No previous data':(pct>0?'+':'')+pct+'%')+'</small></div>';
@@ -124,7 +124,7 @@
       $('biCalendarTitle').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
       const heads=['M','T','W','T','F','S','S'].map(x=>'<div class="bi-day" style="font-weight:800;background:transparent">'+x+'</div>').join('');
       let cells='';for(let i=0;i<offset;i++)cells+='<div class="bi-day" style="opacity:.2"></div>';
-      const budgetRange=rangeFor(period()),periodDays=Math.max(1,Math.round((new Date(budgetRange.to+'T00:00:00')-new Date(budgetRange.from+'T00:00:00'))/86400000)+1),dailyCap=currentBudgets().reduce((n,b)=>n+Number(b.limit||0)+Number(b.carryForwardAmount||0),0)/periodDays;
+      const calendarPeriod=period()==='all'?'monthly':period(),budgetRange=rangeFor(calendarPeriod),periodDays=Math.max(1,Math.round((new Date(budgetRange.to+'T00:00:00')-new Date(budgetRange.from+'T00:00:00'))/86400000)+1),calendarBudgets=(state().budgets||[]).filter(b=>(b.period||'monthly')===calendarPeriod),dailyCap=calendarBudgets.reduce((n,b)=>n+Number(b.limit||0)+Math.max(0,Number(b.carryForwardAmount||0)),0)/periodDays;
       for(let day=1;day<=last.getDate();day++){
         const date=dateKey(new Date(calendarYear,calendarMonth,day)),used=expenses().filter(t=>t.date===date).reduce((n,t)=>n+Number(t.amount||0),0);
         const pct=dailyCap?used/dailyCap*100:0,cls=used===0?'':pct>100?'over':pct>=70?'warn':'good';
@@ -135,8 +135,8 @@
     const aiInsights=()=>{
       const tx=expenses(),by={};tx.forEach(t=>{by[t.category||'Other']=(by[t.category||'Other']||0)+Number(t.amount||0)});
       const ranked=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3);
-      const budgets=currentBudgets(),alerts=budgets.map(b=>({b,pct:Number(b.limit)?spentFor(b.category,period())/Number(b.limit)*100:0})).filter(x=>x.pct>=70);
-      const r=rangeFor(period()),allDays=Math.max(1,Math.round((new Date(r.to+'T00:00:00')-new Date(r.from+'T00:00:00'))/86400000)+1),elapsed=Math.max(1,Math.min(allDays,Math.round((new Date(today()+'T00:00:00')-new Date(r.from+'T00:00:00'))/86400000)+1)),used=tx.filter(t=>t.date>=r.from&&t.date<=today()).reduce((n,t)=>n+Number(t.amount||0),0),forecast=used/elapsed*allDays;
+      const budgets=currentBudgets(),alerts=budgets.map(b=>({b,pct:(Number(b.limit||0)+Math.max(0,Number(b.carryForwardAmount||0)))?spentFor(b.category,b.period||'monthly')/(Number(b.limit||0)+Math.max(0,Number(b.carryForwardAmount||0)))*100:0})).filter(x=>x.pct>=70);
+      const insightPeriod=period()==='all'?'monthly':period(),r=rangeFor(insightPeriod),allDays=Math.max(1,Math.round((new Date(r.to+'T00:00:00')-new Date(r.from+'T00:00:00'))/86400000)+1),elapsed=Math.max(1,Math.min(allDays,Math.round((new Date(today()+'T00:00:00')-new Date(r.from+'T00:00:00'))/86400000)+1)),used=tx.filter(t=>t.date>=r.from&&t.date<=today()).reduce((n,t)=>n+Number(t.amount||0),0),forecast=used/elapsed*allDays;
       $('biAiInsights').innerHTML=tx.length?'<b>Insights from your recorded expenses</b><p>'+ranked.map(([name,value])=>safe(name)+': '+money(value)).join(' · ')+'</p><p>'+ (alerts.length?alerts.map(x=>safe(x.b.category)+' is at '+Math.round(x.pct)+'% of its limit').join('. '):'No category has reached the 70% alert threshold in this period.')+'</p><p>Projected total spending for this period: <b>'+money(forecast)+'</b> (based on the current daily average).</p><p class="bi-muted">These are data-based insights, not an automatic change to your plan.</p>':'Ongeza rekodi za matumizi ili AI iweze kujifunza mwenendo wako. Hakuna takwimu za mfano zitakazoonyeshwa kama zako.';
     };
     const renderRecurring=()=>{
@@ -198,8 +198,10 @@
       rows.forEach(r=>{
         if(!r.active||today()<r.start)return;const key=rangeKey(r.period);if(r.lastAppliedKey===key)return;
         const budgets=state().budgets||(state().budgets=[]),existing=budgets.find(x=>x.category===r.category&&(x.period||'monthly')===r.period);
-        if(existing){existing.limit=Number(r.amount);existing.recurringId=r.id;existing.carryForwardEnabled=!!r.carryForward;}
-        else budgets.push({category:r.category,period:r.period,limit:Number(r.amount),recurringId:r.id,carryForwardEnabled:!!r.carryForward});
+        if(existing){
+          if(existing.recurringId===r.id&&existing.lastAppliedKey&&existing.lastAppliedKey!==key){const prior=previousRange(r.period),history=Array.isArray(existing.periodHistory)?existing.periodHistory:(existing.periodHistory=[]);if(!history.some(item=>item.periodKey===prior.from))history.push({periodKey:prior.from,limit:Number(existing.limit||0)});}
+          existing.limit=Number(r.amount);existing.recurringId=r.id;existing.carryForwardEnabled=!!r.carryForward;existing.lastAppliedKey=key;
+        }else budgets.push({category:r.category,period:r.period,limit:Number(r.amount),recurringId:r.id,carryForwardEnabled:!!r.carryForward,lastAppliedKey:key,createdAt:new Date().toISOString()});
         r.lastAppliedKey=key;changed=true;
       });
       if(changed)save();
@@ -208,8 +210,9 @@
       const budgets=state().budgets||[];let changed=false;
       budgets.forEach(b=>{
         if(!b.carryForwardEnabled)return;const p=b.period||'monthly',key=rangeKey(p);if(b.carryForwardAppliedKey===key)return;
-        const previous=previousRange(p),spent=expenses().filter(t=>t.category===b.category&&t.date>=previous.from&&t.date<=previous.to).reduce((n,t)=>n+Number(t.amount||0),0);
-        b.carryForwardAmount=Math.max(0,Number(b.limit||0)-spent);b.carryForwardAppliedKey=key;changed=true;
+        const previous=previousRange(p),spent=expenses().filter(t=>t.category===b.category&&t.date>=previous.from&&t.date<=previous.to).reduce((n,t)=>n+Number(t.amount||0),0),history=Array.isArray(b.periodHistory)?b.periodHistory:[],snapshot=history.find(item=>item.periodKey===previous.from),created=String(b.createdAt||'').slice(0,10),baseline=snapshot?Number(snapshot.limit||0):(created&&created>previous.to?0:(!created?null:Number(b.limit||0)));
+        const carried=window.MyFinanceFinanceCore?.carryForward(baseline,spent);if(carried===null){b.carryForwardAmount=0;b.carryForwardNeedsBaseline=true;}else{b.carryForwardAmount=carried;b.carryForwardNeedsBaseline=false;b.carryForwardSourceLimit=baseline;b.carryForwardSourcePeriod=previous.from;}
+        b.carryForwardAppliedKey=key;changed=true;
       });
       if(changed)save();
     };
@@ -218,7 +221,7 @@
     const originalRender=window.renderBudgets;
     window.renderBudgets=()=>{if(typeof originalRender==='function')originalRender();const visible=(state().budgets||[]).filter(b=>{const selected=$('budgetViewPeriod')?.value||'monthly';return selected==='all'||(b.period||'monthly')===selected;});document.querySelectorAll('.budget-item').forEach((card,i)=>{const label=card.querySelector('.budget-category small');if(label&&visible[i])label.textContent=periodName(visible[i].period||'monthly')+' budget';});render();};
     const legacyPeriod=$('budgetPeriod');if(legacyPeriod){legacyPeriod.innerHTML=['daily','weekly','monthly','quarterly','half-yearly','yearly'].map(p=>'<option value="'+p+'">'+periodName(p)+'</option>').join('');}
-    const legacyView=$('budgetViewPeriod');if(legacyView){legacyView.innerHTML=['daily','weekly','monthly','quarterly','half-yearly','yearly','all'].map(p=>'<option value="'+p+'">'+(p==='all'?'All budgets':periodName(p))+'</option>').join('');legacyView.value='monthly';legacyView.hidden=true;legacyView.setAttribute('aria-hidden','true');}
+    const legacyView=$('budgetViewPeriod');if(legacyView){legacyView.innerHTML=['daily','weekly','monthly','quarterly','half-yearly','yearly','all'].map(p=>'<option value="'+p+'">'+(p==='all'?'All budgets':periodName(p))+'</option>').join('');legacyView.value=period();legacyView.hidden=false;legacyView.removeAttribute('aria-hidden');}
     if($('budgetCategory'))fillCategorySelects();
     const form=$('budgetForm');if(form)form.addEventListener('submit',()=>setTimeout(render,0));
     window.addEventListener('myfinance:data-changed',()=>{applyRecurring();applyCarryForward();render();});
