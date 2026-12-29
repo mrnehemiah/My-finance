@@ -25,6 +25,11 @@ test("OAuth client metadata uses the exact HTTPS client ID and callback", () => 
   assert.match(callback, /index\.html\?mcp=connected/);
 });
 
+test("browser client loads the MCP SDK before constructing the client", () => {
+  assert.match(client, /async function connectMcp\(\)\s*\{\s*\/\/ The SDK exports are loaded asynchronously; resolve constructors before instantiation\.\s*await loadSdk\(\);/);
+  assert.ok(client.indexOf("await loadSdk();") < client.indexOf("const client = createClient();"));
+});
+
 test("browser client reads only the four published MCP tools", () => {
   for (const name of ["get_finance_overview", "list_transactions", "list_budgets", "list_savings_goals"]) {
     assert.ok(client.includes(name), "missing expected tool " + name);
