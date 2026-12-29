@@ -41,6 +41,11 @@
       const localTime=Date.parse(item.updatedAt||item.modifiedAt||0)||0;
       const cloudTime=Date.parse(cloud.updatedAt||cloud.modifiedAt||0)||0;
       const winner=localTime>cloudTime?item:cloud,merged={...winner};
+      const deletedContributionIds=new Set([
+        ...(Array.isArray(cloud.deletedContributionIds)?cloud.deletedContributionIds:[]),
+        ...(Array.isArray(item.deletedContributionIds)?item.deletedContributionIds:[])
+      ].map(String));
+      if(deletedContributionIds.size)merged.deletedContributionIds=[...deletedContributionIds];
       for(const field of ["contributions","paymentRecords"]){
         const a=Array.isArray(cloud[field])?cloud[field]:[],b=Array.isArray(item[field])?item[field]:[];
         if(!a.length&&!b.length)continue;
@@ -49,6 +54,7 @@
         for(const record of b)nested.set(String(record.id??JSON.stringify(record)),record);
         merged[field]=[...nested.values()];
         if(field==="contributions"){
+          if(deletedContributionIds.size)merged.contributions=merged.contributions.filter(record=>!deletedContributionIds.has(String(record.id??"")));
           const hasOpening=merged.contributions.some(record=>record.kind==="opening"||String(record.id||"").startsWith("opening-")||record.note==="Opening saved balance"||record.kind==="opening-reconciliation");
           if(!hasOpening){
             const winnerHistory=Array.isArray(winner.contributions)?winner.contributions:[];
