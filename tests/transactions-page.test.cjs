@@ -149,3 +149,28 @@ test("Planned Purchases runs on a standalone page with the shared workspace", ()
  assert.match(runtime,/from "\.\/workspace-runtime\.mjs"/);
  assert.match(runtime,/myfinance:data-changed/);
 });
+test("Debit and Loan use separate pages with the shared workspace", () => {
+ const dashboard=fs.readFileSync(path.join(root,"index.html"),"utf8");
+ const debit=fs.readFileSync(path.join(root,"debit.html"),"utf8");
+ const loan=fs.readFileSync(path.join(root,"loan.html"),"utf8");
+ const debitRuntime=fs.readFileSync(path.join(root,"debit-page.js"),"utf8");
+ const loanRuntime=fs.readFileSync(path.join(root,"loan-page.js"),"utf8");
+ assert.doesNotMatch(dashboard,/id="debit"|id="loan"|id="mfDebitForm"|id="mfLoanForm"/);
+ assert.match(dashboard,/window\.location\.href='\.\/debit\.html'/);
+ assert.match(dashboard,/window\.location\.href='\.\/loan\.html'/);
+ assert.match(debit,/src="\.\/debit-page\.js"/);
+ assert.match(loan,/src="\.\/loan-page\.js"/);
+ assert.match(debitRuntime,/from "\.\/workspace-runtime\.mjs"/);
+ assert.match(loanRuntime,/from "\.\/workspace-runtime\.mjs"/);
+ assert.match(debitRuntime,/repayments\.push/);
+ assert.match(loanRuntime,/repayments\.push/);
+});
+
+test("Activity includes completed debt and loan repayments without duplicating saved purchase amounts", () => {
+ const runtime=fs.readFileSync(path.join(root,"financial-records-runtime.js"),"utf8");
+ assert.match(runtime,/source:'Repayment'/);
+ assert.match(runtime,/repayments\.filter\(x=>x\.type==='income'\)/);
+ assert.match(runtime,/repayments\.filter\(x=>x\.type==='expense'\)/);
+ assert.match(runtime,/direction:used\?'outflow':'inflow'/);
+ assert.match(runtime,/x\.direction==='outflow'\?'−'/);
+});
