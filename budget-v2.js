@@ -233,7 +233,7 @@ function renderHealthScore(){
 function renderBudgetAssistant(){
  const host=$("b2AssistantInsights");if(!host)return;
  const r=range(selected),rows=budgets().filter(b=>(b.period||"monthly")===selected);
- const expenses=txs().filter(t=>t&&t.type==="expense"&&/^\d{4}-\\d{2}-\\d{2}$/.test(String(t.date||""))&&t.date>=r.start&&t.date<=r.end&&Number(t.amount)>0);
+ const expenses=txs().filter(t=>t&&t.type==="expense"&&/^\d{4}-\d{2}-\d{2}$/.test(String(t.date||""))&&t.date>=r.start&&t.date<=r.end&&Number(t.amount)>0);
  const total=rows.reduce((n,b)=>n+cap(b),0),used=rows.reduce((n,b)=>n+spent(b),0);
  const categoryTotals=new Map();expenses.forEach(t=>{const k=String(t.category||"Uncategorised");categoryTotals.set(k,(categoryTotals.get(k)||0)+Math.max(0,Number(t.amount)||0));});
  const ranked=[...categoryTotals.entries()].sort((a,b)=>b[1]-a[1]);
@@ -254,7 +254,7 @@ function renderBudgetAssistant(){
 function answerBudgetQuestion(question){
  const q=String(question||"").toLowerCase().trim(),r=range(selected),rows=budgets().filter(b=>(b.period||"monthly")===selected);
  const used=rows.reduce((n,b)=>n+spent(b),0),total=rows.reduce((n,b)=>n+cap(b),0);
- const expenses=txs().filter(t=>t&&t.type==="expense"&&/^\d{4}-\\d{2}-\\d{2}$/.test(String(t.date||""))&&t.date>=r.start&&t.date<=r.end&&Number(t.amount)>0);
+ const expenses=txs().filter(t=>t&&t.type==="expense"&&/^\d{4}-\d{2}-\d{2}$/.test(String(t.date||""))&&t.date>=r.start&&t.date<=r.end&&Number(t.amount)>0);
  const sums=new Map();expenses.forEach(t=>{const k=String(t.category||"Uncategorised");sums.set(k,(sums.get(k)||0)+Math.max(0,Number(t.amount)||0));});
  const top=[...sums.entries()].sort((a,b)=>b[1]-a[1])[0];
  if(!q)return "Andika swali lako kuhusu matumizi au bajeti.";
