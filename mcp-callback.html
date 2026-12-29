@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#7438c8">
+<title>Connect My Finance · Secure access</title>
+<style>
+:root{--ink:#291b34;--muted:#82758d;--line:#eee3f2;--purple:#7438c8;--pink:#e83e9b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 12% 8%,#f9c4e4 0,transparent 42%),radial-gradient(ellipse at 90% 90%,#d7c1f5 0,transparent 45%),#fbf7fc;color:var(--ink);font:14px/1.55 system-ui,sans-serif}
+main{width:min(100%,460px);padding:30px;border:1px solid var(--line);border-radius:24px;background:#fff;box-shadow:0 25px 80px #4c1e6425;text-align:center}
+.mark{width:48px;height:48px;margin:0 auto 14px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;font-weight:900;font-size:22px}
+h1{font-size:22px;margin:5px 0}p{color:var(--muted);font-size:13px}#message{margin-top:17px;padding:12px;border-radius:12px;background:#f5edfb;color:#5e3b7b}
+</style>
+</head>
+<body><main><div class="mark">M</div><h1>Securing My Finance connection</h1><p>Completing your approved, read-only connection to your own financial records.</p><div id="message" role="status" aria-live="polite">Verifying authorization…</div></main>
+<script type="module">
+import { Client } from "https://esm.sh/@modelcontextprotocol/sdk@1.30.0/client/index.js";
+import { StreamableHTTPClientTransport } from "https://esm.sh/@modelcontextprotocol/sdk@1.30.0/client/streamableHttp.js";
+const MCP_URL = "https://br-old-block-boxqidvy-mfmcp.compute.c-11.us-east-2.aws.neon.tech/mcp";
+const CLIENT_METADATA_URL = "https://mrnehemiah.github.io/My-finance/mcp-client.json";
+const CALLBACK_URL = "https://mrnehemiah.github.io/My-finance/mcp-callback.html";
+const STORAGE = "myfinance.mcp.oauth.v1";
+const $ = document.getElementById("message");
+const read = () => { try { return JSON.parse(sessionStorage.getItem(STORAGE) || "{}"); } catch { return {}; } };
+const write = (patch) => sessionStorage.setItem(STORAGE, JSON.stringify({ ...read(), ...patch }));
+class Provider {
+  get redirectUrl(){return CALLBACK_URL}
+  get clientMetadataUrl(){return CLIENT_METADATA_URL}
+  get clientMetadata(){return {client_name:"My Finance",redirect_uris:[CALLBACK_URL],application_type:"web",grant_types:["authorization_code","refresh_token"],response_types:["code"],token_endpoint_auth_method:"none"}}
+  state(){const s=read().state;if(s)return s;const value=crypto.randomUUID();write({state:value});return value}
+  clientInformation(){return read().clientInformation}
+  saveClientInformation(value){write({clientInformation:value})}
+  tokens(){return read().tokens}
+  saveTokens(value){write({tokens:value})}
+  saveCodeVerifier(value){write({codeVerifier:value})}
+  codeVerifier(){const value=read().codeVerifier;if(!value)throw new Error("PKCE verifier missing");return value}
+  saveDiscoveryState(value){write({discoveryState:value})}
+  discoveryState(){return read().discoveryState}
+  redirectToAuthorization(url){location.assign(url.toString())}
+}
+try{
+  const provider=new Provider(), params=new URLSearchParams(location.search);
+  if(params.get("error"))throw new Error("Authorization was not completed. Return to My Finance and try again.");
+  if(!params.get("code")||!params.get("state")||params.get("state")!==read().state)throw new Error("Authorization response could not be verified. Please reconnect.");
+  const transport=new StreamableHTTPClientTransport(new URL(MCP_URL),{authProvider:provider});
+  await transport.finishAuth(params);
+  const client=new Client({name:"my-finance-app",version:"1.0.0"});
+  await client.connect(new StreamableHTTPClientTransport(new URL(MCP_URL),{authProvider:provider}));
+  const result=await client.listTools();
+  const names=new Set((result.tools||[]).map(tool=>tool.name));
+  for(const name of ["get_finance_overview","list_transactions","list_budgets","list_savings_goals"])if(!names.has(name))throw new Error("The expected read-only MCP tools are unavailable.");
+  await client.close();
+  write({connectedAt:new Date().toISOString()});
+  $("message").textContent="Connection verified. Returning to My Finance…";
+  setTimeout(()=>location.replace("./index.html#finance-assistant"),700);
+}catch(error){
+  $("message").textContent=error?.message||"Connection could not be verified. Return to My Finance and reconnect.";
+}
+</script></body></html>
