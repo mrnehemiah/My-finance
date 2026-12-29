@@ -5,8 +5,8 @@ function records(){
  const out=[];
  (state.transactions||[]).forEach(x=>out.push({id:'tx-'+x.id,type:x.type||'expense',title:x.note||x.category||'Transaction',category:x.category||'General',amount:Number(x.amount||0),date:x.date||'',time:x.createdAt?new Date(x.createdAt).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):'',status:'Recorded',description:x.note||'',source:'Transaction'}));
  (state.debts||[]).forEach(x=>{
-  const type=x.direction==='lent'?'loan':'debt';
-  out.push({id:'debt-'+x.id,type,title:x.person||(type==='debt'?'Debt record':'Loan record'),category:type==='debt'?'Debt to repay':'Loan lent',amount:Number(x.amount||0),remaining:Number(x.remaining??Math.max(0,Number(x.amount||0)-Number(x.repaid||0))),repaid:Number(x.repaid||0),date:x.createdAt?String(x.createdAt).slice(0,10):(x.dueDate||''),status:x.status||'Active',description:x.note||'',dueDate:x.dueDate||'',source:'Debt & Loan'});
+  const type=x.kind==='loan'||x.direction==='lent'?'loan':'debt';
+  out.push({id:'debt-'+x.id,type,title:x.person||(type==='debt'?'Debt record':'Loan record'),category:x.kind==='loan'?'Loan borrowed':type==='debt'?'Debt to repay':'Loan lent',amount:Number(x.amount||0),remaining:Number(x.remaining??Math.max(0,Number(x.amount||0)-Number(x.repaid||0))),repaid:Number(x.repaid||0),date:x.createdAt?String(x.createdAt).slice(0,10):(x.dueDate||''),status:x.status||'Active',description:x.note||'',dueDate:x.dueDate||'',source:'Debt & Loan'});
   (Array.isArray(x.repayments)?x.repayments:[]).forEach((r,i)=>{
    const direction=x.kind==='loan'||x.direction==='owe'?'expense':'income';
    const label=x.kind==='loan'?'Loan repayment':x.direction==='lent'?'Loan repayment received':'Debt repayment';
