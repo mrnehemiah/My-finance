@@ -255,4 +255,15 @@ if(!settingsScript.includes('from "./workspace-runtime.mjs"')||!settingsScript.i
 const settingsModuleCheck=spawnSync(process.execPath,["--check","--input-type=module"],{input:settingsScript,encoding:"utf8"});
 if(settingsModuleCheck.status!==0)throw new Error("Settings page module failed syntax check:\\n"+settingsModuleCheck.stderr);
 if(html.includes('id="settings"')||html.includes("saveSettings.onclick")||html.includes("clearData.onclick")||!html.includes("window.location.href='./settings.html'"))throw new Error("Legacy Settings UI or handlers remain in Dashboard.");
+const netBreakdownHtmlPath=resolve(root,"net-breakdown.html");
+const netBreakdownScriptPath=resolve(root,"net-breakdown-page.js");
+const netBreakdownCssPath=resolve(root,"net-breakdown.css");
+if(![netBreakdownHtmlPath,netBreakdownScriptPath,netBreakdownCssPath].every(existsSync))throw new Error("Standalone Net Balance Breakdown page files are missing.");
+const netBreakdownHtml=readFileSync(netBreakdownHtmlPath,"utf8"),netBreakdownScript=readFileSync(netBreakdownScriptPath,"utf8");
+if(!netBreakdownHtml.includes('href="./net-breakdown.css"')||!netBreakdownHtml.includes('src="./net-breakdown-page.js"')||!netBreakdownHtml.includes('id="mfBreakdownNet"'))throw new Error("Net Balance Breakdown page is missing its content or stylesheet.");
+if(!netBreakdownScript.includes('from "./workspace-runtime.mjs"')||!netBreakdownScript.includes("receivable-payable-loans"))throw new Error("Net Balance Breakdown must use the shared workspace and preserve the net balance formula.");
+const netModuleCheck=spawnSync(process.execPath,["--check","--input-type=module"],{input:netBreakdownScript,encoding:"utf8"});
+if(netModuleCheck.status!==0)throw new Error("Net Balance Breakdown module failed syntax check:\\n"+netModuleCheck.stderr);
+if(html.includes('id="net-breakdown"')||html.includes("addPage('net-breakdown'")||!html.includes("window.location.href='./net-breakdown.html'"))throw new Error("Net Balance Breakdown is still embedded in Dashboard or not routed.");
+if(!html.includes("function renderNetCard()"))throw new Error("Dashboard Net Balance summary card no longer refreshes from shared data.");
 console.log("Source validation passed: " + classicCount + " inline classic scripts, " + moduleCount + " inline modules, " + scriptSources.length + " external script references.");
