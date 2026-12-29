@@ -94,7 +94,7 @@ try {
   setStage("Connection verified. Returning to My Finance…");
   setTimeout(()=>location.replace("./index.html?mcp=connected"),700);
 } catch(error) {
-  try { await client?.close(); } catch {}
+  try { await withTimeout(client?.close(), "Secure connection cleanup", 5000); } catch {}
   const safeMessage = error?.message || "Connection could not be verified. Return to My Finance and reconnect.";
   setStage(safeMessage);
 }
