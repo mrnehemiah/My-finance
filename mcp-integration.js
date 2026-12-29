@@ -285,6 +285,10 @@ function installUi() {
   });
   if (provider.tokens()?.access_token) status("Previously connected · tap to verify", false);
   else status("Secure data not connected", false);
+  if (new URLSearchParams(location.search).get("mcp") === "connected") {
+    window.showPage?.("finance-assistant");
+    history.replaceState(null, "", location.pathname);
+  }
 }
 
 document.addEventListener("submit", (event) => {
