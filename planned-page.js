@@ -17,7 +17,7 @@ if(workspace.authenticated){
  const linkedGoal=p=>(Array.isArray(state().goals)?state().goals:[]).find(g=>String(g.id)===String(p.linkedGoalId));
  function render(){
   const items=purchases(),open=items.filter(p=>p.status!=="paid");
-  const total=open.reduce((sum,p)=>sum+Math.max(0,Number(p.amount)||0),0);
+  const total=open.reduce((sum,p)=>sum+Math.max(0,(Number(p.amount)||0)-(Array.isArray(p.paymentRecords)?p.paymentRecords.reduce((n,r)=>n+Math.max(0,Number(r.amount)||0),0):0)),0);
   const saved=open.reduce((sum,p)=>sum+Math.min(Math.max(0,Number(p.amount)||0),Math.max(0,Number(linkedGoal(p)?.current)||0)),0);
   $("plannedCount").textContent=String(open.length);$("plannedTotal").textContent=money(total);$("plannedSaved").textContent=money(saved);
   const list=$("plannedRecords");
