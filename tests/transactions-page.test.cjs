@@ -239,3 +239,16 @@ test("Settings is a standalone shared-workspace page and data reset stays disabl
  assert.match(runtime,/from "\.\/workspace-runtime\.mjs"/);
  assert.match(runtime,/api\.save\(\)/);
 });
+test("Net Balance Breakdown is a standalone page and Dashboard summary remains live", () => {
+ const dashboard=fs.readFileSync(path.join(root,"index.html"),"utf8");
+ const page=fs.readFileSync(path.join(root,"net-breakdown.html"),"utf8");
+ const runtime=fs.readFileSync(path.join(root,"net-breakdown-page.js"),"utf8");
+ assert.doesNotMatch(dashboard,/id="net-breakdown"|addPage\('net-breakdown'/);
+ assert.match(dashboard,/window\.location\.href='\.\/net-breakdown\.html'/);
+ assert.match(dashboard,/function renderNetCard\(\)/);
+ assert.match(page,/href="\.\/net-breakdown\.css"/);
+ assert.match(page,/id="mfBreakdownNet"/);
+ assert.match(runtime,/from "\.\/workspace-runtime\.mjs"/);
+ assert.match(runtime,/main\+receivable-payable-loans/);
+ assert.match(runtime,/mfBreakdownHistory/);
+});
