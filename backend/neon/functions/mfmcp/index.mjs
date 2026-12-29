@@ -59,13 +59,15 @@ function createServer(userId) {
       transaction_count: count("transactions"),
       budget_count: count("budgets"),
       savings_goal_count: count("goals"),
+      debt_record_count: count("debts"),
+      planned_payment_count: count("payments"),
       all_time_income: total(transactions, "income"),
       all_time_expenses: total(transactions, "expense"),
       current_month: selectedMonth,
       current_month_income: total(currentMonth, "income"),
       current_month_expenses: total(currentMonth, "expense"),
       last_updated_at: row.updated_at,
-      available_sections: ["transactions", "budgets", "goals", "currency"].filter((key) => Object.hasOwn(data, key)),
+      available_sections: ["transactions", "budgets", "goals", "debts", "payments", "categories", "currency"].filter((key) => Object.hasOwn(data, key)),
     };
     console.info(JSON.stringify({ event: "mcp_tool_read", user_id: userId, tool: "get_finance_overview", at: new Date().toISOString() }));
     return asText(result);
@@ -113,6 +115,52 @@ function createServer(userId) {
     const records = Array.isArray(data.goals) ? data.goals.slice(0, limit) : [];
     console.info(JSON.stringify({ event: "mcp_tool_read", user_id: userId, tool: "list_savings_goals", returned: records.length, at: new Date().toISOString() }));
     return asText({ count: records.length, savings_goals: records });
+  });
+
+
+  server.registerTool("list_debts", {
+    title: "List debts and loans",
+    description: "Read up to 100 of the signed-in user's debt and loan records, including repayment summaries. This tool never changes data.",
+    inputSchema: { limit: z.number().int().min(1).max(100).optional() },
+    annotations: { readOnlyHint: true },
+  }, async ({ limit = 50 }) => {
+    const row = await loadUserData(userId);
+    const data = row.data && typeof row.data === "object" && !Array.isArray(row.data) ? row.data : {};
+    const records = Array.isArray(data.debts) ? data.debts.slice(0, limit) : [];
+    console.info(JSON.stringify({ event: "mcp_tool_read", user_id: userId, tool: "list_debts", returned: records.length, at: new Date().toISOString() }));
+    return asText({ count: records.length, debts: records });
+  });
+
+  server.registerTool("list_planned_payments", {
+    title: "List planned payments",
+    description: "Read up to 100 planned payments, excluding planned purchases so linked savings goals are not double-counted. Read-only.",
+    inputSchema: { limit: z.number().int().min(1).max(100).optional() },
+    annotations: { readOnlyHint: true },
+  }, async ({ limit = 50 }) => {
+    const row = await loadUserData(userId);
+    const data = row.data && typeof row.data === "object" && !Array.isArray(row.data) ? row.data : {};
+    const records = (Array.isArray(data.payments) ? data.payments : []).filter((item) => item && item.type !== "purchase" && item.type !== "plannedPurchase").slice(0, limit);
+    console.info(JSON.stringify({ event: "mcp_tool_read", user_id: userId, tool: "list_planned_payments", returned: records.length, at: new Date().toISOString() }));
+    return asText({ count: records.length, planned_payments: records });
+  });
+
+  server.registerTool("list_savings_contributions", {
+    title: "List savings contributions",
+    description: "Read contributions attached to existing savings goals. Contributions are not added as a second balance. Read-only.",
+    inputSchema: { limit: z.number().int().min(1).max(100).optional() },
+    annotations: { readOnlyHint: true },
+  }, async ({ limit = 50 }) => {
+    const row = await loadUserData(userId);
+    const data = row.data && typeof row.data === "object" && !Array.isArray(row.data) ? row.data : {};
+    const goals = Array.isArray(data.goals) ? data.goals : [];
+    const records = goals.flatMap((goal) => (Array.isArray(goal?.contributions) ? goal.contributions : []).map((item) => ({
+      goal: String(goal?.name || goal?.title || "Savings goal").slice(0, 120),
+      amount: Number.isFinite(Number(item?.amount)) ? Number(item.amount) : 0,
+      date: String(item?.date || "").slice(0, 40),
+      note: String(item?.note || "").slice(0, 120)
+    }))).sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit);
+    console.info(JSON.stringify({ event: "mcp_tool_read", user_id: userId, tool: "list_savings_contributions", returned: records.length, at: new Date().toISOString() }));
+    return asText({ count: records.length, savings_contributions: records });
   });
 
   return server;

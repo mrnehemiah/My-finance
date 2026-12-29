@@ -113,7 +113,7 @@ test("Dashboard no longer embeds or renders the retired Budget page", () => {
  assert.doesNotMatch(html,/id="budgets"|budgetPeriodLabel|budgetForm|budgetCategory|budgetViewPeriod|budgetList|renderBudgets\(\)|resetBudgetForm|editBudget\(/);
  assert.match(html,/if\(id==='budgets'\)\{window\.location\.href='\.\/budget\.html';return true;\}/);
  assert.match(html,/function budgetSpentFor\(b,now=new Date\(\)\)/);
- assert.match(html,/renderSavings\(\);reportContent\.innerHTML=/);
+ assert.match(html,/renderSavings\(\);drawChart\(\);renderAdvancedDashboard\(\);renderWorkspacePages\(\)/);
 });
 test("Dashboard retains budget analytics without legacy Budget page DOM", () => {
  const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
@@ -127,4 +127,13 @@ test("Dashboard removes obsolete hidden Budget summary widgets", () => {
  assert.doesNotMatch(html,/monthSpent|monthBudgetText|monthBudgetFill|monthBudgetHint|homeBudgetPreview/);
  assert.match(html,/renderMonthlyCashFlow\(\);let t=totals\(\);document\.getElementById\('welcomeHeading'\)/);
  assert.match(html,/const budgetRows=budgets\.map\(b=>\{const spent=budgetSpentFor\(b,now\)/);
+});
+test("Financial Reports runs on its own page with the shared workspace session", () => {
+ const html=fs.readFileSync(path.join(root,"reports.html"),"utf8");
+ const dashboard=fs.readFileSync(path.join(root,"index.html"),"utf8");
+ assert.match(html,/import \{ initWorkspace \} from "\.\/workspace-runtime\.mjs"/);
+ assert.match(html,/await initWorkspace\(/);
+ assert.match(html,/script\.src = "\.\/financial-reports\.js"/);
+ assert.match(dashboard,/if\(id==='reports'\)\{window\.location\.href='\.\/reports\.html';return true;\}/);
+ assert.doesNotMatch(dashboard,/<section class="page" id="reports">|financial-reports\.js/);
 });

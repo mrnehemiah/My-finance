@@ -10,6 +10,9 @@ A read-only Model Context Protocol server hosted on Neon Functions and protected
 - `list_transactions`
 - `list_budgets`
 - `list_savings_goals`
+- `list_debts`
+- `list_planned_payments`
+- `list_savings_contributions`
 
 Every tool reads only `public.my_finance_user_data` for the authenticated token subject. User IDs are never accepted as tool arguments. No tool writes, edits, deletes, or initiates payments. Access events log only user ID, tool name, record count where applicable, and timestamp; no finance payload is logged.
 
