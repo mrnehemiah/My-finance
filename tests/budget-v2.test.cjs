@@ -204,7 +204,7 @@ test("Locked budgets cannot be changed through the create-or-update duplicate ca
 });
 
 test("Budget change log snapshots and displays pause, lock, rollover and extension state",()=>{
- const source=fs.readFileSync(path.join(__dirname,"../budget-v2.js"),"utf8");
+ const source=fs.readFileSync(require.resolve("../budget-v2.js"),"utf8");
  for(const field of ["isPaused","isLocked","carryForwardAmount","carryForwardSourcePeriod","carryForwardAppliedKey","extensionCount","extensionStartDate","extensionEndDate"]) assert.match(source,new RegExp(field));
  assert.match(source,/function renderBudgetChangeLog\(\)/);
  assert.match(source,/Rollover amount/);
