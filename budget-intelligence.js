@@ -94,9 +94,9 @@
       const select=$('budgetCategory'); if(select){const chosen=select.value;select.innerHTML=opts+((!allCategories().length)?'<option>Other</option>':'');if(allCategories().includes(chosen))select.value=chosen;}
     };
     const periodSummary=()=>{
-      const p=period(),items=currentBudgets(),total=items.reduce((n,b)=>n+Number(b.limit||0)+Math.max(0,Number(b.carryForwardAmount||0)),0);
-      const spent=items.reduce((n,b)=>n+spentFor(b.category,b.period||'monthly'),0),remain=total-spent,r=p==='all'?null:rangeFor(p);
-      $('biTotal').textContent=money(total);$('biSpent').textContent=money(spent);$('biRemaining').textContent=(remain<0?'−':'')+money(Math.abs(remain));$('biRange').textContent=r?r.from+' – '+r.to:'All configured budget periods';
+      const p=period(),items=currentBudgets(),r=p==='all'?null:rangeFor(p),total=p==='all'?null:items.reduce((n,b)=>n+Number(b.limit||0)+Math.max(0,Number(b.carryForwardAmount||0)),0);
+      const spent=p==='all'?null:items.reduce((n,b)=>n+spentFor(b.category,b.period||'monthly'),0),remain=total===null?null:total-spent;
+      $('biTotal').textContent=total===null?'—':money(total);$('biSpent').textContent=spent===null?'—':money(spent);$('biRemaining').textContent=remain===null?'—':(remain<0?'−':'')+money(Math.abs(remain));$('biRange').textContent=r?r.from+' – '+r.to:'All periods · see individual budget rows';
       $('biCategoryRows').innerHTML=items.length?items.map(b=>{
         const used=spentFor(b.category,b.period||'monthly'),cap=Number(b.limit||0)+Math.max(0,Number(b.carryForwardAmount||0)),pct=cap?used/cap*100:0;
         return '<div class="bi-row"><div style="flex:1;min-width:0"><b>'+safe(b.category)+'</b><div class="bi-muted">'+money(used)+' / '+money(cap)+' · '+Math.round(pct)+'%</div>'+(b.carryForwardNeedsBaseline?'<div class="bi-muted">Carry Forward paused: previous-period budget baseline is unavailable.</div>':'')+'<div class="bi-bar"><span style="width:'+Math.min(100,pct)+'%;background:'+(pct>100?'#d94878':pct>=90?'#d18b28':'')+'"></span></div></div><span class="bi-tag">'+(pct>100?'Over':pct>=100?'100%':pct>=90?'90%':pct>=70?'70%':'On track')+'</span></div>';
