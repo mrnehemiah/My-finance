@@ -52,3 +52,15 @@ test("Legacy Dashboard Activity route redirects to standalone Transactions", () 
   assert.match(html, /function showPage\(id\)\s*\{\s*if\(id==='transactions'\)\{window\.location\.href='\.\/transactions\.html';return true;\}/);
   assert.match(html, /quickAdd\.onclick=\(\)=>showPage\('transactions'\)/);
 });
+
+test("Read-only financial records runtime is extracted without changing its execution order", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const runtime = fs.readFileSync(path.join(root, "financial-records-runtime.js"), "utf8");
+  assert.match(html, /<script src="\.\/financial-records-runtime\.js"><\/script>/);
+  assert.doesNotMatch(html, /<script id="readOnlyActivityRuntime">/);
+  assert.doesNotMatch(html, /financial-records-runtime\.js" defer/);
+  assert.doesNotThrow(() => new vm.Script(runtime, { filename: "financial-records-runtime.js" }));
+  assert.match(runtime, /function records\(\)/);
+  assert.match(runtime, /function openDetails\(id\)/);
+  assert.match(runtime, /window\.renderActivity=render/);
+});
