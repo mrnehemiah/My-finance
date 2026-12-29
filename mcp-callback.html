@@ -13,56 +13,89 @@ h1{font-size:22px;margin:5px 0}p{color:var(--muted);font-size:13px}#message{marg
 </head>
 <body><main><div class="mark">M</div><h1>Securing My Finance connection</h1><p>Completing your approved, read-only connection to your own financial records.</p><div id="message" role="status" aria-live="polite">Verifying authorization…</div></main>
 <script type="module">
-const sdkModule = await import("./mcp-sdk.bundle.js?v=20261229-oauth-resource-token");
-const Client = sdkModule.Client;
-const StreamableHTTPClientTransport = sdkModule.StreamableHTTPClientTransport;
-const MCP_URL = "https://br-old-block-boxqidvy-mfmcp.compute.c-11.us-east-2.aws.neon.tech/mcp";
-const CLIENT_METADATA_URL = "https://mrnehemiah.github.io/My-finance/mcp-client.json";
-const CALLBACK_URL = "https://mrnehemiah.github.io/My-finance/mcp-callback.html";
+const message = document.getElementById("message");
+const setStage = (value) => { message.textContent = value; };
+const withTimeout = async (promise, label, milliseconds = 20000) => {
+  let timer;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(label + " timed out. Check your connection and reconnect.")), milliseconds);
+      })
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+};
 const STORAGE = "myfinance.mcp.oauth.v1";
-const $ = document.getElementById("message");
 const read = () => { try { return JSON.parse(sessionStorage.getItem(STORAGE) || "{}"); } catch { return {}; } };
 const write = (patch) => sessionStorage.setItem(STORAGE, JSON.stringify({ ...read(), ...patch }));
-class Provider {
-  get redirectUrl(){return CALLBACK_URL}
-  get clientMetadataUrl(){return CLIENT_METADATA_URL}
-  async validateResourceURL(serverUrl, resource){
-    // Pin the exact MCP audience on both the authorization and token exchange legs.
-    const expected=new URL(MCP_URL);expected.hash="";
-    const requestedServer=new URL(serverUrl);requestedServer.hash="";
-    if(requestedServer.href!==expected.href)throw new Error("Refusing an unexpected MCP authorization resource.");
-    if(resource){const advertised=new URL(resource);advertised.hash="";if(advertised.href!==expected.href)throw new Error("Neon advertised a different MCP resource. Reconnect safely.");}
-    return expected;
+let client = null;
+try {
+  setStage("Loading secure connection library…");
+  const sdkModule = await withTimeout(import("./mcp-sdk.bundle.js?v=20261229-callback-diagnostics"), "Secure connection library");
+  const Client = sdkModule.Client;
+  const StreamableHTTPClientTransport = sdkModule.StreamableHTTPClientTransport;
+  if (typeof Client !== "function" || typeof StreamableHTTPClientTransport !== "function") {
+    throw new Error("The secure connection library could not be loaded. Reload My Finance and reconnect.");
   }
-  get clientMetadata(){return {client_name:"My Finance",redirect_uris:[CALLBACK_URL],application_type:"web",grant_types:["authorization_code","refresh_token"],response_types:["code"],token_endpoint_auth_method:"none"}}
-  state(){const s=read().state;if(s)return s;const value=crypto.randomUUID();write({state:value});return value}
-  clientInformation(){const stored=read().clientInformation;if(stored?.client_id===CLIENT_METADATA_URL)return stored;const value={client_id:CLIENT_METADATA_URL};write({clientInformation:value});return value}
-  saveClientInformation(value){write({clientInformation:value})}
-  tokens(){return read().tokens}
-  saveTokens(value){write({tokens:value})}
-  saveCodeVerifier(value){write({codeVerifier:value})}
-  codeVerifier(){const value=read().codeVerifier;if(!value)throw new Error("PKCE verifier missing");return value}
-  saveDiscoveryState(value){write({discoveryState:value})}
-  discoveryState(){return read().discoveryState}
-  redirectToAuthorization(url){location.assign(url.toString())}
-}
-try{
-  const provider=new Provider(), params=new URLSearchParams(location.search);
+
+  const MCP_URL = "https://br-old-block-boxqidvy-mfmcp.compute.c-11.us-east-2.aws.neon.tech/mcp";
+  const CLIENT_METADATA_URL = "https://mrnehemiah.github.io/My-finance/mcp-client.json";
+  const CALLBACK_URL = "https://mrnehemiah.github.io/My-finance/mcp-callback.html";
+  class Provider {
+    get redirectUrl(){return CALLBACK_URL}
+    get clientMetadataUrl(){return CLIENT_METADATA_URL}
+    async validateResourceURL(serverUrl, resource){
+      const expected=new URL(MCP_URL);expected.hash="";
+      const requestedServer=new URL(serverUrl);requestedServer.hash="";
+      if(requestedServer.href!==expected.href)throw new Error("Refusing an unexpected MCP authorization resource.");
+      if(resource){const advertised=new URL(resource);advertised.hash="";if(advertised.href!==expected.href)throw new Error("Neon advertised a different MCP resource. Reconnect safely.");}
+      return expected;
+    }
+    get clientMetadata(){return {client_name:"My Finance",redirect_uris:[CALLBACK_URL],application_type:"web",grant_types:["authorization_code","refresh_token"],response_types:["code"],token_endpoint_auth_method:"none"}}
+    state(){const s=read().state;if(s)return s;const value=crypto.randomUUID();write({state:value});return value}
+    clientInformation(){const stored=read().clientInformation;if(stored?.client_id===CLIENT_METADATA_URL)return stored;const value={client_id:CLIENT_METADATA_URL};write({clientInformation:value});return value}
+    saveClientInformation(value){write({clientInformation:value})}
+    tokens(){return read().tokens}
+    saveTokens(value){write({tokens:value})}
+    saveCodeVerifier(value){write({codeVerifier:value})}
+    codeVerifier(){const value=read().codeVerifier;if(!value)throw new Error("PKCE verifier missing");return value}
+    saveDiscoveryState(value){write({discoveryState:value})}
+    discoveryState(){return read().discoveryState}
+    redirectToAuthorization(url){location.assign(url.toString())}
+  }
+
+  const params = new URLSearchParams(location.search);
   if(params.get("error"))throw new Error("Authorization was not completed. Return to My Finance and try again.");
   if(!params.get("code")||!params.get("state")||params.get("state")!==read().state)throw new Error("Authorization response could not be verified. Please reconnect.");
-  const transport=new StreamableHTTPClientTransport(new URL(MCP_URL),{authProvider:provider});
-  // The SDK expects the authorization-code string, not the URLSearchParams object.
-  await transport.finishAuth(params.get("code"));
-  const client=new Client({name:"my-finance-app",version:"1.0.0"});
-  await client.connect(new StreamableHTTPClientTransport(new URL(MCP_URL),{authProvider:provider}));
-  const result=await client.listTools();
-  const names=new Set((result.tools||[]).map(tool=>tool.name));
-  for(const name of ["get_finance_overview","list_transactions","list_budgets","list_savings_goals"])if(!names.has(name))throw new Error("The expected read-only MCP tools are unavailable.");
-  await client.close();
-  const saved=read();delete saved.state;delete saved.codeVerifier;delete saved.discoveryState;write({...saved,connectedAt:new Date().toISOString()});
-  $("message").textContent="Connection verified. Returning to My Finance…";
+
+  const provider = new Provider();
+  setStage("Finishing secure authorization…");
+  const authTransport = new StreamableHTTPClientTransport(new URL(MCP_URL),{authProvider:provider});
+  await withTimeout(authTransport.finishAuth(params.get("code")), "Authorization confirmation");
+
+  setStage("Connecting to your read-only financial data…");
+  client = new Client({name:"my-finance-app",version:"1.0.0"});
+  await withTimeout(client.connect(new StreamableHTTPClientTransport(new URL(MCP_URL),{authProvider:provider})), "MCP server connection");
+
+  setStage("Checking the four approved read-only tools…");
+  const result = await withTimeout(client.listTools(), "Read-only tools verification");
+  const names = new Set((result.tools||[]).map(tool=>tool.name));
+  const required = ["get_finance_overview","list_transactions","list_budgets","list_savings_goals"];
+  const missing = required.filter(name=>!names.has(name));
+  if(missing.length)throw new Error("The server connected, but one or more approved read-only tools were not found. Reconnect after the server is checked.");
+
+  try { await withTimeout(client.close(), "Secure connection cleanup", 5000); } catch {}
+  client = null;
+  const saved=read();delete saved.state;delete saved.codeVerifier;delete saved.discoveryState;
+  write({...saved,connectedAt:new Date().toISOString()});
+  setStage("Connection verified. Returning to My Finance…");
   setTimeout(()=>location.replace("./index.html?mcp=connected"),700);
-}catch(error){
-  $("message").textContent=error?.message||"Connection could not be verified. Return to My Finance and reconnect.";
+} catch(error) {
+  try { await client?.close(); } catch {}
+  const safeMessage = error?.message || "Connection could not be verified. Return to My Finance and reconnect.";
+  setStage(safeMessage);
 }
 </script></body></html>
