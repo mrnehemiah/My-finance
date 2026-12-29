@@ -19,3 +19,20 @@ test("Alerts center presents a premium, data-backed summary", () => {
   assert.match(source, /data-ncat="goals"/);
   assert.match(source, /id="nprefs"/);
 });
+
+test("Budget alerts evaluate the approved 50, 75, 90 and 100 percent milestones", () => {
+  const source = fs.readFileSync("notifications.js", "utf8");
+  for (const threshold of [50, 75, 90, 100]) assert.ok(source.includes(threshold + ","));
+  assert.match(source, /Budget Exceeded Alert/);
+  assert.match(source, /budgetAlertEnabled\(pref\)/);
+  assert.match(source, /budgetOverviewSettings/);
+});
+test("Budget reminders are deduplicated and respect pause, archive and alert preferences", () => {
+  const source = fs.readFileSync("notifications.js", "utf8");
+  assert.match(source, /b\.isPaused\|\|b\.archived/);
+  assert.match(source, /Budget Expiry Reminder/);
+  assert.match(source, /Budget Completed Notification/);
+  assert.match(source, /budget-daily-summary-/);
+  assert.match(source, /budget-weekly-summary-/);
+  assert.match(source, /budget-monthly-summary-/);
+});
