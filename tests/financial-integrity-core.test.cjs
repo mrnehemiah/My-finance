@@ -133,9 +133,6 @@ test("transaction history records tombstones before removing synced records", ()
   assert.match(source, /deletedContributionIds\.push\(String\(r\.sourceId\)\)/);
 });
 
-const fs = require("node:fs");
-const path = require("node:path");
-
 test("Budget uses the shared workspace runtime rather than duplicating auth and sync", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "budget.html"), "utf8");
   assert.match(html, /import \{ initWorkspace \} from "\.\/workspace-runtime\.mjs"/);
