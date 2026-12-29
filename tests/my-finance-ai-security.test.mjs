@@ -280,6 +280,7 @@ test("financial data quality reports inconsistent records without modifying them
   });
   assert.ok(result.issues.some(issue => issue.code === "invalid_amount"));
   assert.ok(result.issues.some(issue => issue.code === "invalid_date"));
+  assert.ok(!result.issues.some(issue => issue.code === "invalid_date" && issue.recordIndex === 1), "A valid calendar date must not be flagged.");
   assert.ok(result.issues.some(issue => issue.code === "duplicate_budget_scope"));
   assert.ok(result.issues.some(issue => issue.code === "repayments_exceed_principal"));
   assert.ok(result.issues.some(issue => issue.code === "goal_above_target"));
