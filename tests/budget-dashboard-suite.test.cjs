@@ -16,3 +16,9 @@ test("Budget dashboard suite covers all 18 destinations without writing records"
  assert.doesNotMatch(source,/fetch\(|\.insert\(|\.update\(|\.delete\(/);
  assert.match(html,/budget-dashboard-suite\.js/);
 });
+
+test("Budget dashboard date validators accept ISO dates without requiring literal backslashes",()=>{
+ const source=fs.readFileSync(path.join(__dirname,"../budget-dashboard-suite.js"),"utf8");
+ assert.ok(source.includes(String.raw`/^\d{4}-\d{2}-\d{2}$/`),"Date validators should use digit classes");
+ assert.ok(!source.includes(String.raw`/^\\d{4}-\\d{2}-\\d{2}$/`),"Date validators must not match literal backslash-d sequences");
+});
