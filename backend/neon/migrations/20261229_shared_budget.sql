@@ -263,6 +263,10 @@ BEGIN
      OR p_currency IS NULL OR p_currency !~ '^[A-Z]{3}$' THEN
     RAISE EXCEPTION 'Invalid shared budget settings';
   END IF;
+  IF EXISTS (SELECT 1 FROM public.my_finance_shared_budget_expenses WHERE budget_id=p_budget_id)
+     AND EXISTS (SELECT 1 FROM public.my_finance_shared_budgets WHERE id=p_budget_id AND currency<>p_currency) THEN
+    RAISE EXCEPTION 'Currency cannot be changed after shared expenses have been recorded';
+  END IF;
   UPDATE public.my_finance_shared_budgets
   SET name=btrim(p_name),limit_amount=p_limit_amount,period=p_period,currency=p_currency,updated_at=now()
   WHERE id=p_budget_id AND owner_id=uid AND status='active';
