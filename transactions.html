@@ -52,14 +52,18 @@ if (workspace.authenticated) {
   script.async = false;
   script.onload = () => {
     window.showPage("transaction-history");
-    const entryScript = document.createElement("script");
-    entryScript.src = "./transaction-entry.js";
-    entryScript.async = false;
-    entryScript.onerror = () => {
-      const status = document.getElementById("syncStatus");
-      if (status) { status.textContent = "The transaction entry form could not load. Please reload the page."; status.dataset.state = "error"; }
+    const loadEntryScript = () => {
+      const entryScript = document.createElement("script");
+      entryScript.src = "./transaction-entry.js";
+      entryScript.async = false;
+      entryScript.onerror = () => {
+        const status = document.getElementById("syncStatus");
+        if (status) { status.textContent = "The transaction entry form could not load. Please reload the page."; status.dataset.state = "error"; }
+      };
+      document.body.append(entryScript);
     };
-    document.body.append(entryScript);
+    if (window.__mfTransactionHistoryReady) loadEntryScript();
+    else window.addEventListener("myfinance:transaction-history-ready", loadEntryScript, { once: true });
   };
   script.onerror = () => {
     const status = document.getElementById("syncStatus");
