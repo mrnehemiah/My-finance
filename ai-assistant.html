@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7438c8"><title>AI Assistant · My Finance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fbf7fc;--panel:#fff;--ink:#261b31;--muted:#81758b;--pink:#e83e9b;--purple:#7438c8;--line:#eee4f1;--soft:#f5eafa}
+:root[data-theme=dark]{color-scheme:dark;--bg:#21172a;--panel:#2c2036;--ink:#f8effb;--muted:#b7a8c0;--line:#493753;--soft:#3d2d50}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Plus Jakarta Sans",sans-serif}
+button,input{font:inherit}.shell{width:min(100%,1000px);min-height:100dvh;margin:auto;padding:20px 18px 30px;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-size:17px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:10px}.mark{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;color:#fff;background:linear-gradient(135deg,var(--pink),var(--purple))}
+a,.connect{color:var(--purple);text-decoration:none;font-weight:750}.back{padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
+#finance-assistant{display:flex;flex:1;min-height:0;flex-direction:column}
+.mf-ai-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;flex-wrap:wrap}
+h1{font-size:clamp(23px,4vw,30px);letter-spacing:-1px;margin:0}p{color:var(--muted)}
+.intro{margin:4px 0 16px;font-size:13px}
+.readonly{padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:var(--soft);font-size:12px;color:var(--muted);margin-bottom:14px}
+#mfAiMessages{flex:1;min-height:220px;max-height:58dvh;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:14px 0}
+.mf-ai-message{max-width:min(88%,720px);padding:12px 14px;border:1px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 5px 18px #54246b0a}
+.mf-ai-message.user{align-self:flex-end;background:linear-gradient(120deg,#fce8f4,#efe5fa)}
+.mf-ai-message-author{display:block;font-size:10px;font-weight:800;color:var(--purple);margin-bottom:5px}.mf-ai-message-content{white-space:pre-wrap;overflow-wrap:anywhere}
+.welcome{padding:20px;border:1px dashed var(--line);border-radius:16px;text-align:center;margin:auto 0}.welcome h2{font-size:17px;margin:0 0 6px}.welcome p{font-size:12px;margin:0}
+form{display:flex;gap:9px;padding:12px;border:1px solid var(--line);border-radius:17px;background:var(--panel);box-shadow:0 12px 30px #54246b0d}
+input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);padding:8px}
+#mfAiSend,.connect{border:0;border-radius:12px;padding:10px 15px;background:linear-gradient(110deg,var(--pink),var(--purple));color:#fff;font-weight:800}
+#mfAiSend:disabled{opacity:.5}
+@media(max-width:560px){.shell{padding:13px 12px 18px}.mf-ai-topbar{padding:14px 0}.mf-ai-message{max-width:95%}form{padding:8px}#mfAiSend{padding:10px 12px}}
+</style>
+</head>
+<body><div class="shell">
+<header><div class="brand"><span class="mark">M</span>My Finance <span style="color:var(--muted);font-weight:600">/ AI Assistant</span></div><a class="back" href="./index.html">← Dashboard</a></header>
+<main id="finance-assistant">
+<div class="mf-ai-topbar"><div><h1>AI Finance Assistant</h1><p class="intro">Uliza maswali kuhusu taarifa zako za kifedha.</p></div></div>
+<div class="readonly"><strong>Read-only protection:</strong> AI inaweza kusoma muhtasari, miamala, bajeti na malengo ya akiba pekee. Haiwezi kubadilisha Budget, kufuta rekodi, au kufanya malipo/uhamisho.</div>
+<div id="mfAiMessages" aria-live="polite"><div class="welcome" id="mfAiWelcome"><h2>Karibu kwenye AI Assistant</h2><p>Unganisha Secure Data ili AI isome taarifa zako za My Finance kwa ruhusa ya kusoma pekee.</p></div></div>
+<form id="mfAiComposer"><input id="mfAiInput" autocomplete="off" placeholder="Uliza kuhusu bajeti, matumizi au akiba…" aria-label="Your question"><button id="mfAiSend" type="submit" disabled>Send</button></form>
+<p id="mfAiHint" role="status" style="font-size:11px;margin:9px 3px">Ingia kupitia Dashboard, kisha unganisha Secure Data.</p>
+</main></div>
+<script type="module">
+import { createAuthClient } from "https://esm.sh/@neon/auth@0.9.0?bundle";
+const auth=createAuthClient("https://ep-delicate-dust-bodukisl.neonauth.c-11.us-east-2.aws.neon.tech/neondb/auth");
+const session=await auth.getSession().catch(()=>null);
+const user=session?.data?.user||session?.data?.session?.user;
+if(!user){location.replace("./index.html");}
+window.myFinanceGetToken=async()=>{const result=await auth.token();return result?.data?.token||null;};
+const input=document.getElementById("mfAiInput"),send=document.getElementById("mfAiSend"),hint=document.getElementById("mfAiHint");
+input.addEventListener("input",()=>send.disabled=!input.value.trim());
+document.getElementById("mfAiComposer").addEventListener("submit",event=>{if(!document.getElementById("mfMcpStatus")?.dataset.connected){event.preventDefault();hint.textContent="Unganisha Secure Data kwanza ili AI isome taarifa zako kwa usalama.";document.getElementById("mfMcpConnect")?.focus();}});
+</script>
+<script src="./mcp-integration.js"></script>
+</body></html>
