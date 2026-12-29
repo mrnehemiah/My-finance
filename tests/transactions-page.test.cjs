@@ -139,3 +139,13 @@ test("Financial Reports runs on its own page with the shared workspace session",
  assert.match(dashboard,/if\(id==='reports'\)\{window\.location\.href='\.\/reports\.html';return true;\}/);
  assert.doesNotMatch(dashboard,/<section class="page" id="reports">|financial-reports\.js/);
 });
+test("Planned Purchases runs on a standalone page with the shared workspace", () => {
+ const dashboard=fs.readFileSync(path.join(root,"index.html"),"utf8");
+ const page=fs.readFileSync(path.join(root,"planned.html"),"utf8");
+ const runtime=fs.readFileSync(path.join(root,"planned-page.js"),"utf8");
+ assert.doesNotMatch(dashboard,/id="planned"|id="plannedForm"|plannedEditor|plannedRecords|mfIntegratedPlannedPurchaseRuntime|mfReliableSavingsPurchaseSave/);
+ assert.match(dashboard,/if\(id==='planned'\)\{window\.location\.href='\.\/planned\.html';return true;\}/);
+ assert.match(page,/src="\.\/planned-page\.js"/);
+ assert.match(runtime,/from "\.\/workspace-runtime\.mjs"/);
+ assert.match(runtime,/myfinance:data-changed/);
+});
