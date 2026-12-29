@@ -127,7 +127,7 @@ function init(){
  const originalShow=window.showPage;if(typeof originalShow==='function')window.showPage=function(id){originalShow(id);if(id==='transaction-history'){if($('pageTitle'))$('pageTitle').textContent='Transaction History';renderHistory()}if(id==='transaction-details'&&$('pageTitle'))$('pageTitle').textContent='Transaction Details'};
  window.addEventListener('myfinance:data-changed',()=>{renderHistory();if($('transaction-details')?.classList.contains('active'))renderDetails()});
  window.addEventListener('myfinance:cloud-loaded',()=>{renderHistory();if($('transaction-details')?.classList.contains('active'))renderDetails()});
- renderHistory();
+ renderHistory();window.__mfTransactionHistoryReady=true;window.dispatchEvent(new Event('myfinance:transaction-history-ready'));
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
