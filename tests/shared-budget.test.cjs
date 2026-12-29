@@ -48,6 +48,7 @@ test("budget settings remain owner-controlled and shared expense dates stay with
   assert.match(sql, /p_spent_on>=start_date AND \(end_date IS NULL OR p_spent_on<=end_date\)/);
   assert.match(ui, /data-sbud-settings-form/);
   assert.match(ui, /mf_shared_budget_update/);
+  assert.match(sql, /Currency cannot be changed after shared expenses have been recorded/);
 });
 
 test("members can add and read shared expenses only after membership checks", () => {
