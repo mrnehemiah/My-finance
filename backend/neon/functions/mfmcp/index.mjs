@@ -43,7 +43,7 @@ function createServer(userId) {
     title: "Get My Finance overview",
     description: "Read the signed-in user's My Finance data overview: currency, record counts, and last saved time. This tool never changes data.",
     inputSchema: {
-      month: z.string().regex(/^\\d{4}-\\d{2}$/).optional().describe("Calendar month in YYYY-MM format for the current-month summary."),
+      month: z.string().regex(/^\d{4}-\d{2}$/).optional().describe("Calendar month in YYYY-MM format for the current-month summary."),
     },
     annotations: { readOnlyHint: true },
   }, async ({ month }) => {
