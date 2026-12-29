@@ -40,7 +40,40 @@ function evaluate(){
  const freshTransactions=s.transactionsInitialized?tx.filter((t,i)=>!seenTransactions.has(transactionIds[i])):[];
  if(s.money)freshTransactions.forEach((t,i)=>{const key=String(t.id??[t.date,t.type,t.amount,t.category,tx.indexOf(t)].join('-'));changed=add('tx-'+key,'money',t.type==='income'?'Income recorded':'Expense recorded','Recorded '+money(t.amount)+' · '+(t.category||'General')+'.','normal','transactions')||changed});
  s.seenTransactionIds=transactionIds.slice(-1000);s.transactionsInitialized=true;
- if(s.budget)budgets.forEach(b=>{const period=b.period||'monthly',range=budgetDateRange(period),key=range.from,spent=tx.filter(t=>t.type==='expense'&&t.category===b.category&&String(t.date||'')>=range.from&&String(t.date||'')<=range.to).reduce((v,t)=>v+Number(t.amount||0),0),limit=Number(b.limit||0)+Number(b.carryForwardAmount||0),pct=limit>0?spent/limit*100:0;if(limit>0&&pct>=70){const level=pct>100?'over':pct>=100?'100':pct>=90?'90':'70',title=level==='over'?'Budget exceeded':level==='100'?'Budget limit reached':level==='90'?'Budget high alert':'Budget early warning';changed=add('budget-'+period+'-'+b.category+'-'+key+'-'+level,'budget',title,b.category+' · '+Math.round(pct)+'% used · '+money(Math.max(0,limit-spent))+' remaining.',level==='over'||level==='100'?'critical':level==='90'?'high':'normal','budgets')||changed}});
+ const budgetPrefs=state.budgetOverviewSettings||{},alertPrefs=budgetPrefs.alerts||{};
+  const budgetAlertEnabled=name=>alertPrefs[name]!==false;
+  if(s.budget)budgets.forEach(b=>{
+   if(!b||b.isPaused||b.archived||b.status==='paused'||b.status==='archived')return;
+   const period=b.period||'monthly',range=budgetDateRange(period),key=range.from;
+   const spent=tx.filter(t=>t.type==='expense'&&t.category===b.category&&String(t.date||'')>=range.from&&String(t.date||'')<=range.to).reduce((v,t)=>v+Number(t.amount||0),0);
+   const limit=Math.max(0,Number(b.limit||0))+Math.max(0,Number(b.carryForwardAmount||0)),pct=limit>0?spent/limit*100:0;
+   const category=b.category||'Budget';
+   if(limit>0){
+    [[50,'50% Budget Used Alert','Budget reached 50%','normal'],[75,'75% Budget Used Alert','Budget reached 75%','normal'],[90,'90% Budget Used Alert','Budget reached 90%','high'],[100,'100% Budget Used Alert','Budget limit reached','critical']].forEach(([threshold,pref,title,priority])=>{
+     if(pct>=threshold&&budgetAlertEnabled(pref))changed=add('budget-'+period+'-'+category+'-'+key+'-'+threshold,'budget',title,category+' · '+Math.round(pct)+'% used · '+money(Math.max(0,limit-spent))+' remaining.',priority,'budgets')||changed;
+    });
+    if(pct>100&&budgetAlertEnabled('Budget Exceeded Alert'))changed=add('budget-'+period+'-'+category+'-'+key+'-exceeded','budget','Budget exceeded',category+' · '+Math.round(pct)+'% used · '+money(spent-limit)+' over the planned limit.','critical','budgets')||changed;
+    if(pct>=80&&pct<100&&budgetAlertEnabled('Saving Opportunity Notifications'))changed=add('budget-saving-'+period+'-'+category+'-'+key,'budget','Budget spending needs attention',category+' has used '+Math.round(pct)+'% of its planned allocation. Review optional spending.','normal','budgets')||changed;
+   }
+   const endDate=String(range.to||'');
+   if(budgetAlertEnabled('Budget Expiry Reminder')&&/^\d{4}-\d{2}-\d{2}$/.test(endDate)){
+    const days=Math.round((new Date(endDate+'T12:00:00')-new Date(today()+'T12:00:00'))/86400000);
+    if(days>=0&&days<=7)changed=add('budget-expiry-'+period+'-'+category+'-'+endDate,'budget','Budget period ending soon',category+' budget period ends in '+days+' day(s), on '+endDate+'.','normal','budgets')||changed;
+   }
+   if((b.completedAt||b.status==='completed')&&budgetAlertEnabled('Budget Completed Notification'))changed=add('budget-completed-'+String(b.id||category)+'-'+key,'budget','Budget period completed',category+' budget period has been marked completed.','normal','budgets')||changed;
+  });
+  if(s.budget&&budgetAlertEnabled('Daily Spending Summary')){
+   const date=today(),amount=tx.filter(t=>t.type==='expense'&&String(t.date||'')===date).reduce((v,t)=>v+Number(t.amount||0),0);
+   if(amount>0)changed=add('budget-daily-summary-'+date,'budget','Daily budget summary','Recorded expenses today: '+money(amount)+'.','normal','budgets')||changed;
+  }
+  if(s.budget&&budgetAlertEnabled('Weekly Budget Summary')){
+   const start=weekStart(new Date());start.setDate(start.getDate()-7);const from=localDate(start),to=addDays(from,6),items=tx.filter(t=>t.type==='expense'&&t.date>=from&&t.date<=to);
+   if(items.length){const amount=items.reduce((v,t)=>v+Number(t.amount||0),0);changed=add('budget-weekly-summary-'+from,'budget','Weekly budget summary','Recorded expenses '+from+' to '+to+': '+money(amount)+'.','normal','budgets')||changed}
+  }
+  if(s.budget&&budgetAlertEnabled('Monthly Budget Summary')){
+   const d=new Date(),previous=new Date(d.getFullYear(),d.getMonth()-1,1),key=monthKey(previous),items=tx.filter(t=>t.type==='expense'&&String(t.date||'').startsWith(key));
+   if(items.length){const amount=items.reduce((v,t)=>v+Number(t.amount||0),0);changed=add('budget-monthly-summary-'+key,'budget','Monthly budget summary','Recorded expenses for '+key+': '+money(amount)+'.','normal','budgets')||changed}
+  }
  if(s.debts)debts.forEach(d=>{const due=d.dueDate,remaining=Number(d.remaining??d.amount??0);if(!due||d.status==='paid'||remaining<=0||!/^\d{4}-\d{2}-\d{2}$/.test(String(due)))return;const days=Math.round((new Date(due+'T12:00:00')-new Date(today()+'T12:00:00'))/86400000);if(days<=30)changed=add('debt-due-'+d.id+'-'+due,'debts',days<0?'Debt is overdue':days===0?'Debt due today':days<=7?'Debt payment approaching':'Debt repayment coming up',(d.kind==='loan'?'Loan repayment · ':'Debt repayment · ')+(d.direction==='owe'?'You owe ':'Owed to you ')+(d.person||'')+' · '+money(remaining)+' · '+(days<0?Math.abs(days)+' day(s) overdue':days===0?'Due today':'Due in '+days+' day(s)')+'.',days<0?'critical':days<=2?'high':'normal','debts')||changed});
  if(s.payments)payments.filter(p=>p.type!=='purchase'&&p.type!=='plannedPurchase').forEach(p=>{const records=Array.isArray(p.paymentRecords)?p.paymentRecords:[],paid=records.reduce((sum,item)=>sum+Math.max(0,Number(item.amount)||0),0),remaining=Math.max(0,Number(p.amount||0)-paid),due=p.dueDate,reminderDays=Math.max(0,Number(p.reminderDays??30));if(remaining<=0||p.status==='paid'||p.status==='cancelled'||!due||!/^\d{4}-\d{2}-\d{2}$/.test(String(due)))return;const days=Math.round((new Date(due+'T12:00:00')-new Date(today()+'T12:00:00'))/86400000);if(days<=reminderDays)changed=add('plan-due-'+p.id+'-'+due,'payments',days<0?'Planned payment overdue':days===0?'Planned payment due today':'Upcoming planned payment',(p.title||'Planned item')+' · Remaining '+money(remaining)+' · '+(days<0?Math.abs(days)+' day(s) overdue':days===0?'Due today':'Due in '+days+' day(s)')+'.',days<0?'high':'normal','payment-plans')||changed});
  const goalMilestones=s.goalMilestones&&typeof s.goalMilestones==='object'?s.goalMilestones:{};
