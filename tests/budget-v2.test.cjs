@@ -99,9 +99,9 @@ test("Budget categories show spent, budget, remaining and accessible progress", 
   const source = fs.readFileSync(require.resolve("../budget-v2.js"), "utf8");
   const css = fs.readFileSync(require.resolve("../budget-redesign.css"), "utf8");
   assert.match(source, /b2-category-values/);
-  assert.match(source, /<small>Spent<\\/small>/);
-  assert.match(source, /<small>Budget<\\/small>/);
-  assert.match(source, /<small>Remaining<\\/small>/);
+  assert.ok(source.includes("<small>Spent</small>"));
+  assert.ok(source.includes("<small>Budget</small>"));
+  assert.ok(source.includes("<small>Remaining</small>"));
   assert.match(source, /role="progressbar"/);
   assert.match(source, /aria-valuenow=/);
   assert.match(css, /\.b2-category-values/);
