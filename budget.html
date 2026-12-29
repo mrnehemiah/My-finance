@@ -54,7 +54,6 @@ const byId=id=>document.getElementById(id);
 let KEY="",state={transactions:[],budgets:[],goals:[],debts:[],payments:[],categories:[],currency:"TZS",language:"English",theme:"adaptive",deletedRecords:[]};
 let syncReady=false,syncBusy=false,syncPending=false,syncTimer=null;
 const app=byId("budgetApp");
-function feedback(text,error=false){message.textContent=text;message.classList.toggle("show",!!text);message.style.background=error?"var(--soft-pink)":"var(--soft-purple)";}
 function setStatus(text,error=false){const el=byId("syncStatus");if(el){el.textContent=text;el.dataset.state=error?"error":"ok";}}
 function applyTheme(){const dark=state.theme==="dark"||(state.theme==="adaptive"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=dark?"dark":"light";}
 async function getToken(){const result=await authClient.token();const token=result?.data?.token;if(!token)throw new Error("Your secure session expired. Please sign in again.");return token;}
