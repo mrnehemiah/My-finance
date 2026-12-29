@@ -13,7 +13,7 @@ h1{font-size:22px;margin:5px 0}p{color:var(--muted);font-size:13px}#message{marg
 </head>
 <body><main><div class="mark">M</div><h1>Securing My Finance connection</h1><p>Completing your approved, read-only connection to your own financial records.</p><div id="message" role="status" aria-live="polite">Verifying authorization…</div></main>
 <script type="module">
-const sdkModule = await import("./mcp-sdk.bundle.js?v=20261229-cimd-clientid-seed");
+const sdkModule = await import("./mcp-sdk.bundle.js?v=20261229-oauth-resource-token");
 const Client = sdkModule.Client;
 const StreamableHTTPClientTransport = sdkModule.StreamableHTTPClientTransport;
 const MCP_URL = "https://br-old-block-boxqidvy-mfmcp.compute.c-11.us-east-2.aws.neon.tech/mcp";
@@ -26,6 +26,14 @@ const write = (patch) => sessionStorage.setItem(STORAGE, JSON.stringify({ ...rea
 class Provider {
   get redirectUrl(){return CALLBACK_URL}
   get clientMetadataUrl(){return CLIENT_METADATA_URL}
+  async validateResourceURL(serverUrl, resource){
+    // Pin the exact MCP audience on both the authorization and token exchange legs.
+    const expected=new URL(MCP_URL);expected.hash="";
+    const requestedServer=new URL(serverUrl);requestedServer.hash="";
+    if(requestedServer.href!==expected.href)throw new Error("Refusing an unexpected MCP authorization resource.");
+    if(resource){const advertised=new URL(resource);advertised.hash="";if(advertised.href!==expected.href)throw new Error("Neon advertised a different MCP resource. Reconnect safely.");}
+    return expected;
+  }
   get clientMetadata(){return {client_name:"My Finance",redirect_uris:[CALLBACK_URL],application_type:"web",grant_types:["authorization_code","refresh_token"],response_types:["code"],token_endpoint_auth_method:"none"}}
   state(){const s=read().state;if(s)return s;const value=crypto.randomUUID();write({state:value});return value}
   clientInformation(){const stored=read().clientInformation;if(stored?.client_id===CLIENT_METADATA_URL)return stored;const value={client_id:CLIENT_METADATA_URL};write({clientInformation:value});return value}
