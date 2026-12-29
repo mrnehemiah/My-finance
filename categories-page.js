@@ -42,9 +42,9 @@ if(workspace.authenticated){
    state().payments.forEach(x=>{if(x.category===old)x.category=name;});
    c.name=name;c.type=type;c.icon=icon;c.color=color;c.updatedAt=new Date().toISOString();
   }else{
-   state().deletedRecords=Array.isArray(state().deletedRecords)?state().deletedRecords:[];
-   state().deletedRecords=state().deletedRecords.filter(x=>!(x.collection==="categories"&&String(x.key)===name));
-   categories().push({name,type,icon,color,createdAt:new Date().toISOString()});
+   const archived=categories().find(c=>String(c.name).toLowerCase()===name.toLowerCase()&&c.archived);
+   if(archived){archived.archived=false;archived.type=type;archived.icon=icon;archived.color=color;archived.updatedAt=new Date().toISOString();delete archived.archivedAt;}
+   else{state().deletedRecords=Array.isArray(state().deletedRecords)?state().deletedRecords:[];state().deletedRecords=state().deletedRecords.filter(x=>!(x.collection==="categories"&&String(x.key)===name));categories().push({name,type,icon,color,createdAt:new Date().toISOString()});}
   }
   resetForm();api.save();
  });
