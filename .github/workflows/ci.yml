@@ -23,3 +23,5 @@ jobs:
         run: node scripts/validate-finance.mjs
       - name: Test Plan for Payment calculations
         run: node --test tests/payment-plans-core.test.mjs
+      - name: Test read-only MCP app integration
+        run: node --test tests/mcp-integration.test.mjs
