@@ -11,7 +11,7 @@
   if(!goalSelect)return;
   const selected=goalSelect.value;
   const linkedIds=new Set(records().filter(p=>(p.type==='purchase'||p.type==='plannedPurchase')&&p.linkedGoalId).map(p=>String(p.linkedGoalId)));
-  const available=goals().filter(g=>!g.plannedPurchaseId||!records().some(p=>String(p.id)===String(g.plannedPurchaseId)&&p.status!=='paid'));
+  const available=goals().filter(g=>!records().some(p=>String(p.linkedGoalId)===String(g.id)&&p.status!=='paid'));
   goalSelect.innerHTML='<option value="__new__">Create a new linked Savings Goal</option>'+available.map(g=>'<option value="'+String(g.id).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+String(g.name||'Savings Goal').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+' · '+Number(g.current||0).toLocaleString()+' saved</option>').join('');
   if(Array.from(goalSelect.options).some(o=>o.value===selected))goalSelect.value=selected;
  }
@@ -66,7 +66,7 @@
   }else{
    goal=goals().find(g=>String(g.id)===String(selected));
    if(!goal){alert('The selected Savings Goal could not be found. Please choose again.');return;}
-   if(goal.plannedPurchaseId&&records().some(p=>String(p.id)===String(goal.plannedPurchaseId)&&p.status!=='paid')){alert('That Savings Goal is already linked to another active purchase. Choose another goal.');return;}
+   if(records().some(p=>String(p.linkedGoalId)===String(goal.id)&&p.status!=='paid')){alert('That Savings Goal is already linked to another active purchase. Choose another goal.');return;}
    /* Preserve the existing Savings Goal target and deadline. The purchase has its own amount and due date. */
    goal.plannedPurchaseId=id;
   }
