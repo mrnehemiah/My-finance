@@ -72,6 +72,16 @@ test("Budget navigation and controls remain usable on narrow screens", () => {
   assert.match(source, /prefers-reduced-motion:reduce/);
 });
 
+test("Budget no longer injects legacy purple theme overrides over the approved navy and teal stylesheet", () => {
+  const source = fs.readFileSync(require.resolve("../budget-v2.js"), "utf8");
+  const css = fs.readFileSync(require.resolve("../budget-redesign.css"), "utf8");
+  assert.doesNotMatch(source, /Approved Budget visual refresh: premium pink-purple dashboard/);
+  assert.doesNotMatch(source, /#24182f/);
+  assert.match(css, /body #budgets \.b2-head/);
+  assert.match(css, /body #budgets \.b2-hero/);
+  assert.match(css, /#087f8c/);
+});
+
 test("Budget v3 visual system is scoped to the Budget page and orders key tasks first", () => {
   const html = fs.readFileSync(require.resolve("../budget.html"), "utf8");
   const css = fs.readFileSync(require.resolve("../budget-redesign.css"), "utf8");
