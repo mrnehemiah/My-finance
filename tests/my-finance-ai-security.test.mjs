@@ -210,3 +210,10 @@ test("MCP exposes scoped read-only tools for debts, planned payments and savings
   assert.match(source, /annotations: \{ readOnlyHint: true \}/);
   assert.match(source, /WHERE user_id = \$1 LIMIT 1/);
 });
+
+test("secure AI context derives remaining debt from amount and repayments when no remaining field exists", () => {
+  const context = safeContext({
+    debts: [{ id: "debt-1", amount: 100000, repaid: 25000, direction: "owe" }]
+  });
+  assert.equal(context.debts[0].remaining, 75000);
+});
