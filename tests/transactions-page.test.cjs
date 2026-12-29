@@ -92,3 +92,10 @@ test("Dashboard keeps only the hidden transaction form required by Quick Actions
   assert.match(html, /id="mfQuickModal"/);
   assert.match(html, /id='activityFormPanel'/);
 });
+
+test("Dashboard render does not reference the removed Activity table", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.doesNotMatch(html, /allTable/);
+  assert.match(html, /recentTable\.innerHTML=table\(newest\.slice\(0,5\)\)/);
+  assert.match(html, /function render\(\)\{[^]*recentTable\.innerHTML=table\(newest\.slice\(0,5\)\)/);
+});
