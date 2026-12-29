@@ -1,0 +1,61 @@
+/* My Finance — shared premium icon language
+   Visual-only enhancement: keeps existing SVG paths, labels, links and handlers intact. */
+:root{
+  --mf-icon-pink:#ec78b9;
+  --mf-icon-purple:#8b5bd1;
+  --mf-icon-glow:rgba(196,105,210,.22);
+  --mf-icon-stroke:currentColor;
+}
+svg{
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  shape-rendering:geometricPrecision;
+}
+button svg,a svg,[role="button"] svg,
+.icon svg,.nav-icon svg,.mf-icon svg,.action-icon svg,
+.stat-icon svg,.feature-icon svg,.quick-action-icon svg,
+.menu-icon svg,.tool-icon svg,.category-icon svg,
+.summary-icon svg,.card-icon svg,.metric-icon svg{
+  transition:transform .22s ease,filter .22s ease,color .22s ease;
+  filter:drop-shadow(0 1px 1px rgba(45,24,72,.14));
+}
+button:hover svg,a:hover svg,[role="button"]:hover svg{
+  filter:drop-shadow(0 2px 4px var(--mf-icon-glow));
+}
+button:active svg,a:active svg,[role="button"]:active svg{
+  transform:scale(.94);
+}
+.icon,.nav-icon,.mf-icon,.action-icon,.stat-icon,
+.feature-icon,.quick-action-icon,.menu-icon,.tool-icon,
+.category-icon,.summary-icon,.card-icon,.metric-icon{
+  position:relative;
+  isolation:isolate;
+  transition:transform .22s ease,box-shadow .22s ease,background .22s ease;
+}
+.icon svg,.nav-icon svg,.mf-icon svg,.action-icon svg,
+.stat-icon svg,.feature-icon svg,.quick-action-icon svg,
+.menu-icon svg,.tool-icon svg,.category-icon svg,
+.summary-icon svg,.card-icon svg,.metric-icon svg{
+  display:block;
+  overflow:visible;
+}
+button:hover .icon,button:hover .nav-icon,button:hover .mf-icon,
+button:hover .action-icon,button:hover .stat-icon,
+button:hover .feature-icon,button:hover .quick-action-icon,
+button:hover .menu-icon,button:hover .tool-icon,
+button:hover .category-icon,button:hover .summary-icon,
+button:hover .card-icon,button:hover .metric-icon{
+  transform:translateY(-1px);
+}
+:where(button,a,[role="button"]):focus-visible{
+  outline-offset:3px;
+}
+@media(prefers-reduced-motion:reduce){
+  button svg,a svg,[role="button"] svg,
+  .icon,.nav-icon,.mf-icon,.action-icon,.stat-icon,
+  .feature-icon,.quick-action-icon,.menu-icon,.tool-icon,
+  .category-icon,.summary-icon,.card-icon,.metric-icon{
+    transition:none!important;
+  }
+  button:active svg,a:active svg,[role="button"]:active svg{transform:none}
+}
