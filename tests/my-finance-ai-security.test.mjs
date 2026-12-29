@@ -160,3 +160,60 @@ test("action approval migration enforces one allowlisted existing-record field e
   assert.match(sql, /p_expected_updated_at<>v_updated/);
   assert.doesNotMatch(sql, /ALTER TABLE|CREATE TABLE|DROP TABLE/i);
 });
+
+test("AI routes financial health and anomaly questions to dedicated tools", () => {
+  assert.equal(chooseTool("Nipe financial health check ya mwezi huu", false), "financial_health_check");
+  assert.equal(chooseTool("Angalia matumizi yasiyo ya kawaida", false), "spending_anomaly_detection");
+});
+
+test("financial health tool reports rule-based risks from debts, budgets and overdue payments", async () => {
+  const { runFinancialTool } = await import("../cloudflare/my-finance-ai/worker.js");
+  const result = runFinancialTool("financial_health_check", {
+    currency: "TZS", period: "2026-12", income: 100000, expenses: 120000,
+    budgets: [{ category: "Food", limit: 50000, spent: 60000 }],
+    debts: [{ direction: "owe", remaining: 30000, status: "open" }],
+    plannedPayments: [{ status: "planned", dueDate: "2020-01-01" }],
+    goals: [{ name: "Emergency", target: 100000, saved: 25000 }],
+    savingsContributions: []
+  });
+  assert.equal(result.netCashFlow.amount, -20000);
+  assert.equal(result.overduePlannedPaymentCount, 1);
+  assert.ok(result.flags.some(flag => flag.area === "cash_flow"));
+  assert.ok(result.flags.some(flag => flag.area === "budget"));
+});
+
+test("anomaly detection labels possible duplicates and large expenses as review flags, not fraud", async () => {
+  const { runFinancialTool } = await import("../cloudflare/my-finance-ai/worker.js");
+  const result = runFinancialTool("spending_anomaly_detection", {
+    period: "2026-12", currency: "TZS", categories: [],
+    monthHistory: [
+      { month: "2026-08", expenses: 100000, income: 150000 },
+      { month: "2026-09", expenses: 100000, income: 150000 },
+      { month: "2026-10", expenses: 100000, income: 150000 },
+      { month: "2026-11", expenses: 100000, income: 150000 },
+      { month: "2026-12", expenses: 180000, income: 150000 }
+    ],
+    recentTransactions: [
+      { date: "2026-11-02", type: "expense", category: "Travel", amount: 50000 },
+      { date: "2026-11-02", type: "expense", category: "Travel", amount: 50000 }
+    ]
+  });
+  assert.equal(result.possibleDuplicateGroups.length, 1);
+  assert.match(result.limitations, /do not prove fraud/i);
+});
+
+test("MCP exposes scoped read-only tools for debts, planned payments and savings contributions", async () => {
+  const source = await readFile(new URL("../backend/neon/functions/mfmcp/index.mjs", import.meta.url), "utf8");
+  for (const name of ["list_debts", "list_planned_payments", "list_savings_contributions"]) {
+    assert.match(source, new RegExp('registerTool\\("' + name + '"'));
+  }
+  assert.match(source, /annotations: \{ readOnlyHint: true \}/);
+  assert.match(source, /WHERE user_id = \$1 LIMIT 1/);
+});
+
+test("secure AI context derives remaining debt from amount and repayments when no remaining field exists", () => {
+  const context = safeContext({
+    debts: [{ id: "debt-1", amount: 100000, repaid: 25000, direction: "owe" }]
+  });
+  assert.equal(context.debts[0].remaining, 75000);
+});

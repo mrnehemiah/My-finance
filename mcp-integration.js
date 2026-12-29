@@ -101,6 +101,7 @@ class MyFinanceOAuthProvider {
 const provider = new MyFinanceOAuthProvider();
 let mcpClient = null;
 let isConnected = false;
+let availableMcpTools = new Set();
 const $ = (id) => document.getElementById(id);
 
 function status(message, connected = false) {
@@ -133,6 +134,7 @@ async function connectMcp() {
     const required = ["get_finance_overview", "list_transactions", "list_budgets", "list_savings_goals"];
     if (!required.every((name) => names.has(name))) throw new Error("MCP server tools did not match the expected read-only set.");
     mcpClient = client;
+    availableMcpTools = names;
     isConnected = true;
     status("Connected · read-only access", true);
     window.dispatchEvent(new CustomEvent("myfinance:mcp-connected"));
@@ -151,19 +153,28 @@ function parseToolResult(result) {
 }
 async function loadMcpContext() {
   if (!mcpClient || !isConnected) throw new Error("Connect My Finance secure data first.");
-  const [overviewResult, transactionsResult, budgetsResult, goalsResult] = await Promise.all([
+  const baseCalls = await Promise.all([
     mcpClient.callTool({ name: "get_finance_overview", arguments: { month: new Date().getFullYear() + "-" + String(new Date().getMonth() + 1).padStart(2, "0") } }),
     mcpClient.callTool({ name: "list_transactions", arguments: { limit: 100 } }),
     mcpClient.callTool({ name: "list_budgets", arguments: { limit: 100 } }),
     mcpClient.callTool({ name: "list_savings_goals", arguments: { limit: 100 } })
   ]);
-  const overview = parseToolResult(overviewResult);
-  const transactionsPayload = parseToolResult(transactionsResult);
-  const budgetsPayload = parseToolResult(budgetsResult);
-  const goalsPayload = parseToolResult(goalsResult);
+  const optionalNames = ["list_debts", "list_planned_payments", "list_savings_contributions"];
+  const optionalResults = await Promise.all(optionalNames.map(async (name) => {
+    if (!availableMcpTools.has(name)) return null;
+    try { return await mcpClient.callTool({ name, arguments: { limit: 100 } }); } catch { return null; }
+  }));
+  const overview = parseToolResult(baseCalls[0]);
+  const transactionsPayload = parseToolResult(baseCalls[1]);
+  const budgetsPayload = parseToolResult(baseCalls[2]);
+  const goalsPayload = parseToolResult(baseCalls[3]);
+  const optionalPayloads = optionalResults.map((result) => result ? parseToolResult(result) : {});
   const transactions = Array.isArray(transactionsPayload.transactions) ? transactionsPayload.transactions : [];
   const budgetsRaw = Array.isArray(budgetsPayload.budgets) ? budgetsPayload.budgets : [];
   const goalsRaw = Array.isArray(goalsPayload.savings_goals) ? goalsPayload.savings_goals : [];
+  const debts = Array.isArray(optionalPayloads[0]?.debts) ? optionalPayloads[0].debts : [];
+  const plannedPayments = Array.isArray(optionalPayloads[1]?.planned_payments) ? optionalPayloads[1].planned_payments : [];
+  const savingsContributions = Array.isArray(optionalPayloads[2]?.savings_contributions) ? optionalPayloads[2].savings_contributions : [];
   const now = new Date();
   const month = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
   const amount = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
@@ -205,6 +216,9 @@ async function loadMcpContext() {
     allTime: { income: allIncome, expenses: allExpenses, balance: allIncome - allExpenses, transactionCount: Number(overview.transaction_count || transactions.length) },
     budgets,
     goals,
+    debts,
+    plannedPayments,
+    savingsContributions,
     monthHistory,
     recentTransactions: transactions.slice(0, 40).map((item) => ({
       date: item.date, type: item.type, category: item.category, amount: amount(item.amount)
@@ -214,7 +228,7 @@ async function loadMcpContext() {
       acc[key] = (acc[key] || 0) + amount(item.amount);
       return acc;
     }, {})).map(([category, value]) => ({ name: category, amount: value })).sort((a, b) => b.amount - a.amount),
-    dataSections: ["MCP secure records", "Transactions (up to 100 returned)", "Budgets", "Savings goals"],
+    dataSections: ["MCP secure records", "Transactions (up to 100 returned)", "Budgets", "Savings goals", ...(availableMcpTools.has("list_debts") ? ["Debts & loans"] : []), ...(availableMcpTools.has("list_planned_payments") ? ["Planned payments"] : []), ...(availableMcpTools.has("list_savings_contributions") ? ["Savings contributions"] : [])],
     generatedAt: new Date().toISOString()
   };
 }
@@ -296,6 +310,7 @@ function installUi() {
       try { await mcpClient?.close(); } catch {}
       mcpClient = null;
       isConnected = false;
+      availableMcpTools = new Set();
       removeStore();
       status("Secure data disconnected", false);
       return;
