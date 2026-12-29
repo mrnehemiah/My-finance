@@ -46,3 +46,9 @@ test("Transaction entry waits until the history runtime has initialized", () => 
   assert.match(html, /if \(window\.__mfTransactionHistoryReady\) loadEntryScript\(\)/);
   assert.match(html, /addEventListener\("myfinance:transaction-history-ready"/);
 });
+
+test("Legacy Dashboard Activity route redirects to standalone Transactions", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.match(html, /function showPage\(id\)\s*\{\s*if\(id==='transactions'\)\{window\.location\.href='\.\/transactions\.html';return true;\}/);
+  assert.match(html, /quickAdd\.onclick=\(\)=>showPage\('transactions'\)/);
+});
