@@ -56,7 +56,7 @@ function evaluate(){
     if(pct>=80&&pct<100&&budgetAlertEnabled('Saving Opportunity Notifications'))changed=add('budget-saving-'+period+'-'+category+'-'+key,'budget','Budget spending needs attention',category+' has used '+Math.round(pct)+'% of its planned allocation. Review optional spending.','normal','budgets')||changed;
    }
    const endDate=String(range.to||'');
-   if(budgetAlertEnabled('Budget Expiry Reminder')&&/^\d{4}-\\d{2}-\\d{2}$/.test(endDate)){
+   if(budgetAlertEnabled('Budget Expiry Reminder')&&/^\d{4}-\d{2}-\d{2}$/.test(endDate)){
     const days=Math.round((new Date(endDate+'T12:00:00')-new Date(today()+'T12:00:00'))/86400000);
     if(days>=0&&days<=7)changed=add('budget-expiry-'+period+'-'+category+'-'+endDate,'budget','Budget period ending soon',category+' budget period ends in '+days+' day(s), on '+endDate+'.','normal','budgets')||changed;
    }
