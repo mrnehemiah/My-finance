@@ -197,6 +197,7 @@
     const owner = budget.role === "owner";
     host.hidden = false;
     host.innerHTML = '<div class="sbud-card" style="margin-top:12px"><div class="sbud-card-top"><div><span class="sbud-kicker">Shared workspace</span><h3 style="margin:4px 0">' + esc(budget.name) + '</h3><p>' + esc(budget.role) + ' · ' + esc(budget.currency) + '</p></div><button class="sbud-btn secondary" type="button" data-sbud-close>Close</button></div>' +
+      (owner ? '<section class="sbud-subpanel" style="margin:10px 0"><h4>Budget settings · Mipangilio ya bajeti</h4><form class="sbud-form" data-sbud-settings-form><div class="sbud-field full"><label>Budget name</label><input name="name" maxlength="100" required value="' + esc(budget.name) + '"></div><div class="sbud-field"><label>Limit (' + esc(budget.currency) + ')</label><input name="limitAmount" type="number" min="1" step="0.01" required value="' + esc(budget.limitAmount) + '"></div><div class="sbud-field"><label>Period</label><select name="period"><option value="weekly" ' + (budget.period === "weekly" ? "selected" : "") + '>Weekly</option><option value="monthly" ' + (budget.period === "monthly" ? "selected" : "") + '>Monthly</option><option value="quarterly" ' + (budget.period === "quarterly" ? "selected" : "") + '>Quarterly</option><option value="yearly" ' + (budget.period === "yearly" ? "selected" : "") + '>Yearly</option></select></div><div class="sbud-field"><label>Currency</label><input name="currency" maxlength="3" required value="' + esc(budget.currency) + '"></div><div class="sbud-field full"><button class="sbud-btn secondary" type="submit">Save budget settings</button></div></form></section>' : '') +
       '<div class="sbud-grid"><section class="sbud-subpanel"><h4>Members · Wanachama</h4>' +
       (members.length ? members.map((member) => '<div class="sbud-member"><span><b>' + esc(member.name || member.email || "Member") + '</b><br><span class="sbud-muted">' + esc(member.email || "") + ' · ' + esc(member.role) + '</span></span>' +
         (owner && member.role === "member" ? '<button class="sbud-btn secondary" type="button" data-sbud-remove="' + esc(member.userId) + '">Remove</button>' : '') + '</div>').join("") : '<p class="sbud-muted">No members found.</p>') +
@@ -247,6 +248,7 @@
   async function handleSubmit(event) {
     const inviteForm = event.target.closest("[data-sbud-invite-form]");
     const expenseForm = event.target.closest("[data-sbud-expense-form]");
+    const settingsForm = event.target.closest("[data-sbud-settings-form]");
     if (inviteForm) {
       event.preventDefault();
       const button = inviteForm.querySelector('button[type="submit"]'); button.disabled = true;
@@ -256,6 +258,19 @@
         await loadAll();
         await copyInvite(result.invitationId);
         status("Invitation created. Share the copied link with the invited person.");
+      } catch (error) { status(error.message, true); }
+      finally { button.disabled = false; }
+    }
+    if (settingsForm) {
+      event.preventDefault();
+      const button = settingsForm.querySelector('button[type="submit"]'); button.disabled = true;
+      try {
+        const data = new FormData(settingsForm), currency = String(data.get("currency") || "").trim().toUpperCase();
+        const limitAmount = Number(data.get("limitAmount"));
+        if (!Number.isFinite(limitAmount) || limitAmount <= 0 || !/^[A-Z]{3}$/.test(currency)) throw new Error("Enter a valid budget limit and three-letter currency code.");
+        await rpc("mf_shared_budget_update", { p_budget_id:selectedId, p_name:String(data.get("name") || "").trim(), p_limit_amount:limitAmount, p_period:String(data.get("period") || "monthly"), p_currency:currency });
+        await loadAll(); await openBudget(selectedId);
+        status("Budget settings updated by the owner.");
       } catch (error) { status(error.message, true); }
       finally { button.disabled = false; }
     }
