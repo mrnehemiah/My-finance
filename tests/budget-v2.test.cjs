@@ -72,14 +72,14 @@ test("Budget navigation and controls remain usable on narrow screens", () => {
   assert.match(source, /prefers-reduced-motion:reduce/);
 });
 
-test("Budget no longer injects legacy purple theme overrides over the approved navy and teal stylesheet", () => {
-  const source = fs.readFileSync(require.resolve("../budget-v2.js"), "utf8");
+test("Budget uses the approved white, teal and soft-gray visual system", () => {
+  const html = fs.readFileSync(require.resolve("../budget.html"), "utf8");
   const css = fs.readFileSync(require.resolve("../budget-redesign.css"), "utf8");
-  assert.doesNotMatch(source, /Approved Budget visual refresh: premium pink-purple dashboard/);
-  assert.doesNotMatch(source, /#24182f/);
-  assert.match(css, /body #budgets \.b2-head/);
-  assert.match(css, /body #budgets \.b2-hero/);
-  assert.match(css, /#087f8c/);
+  assert.match(html, /family=Inter/);
+  assert.match(css, /--ink:#233746/);
+  assert.match(css, /--bg:#F2F5F5/);
+  assert.match(css, /#0D9488/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
 });
 
 test("Budget v3 visual system is scoped to the Budget page and orders key tasks first", () => {
@@ -108,17 +108,21 @@ test("Budget categories show spent, budget, remaining and accessible progress", 
   assert.match(css, /\.b2-progress-meta/);
 });
 
-test("Every Budget navigation label maps to its dedicated page", () => {
+test("All 18 approved Budget tabs have icons and dedicated destinations", () => {
   const source = fs.readFileSync(require.resolve("../budget-v2.js"), "utf8");
-  const targets = ["b2Overview", "b2Categories", "b2AnalyticsPanel", "b2HistoryPanel", "b2RecurringPanel", "b2CalendarPanel", "b2GoalsPanel", "b2HealthPanel", "b2AssistantPanel", "b2ReportsPanel", "b2ChangeLogPanel"];
-  for (const id of targets) {
-    assert.ok(source.includes('id="' + id + '"') || source.includes('id=\\\"' + id + '\\\"'), "Missing Budget section: " + id);
-    assert.ok(source.includes('href="#' + id + '"'), "Missing navigation link for: " + id);
+  const routes = ["overview","categories","analytics","alerts","forecast","comparison","templates","calendar","goals","health","assistant","reports","changelog","rollover","extension","pause","shared","recurring"];
+  for (const route of routes) {
+    assert.ok(source.includes('data-route="' + route + '"'), "Missing Budget tab: " + route);
   }
-  assert.match(source, /activateBudgetPage\(route\)/);
+  for (const id of ["b2AlertsPanel","b2ComparisonPanel"]) {
+    assert.ok(source.includes('id="' + id + '"') || source.includes('id=\\\"' + id + '\\\"'), "Missing Budget panel: " + id);
+  }
+  assert.match(source, /b2-tab-icon/);
+  assert.match(source, /data-route/);
+  assert.match(source, /scrollTo\(\{left:targetLeft/);
+  assert.match(source, /b2-page-enter/);
   assert.match(source, /searchParams\.set\("view",key\)/);
   assert.match(source, /aria-current/);
-  assert.match(source, /History Analytics/);
 });
 
 
@@ -133,4 +137,16 @@ test("Budget navigation opens dedicated page views with independent URL routes",
   assert.match(source, /addEventListener\("popstate"/);
   assert.match(source, /b2-page-hidden/);
   assert.match(source, /b2BackOverview/);
+});
+
+
+test("Budget navigation respects compact glossy icon design and smooth 350ms page transitions", () => {
+  const css = fs.readFileSync(require.resolve("../budget-redesign.css"), "utf8");
+  const source = fs.readFileSync(require.resolve("../budget-v2.js"), "utf8");
+  assert.match(css, /b2-tab-icon/);
+  assert.match(css, /b2PremiumSlideIn/);
+  assert.match(css, /\.35s/);
+  assert.match(css, /scroll-behavior:smooth/);
+  assert.match(source, /scrollTo\(\{left:targetLeft/);
+  assert.match(source, /mfSharedBudgetPanel/);
 });

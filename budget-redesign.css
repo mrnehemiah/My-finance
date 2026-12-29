@@ -1,6 +1,6 @@
-/* My Finance Budget — fresh navy / teal redesign. Scoped to Budget only. */
-:root{color-scheme:light;--bg:#f3f6f8;--panel:#fff;--ink:#14243a;--muted:#68788a;--purple:#087f8c;--pink:#0d9488;--line:#e2e9ed;--soft-purple:#e7f3f3;--soft-pink:#e8f5f2;--shadow:0 10px 28px rgba(20,36,58,.055)}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#101b29;--panel:#182638;--ink:#edf4f7;--muted:#a4b4c1;--purple:#56c6c0;--pink:#66d1bd;--line:#304254;--soft-purple:#203c48;--soft-pink:#203d3b;--shadow:0 12px 28px rgba(0,0,0,.2)}
+/* My Finance Budget — premium white / teal workspace. Scoped to Budget only. */
+:root{color-scheme:light;--bg:#F2F5F5;--panel:#fff;--ink:#233746;--muted:#6B7C85;--purple:#0D9488;--pink:#0D9488;--line:#E1E9E8;--soft-purple:#E7F3F1;--soft-pink:#E8F5F2;--shadow:0 10px 28px rgba(35,55,70,.055)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#13212A;--panel:#1B2D37;--ink:#EDF5F5;--muted:#A7B8BD;--purple:#55C8BC;--pink:#55C8BC;--line:#304750;--soft-purple:#203F45;--soft-pink:#203D3D;--shadow:0 12px 28px rgba(0,0,0,.2)}
 body{background:var(--bg);color:var(--ink)}
 .budget-shell{max-width:1320px;padding:26px clamp(16px,3.2vw,42px) 64px}
 .budget-topbar{padding:0 0 18px;margin-bottom:22px;border-bottom:1px solid var(--line)}
@@ -156,3 +156,69 @@ body #budgets .b2-page-heading p{margin:0;color:var(--muted);font-size:12px;line
 body #budgets .b2-page-heading .b2-btn{flex:0 0 auto;min-height:40px}
 body #budgets .b2-topnav a[aria-current="page"]{background:var(--soft-purple);border-color:var(--line);color:var(--purple)}
 @media(max-width:560px){body #budgets .b2-page-heading{align-items:flex-start;flex-direction:column}body #budgets .b2-page-heading .b2-btn{width:100%}}
+
+/* Premium horizontal Budget navigation: compact glossy multi-color icons. */
+body #budgets .b2-head{gap:13px;padding-bottom:16px}
+body #budgets .b2-head h2{font-family:Inter,system-ui,sans-serif;color:#233746;font-weight:750;letter-spacing:-1px}
+body #budgets .b2-kicker{color:#0D9488}
+body #budgets .b2-topnav{
+ display:flex;flex-wrap:nowrap;align-items:stretch;gap:12px;max-width:100%;
+ margin:2px 0 0;padding:8px 2px 10px;overflow-x:auto;overflow-y:hidden;
+ scrollbar-width:thin;scrollbar-color:#0D9488 transparent;
+ -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+ scroll-behavior:smooth;touch-action:pan-x;white-space:nowrap;
+}
+body #budgets .b2-topnav a{
+ position:relative;display:flex;flex:0 0 72px;min-width:72px;min-height:70px;
+ flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;
+ padding:5px 3px 10px;border:0;border-radius:10px;background:transparent;
+ color:#71818A;text-decoration:none;font-size:10px;font-weight:650;white-space:normal;
+ scroll-snap-align:center;transition:color .2s ease,transform .2s ease;
+}
+body #budgets .b2-tab-icon{
+ position:relative;display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;
+ border-radius:10px;color:#fff;
+ background:linear-gradient(145deg,var(--tone),var(--tone-dark));
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.58),inset 0 -2px 3px rgba(0,0,0,.14),0 3px 7px color-mix(in srgb,var(--tone) 30%,transparent);
+ transform:translateY(0);transition:transform .25s ease,filter .25s ease,box-shadow .25s ease;
+}
+body #budgets .b2-tab-icon:after{
+ content:"";position:absolute;inset:2px 3px auto;height:38%;border-radius:7px 7px 50% 50%;
+ background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0));pointer-events:none;
+}
+body #budgets .b2-tab-icon svg{position:relative;z-index:1;width:17px;height:17px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+body #budgets .b2-tab-label{display:block;max-width:100%;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+body #budgets .b2-topnav a:hover{color:#233746}
+body #budgets .b2-topnav a:hover .b2-tab-icon{transform:translateY(-2px);filter:saturate(1.12)}
+body #budgets .b2-topnav a.active{background:transparent;border:0;color:#0D9488}
+body #budgets .b2-topnav a.active .b2-tab-icon{transform:translateY(-2px);box-shadow:inset 0 1px 1px rgba(255,255,255,.72),inset 0 -2px 3px rgba(0,0,0,.14),0 5px 11px color-mix(in srgb,var(--tone) 42%,transparent);filter:saturate(1.15)}
+body #budgets .b2-topnav a.active:after{
+ content:"";position:absolute;left:20%;right:20%;bottom:2px;height:3px;border-radius:99px;background:#0D9488;
+}
+body #budgets .b2-topnav a:focus-visible{outline:2px solid #0D9488;outline-offset:2px}
+body #budgets .b2-hero{background:linear-gradient(120deg,#0D9488 0%,#147F7A 58%,#235F69 100%);border-color:#0D9488;box-shadow:0 14px 30px rgba(13,148,136,.14)}
+body #budgets .b2-hero .b2-track span{background:#B8F1E6}
+body #budgets .b2-stat{box-shadow:0 8px 22px rgba(35,55,70,.045)}
+body #budgets .b2-stat:nth-child(1) strong,body #budgets .b2-stat:nth-child(2) strong{color:#0D9488!important}
+body #budgets .b2-btn,body #mfSharedBudgetPanel .sbud-btn{background:#0D9488;color:#fff}
+body #budgets .b2-btn.secondary,body #mfSharedBudgetPanel .sbud-btn.secondary{background:#fff;color:#233746;border:1px solid #E1E9E8}
+body #budgets .b2-page-heading h3{color:#233746}
+body #budgets .b2-page-enter{animation:b2PremiumSlideIn .35s cubic-bezier(.22,.75,.25,1) both}
+@keyframes b2PremiumSlideIn{from{opacity:.55;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
+body #budgets .b2-page-heading.is-active{animation:b2PremiumSlideIn .35s cubic-bezier(.22,.75,.25,1) both}
+@media(max-width:700px){
+ body #budgets .b2-topnav{gap:8px;padding:7px 2px 10px}
+ body #budgets .b2-topnav a{flex-basis:68px;min-width:68px;min-height:68px;font-size:9px}
+ body #budgets .b2-tab-icon{width:29px;height:29px;flex-basis:29px}
+ body #budgets .b2-tab-icon svg{width:16px;height:16px}
+}
+@media(min-width:1000px){
+ body #budgets .b2-topnav{gap:16px}
+ body #budgets .b2-topnav a{flex-basis:76px;min-width:76px}
+}
+@media(prefers-reduced-motion:reduce){
+ body #budgets .b2-topnav,body #budgets .b2-topnav a,body #budgets .b2-tab-icon{scroll-behavior:auto!important;transition:none!important}
+ body #budgets .b2-page-enter,body #budgets .b2-page-heading.is-active{animation:none!important}
+}
+
+body #budgets .b2-topnav a.active[aria-current="page"]{background:transparent;border:0;color:#0D9488}
