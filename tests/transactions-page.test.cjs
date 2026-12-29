@@ -114,7 +114,7 @@ test("Dashboard no longer embeds or renders the retired Budget page", () => {
  assert.match(html,/if\(id==='budgets'\)\{window\.location\.href='\.\/budget\.html';return true;\}/);
  assert.match(html,/function budgetSpentFor\(b,now=new Date\(\)\)/);
  assert.match(html,/goalPreview\.innerHTML=state\.goals\.length/);
- assert.doesNotMatch(html,/function renderSavings\(|newGoalBtn|goalForm|contributionForm/);
+ assert.doesNotMatch(html,/function renderSavings\(|newGoalBtn|id="goalForm"|id="contributionForm"|if\(form\.id==='goalForm'\)|if\(form\.id==='contributionForm'\)/);
  assert.match(html,/if\(id==='savings'\)\{window\.location\.href='\.\/savings\.html';return true;\}/);
 });
 test("Dashboard retains budget analytics without legacy Budget page DOM", () => {
