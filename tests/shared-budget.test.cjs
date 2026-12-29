@@ -79,3 +79,8 @@ test("Shared Budget usage totals are calculated inside the current configured pe
   assert.match(periodSql, /GRANT EXECUTE ON FUNCTION public\.mf_shared_budget_list\(\) TO authenticated/);
   assert.doesNotMatch(periodSql, /\b(DROP|TRUNCATE)\s+(TABLE|public\.my_finance_user_data)\b/i);
 });
+
+test("Shared Budget expense defaults use the local calendar date rather than UTC", () => {
+  assert.match(ui, /const dateToday = \(\) => \{ const now = new Date\(\); return \[now\.getFullYear\(\),String\(now\.getMonth\(\)\+1\)\.padStart\(2,"0"\),String\(now\.getDate\(\)\)\.padStart\(2,"0"\)\]\.join\("-"\); \};/);
+  assert.doesNotMatch(ui, /dateToday\s*=\s*\(\)\s*=>\s*new Date\(\)\.toISOString\(\)/);
+});
