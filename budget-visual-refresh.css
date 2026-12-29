@@ -104,3 +104,18 @@ body #budgets button:focus-visible,body #budgets a:focus-visible,body #budgets i
  body #budgets .bov-section>summary{padding:13px}
 }
 @media(prefers-reduced-motion:reduce){body #budgets *,body #budgets *:before,body #budgets *:after{transition:none!important;animation:none!important}}
+
+/* Keep every Budget visual aligned with the original My Finance teal identity. */
+body #budgets .b2-forecast-legend i{background:#0D9488}
+body #budgets .b2-forecast-legend i.is-projection{background:#42B9A7}
+body #budgets .b2-forecast-chart .b2-chart-fill{fill:#0D9488}
+body #budgets .b2-forecast-chart .b2-chart-point{fill:#0D9488}
+body #budgets .b2-forecast-chart .b2-chart-actual{stroke:#0D9488}
+body #budgets .b2-forecast-chart .b2-chart-projection{stroke:#42B9A7}
+body #budgets .b2-forecast-insight{background:#E8F5F2;color:#176B58}
+body #budgets .b2-forecast-insight.is-warning{background:#FFF4E8;color:#99551C}
+:root[data-theme="dark"] body #budgets .b2-forecast-insight{background:#183C37;color:#A8E8DC}
+:root[data-theme="dark"] body #budgets .b2-forecast-insight.is-warning{background:#47311F;color:#FFD2A0}
+body #budgets .b2-category-values>span:last-child strong{color:#0D9488}
+body #budgets .b2-suite-chart-row i,body #budgets .bov-track i{background:linear-gradient(90deg,#0D9488,#42B9A7)}
+body #budgets button:focus-visible,body #budgets a:focus-visible,body #budgets input:focus-visible,body #budgets select:focus-visible,body #budgets textarea:focus-visible{outline-color:#53BDB2}
