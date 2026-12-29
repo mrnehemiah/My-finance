@@ -62,8 +62,30 @@ const workerPath = resolve(root, "notification-sw.js");
 if (existsSync(workerPath)) {
   new vm.Script(readFileSync(workerPath, "utf8"), { filename: "notification-sw.js" });
 }
-for (const id of ["newGoalBtn", "goalForm", "contributionForm", "plannedForm"]) {
-  if (!html.includes('id="' + id + '"')) throw new Error("Required workflow control is missing: " + id);
+const savingsHtmlPath = resolve(root, "savings.html");
+const savingsScriptPath = resolve(root, "savings-page.js");
+if (!existsSync(savingsHtmlPath) || !existsSync(savingsScriptPath)) {
+  throw new Error("Standalone Savings page or its runtime is missing.");
+}
+const savingsHtml = readFileSync(savingsHtmlPath, "utf8");
+const savingsScript = readFileSync(savingsScriptPath, "utf8");
+if (!savingsHtml.includes('src="./savings-page.js"')) throw new Error("Savings page runtime is not linked.");
+if (!savingsHtml.includes('id="goalForm"') || !savingsHtml.includes('id="contributionForm"')) {
+  throw new Error("Savings goal and contribution forms must remain on savings.html.");
+}
+if (!savingsScript.includes('from "./workspace-runtime.mjs"') || !savingsScript.includes("api.save()")) {
+  throw new Error("Savings page must use the shared authenticated workspace and save lifecycle.");
+}
+const moduleCheck = spawnSync(process.execPath, ["--check", "--input-type=module"], {
+  input: savingsScript,
+  encoding: "utf8",
+});
+if (moduleCheck.status !== 0) throw new Error("Standalone Savings runtime failed syntax check:\n" + moduleCheck.stderr);
+if (html.includes('id="savings"') || html.includes('id="goalForm"') || html.includes('id="contributionForm"')) {
+  throw new Error("Legacy Savings UI must not remain inside the Dashboard.");
+}
+for (const id of ["plannedForm"]) {
+  if (!html.includes('id="' + id + '"')) throw new Error("Required Dashboard workflow control is missing: " + id);
 }
 
 console.log("Source validation passed: " + classicCount + " inline classic scripts, " + moduleCount + " inline modules, " + scriptSources.length + " external script references.");
