@@ -6,6 +6,7 @@ const path = require("node:path");
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const page = fs.readFileSync(path.join(root, "planned.html"), "utf8");
+const pageScript = fs.readFileSync(path.join(root, "planned-page.js"), "utf8");
 const runtime = fs.readFileSync(path.join(root, "planned-purchase-runtime.js"), "utf8");
 
 test("linking an existing savings goal preserves its own target and deadline", () => {
@@ -23,7 +24,7 @@ test("deleting a planned purchase writes the canonical payments tombstone", () =
 test("Planned Purchases is a standalone page using the shared workspace", () => {
   assert.match(page, /src="\.\/planned-page\.js"/);
   assert.match(page, /id="plannedForm"/);
-  assert.match(runtime, /from\s+["']\.\/workspace-runtime\.mjs["']/);
+  assert.match(pageScript, /from "\.\/workspace-runtime\.mjs"/);
   assert.doesNotMatch(html, /id="planned"|id="plannedForm"|mfIntegratedPlannedPurchaseRuntime|mfReliableSavingsPurchaseSave/);
   assert.match(html, /if\(id==='planned'\)\{window\.location\.href='\.\/planned\.html';return true;\}/);
 });
@@ -32,5 +33,5 @@ test("marking a purchase records an external expense and updates linked savings 
   assert.match(runtime, /linkedPlannedPurchaseId:p\.id/);
   assert.match(runtime, /kind:'purchase'/);
   assert.match(runtime, /g\.current=Math\.max\(0,available-funded\)/);
-  assert.match(runtime, /does not send or move money/i);
+  assert.match(page, /never sends or transfers money/i);
 });
