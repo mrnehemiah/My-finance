@@ -64,7 +64,7 @@ jobs:
           git commit -m "Temporary MCP deployment bundle handoff"
           git push
       - name: Verify live production MCP health and authentication guard
-        if: github.event_name == 'push' && github.ref == 'refs/heads/fix/mfmcp-bundle-export'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/fix/mfmcp-browser-deploy'
         run: |
           BASE="https://br-old-block-boxqidvy-mfmcp.compute.c-11.us-east-2.aws.neon.tech"
           for attempt in $(seq 1 12); do
