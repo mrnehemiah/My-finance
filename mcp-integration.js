@@ -6,9 +6,18 @@ async function loadSdk() {
     import("https://esm.sh/@modelcontextprotocol/sdk@1.30.0/client/streamableHttp.js"),
     import("https://esm.sh/@modelcontextprotocol/sdk@1.30.0/client/auth.js")
   ]);
-  Client = clientModule.Client;
-  StreamableHTTPClientTransport = transportModule.StreamableHTTPClientTransport;
-  UnauthorizedError = authModule.UnauthorizedError;
+  // CDN ESM wrappers can expose named exports either directly or under default.
+  // Resolve only constructable exports so "Client is not a constructor" is caught here.
+  const pickConstructor = (...values) => values.find((value) => typeof value === "function");
+  Client = pickConstructor(clientModule.Client, clientModule.default?.Client, clientModule.default);
+  StreamableHTTPClientTransport = pickConstructor(
+    transportModule.StreamableHTTPClientTransport,
+    transportModule.default?.StreamableHTTPClientTransport,
+    transportModule.default
+  );
+  UnauthorizedError = authModule.UnauthorizedError || authModule.default?.UnauthorizedError;
+  if (!Client) throw new Error("MCP SDK browser module did not expose a usable Client constructor.");
+  if (!StreamableHTTPClientTransport) throw new Error("MCP SDK browser module did not expose a usable Streamable HTTP transport constructor.");
 }
 
 const MCP_URL = "https://br-old-block-boxqidvy-mfmcp.compute.c-11.us-east-2.aws.neon.tech/mcp";
