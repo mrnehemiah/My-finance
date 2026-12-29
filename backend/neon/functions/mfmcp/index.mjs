@@ -42,17 +42,28 @@ function createServer(userId) {
   server.registerTool("get_finance_overview", {
     title: "Get My Finance overview",
     description: "Read the signed-in user's My Finance data overview: currency, record counts, and last saved time. This tool never changes data.",
-    inputSchema: {},
+    inputSchema: {
+      month: z.string().regex(/^\\d{4}-\\d{2}$/).optional().describe("Calendar month in YYYY-MM format for the current-month summary."),
+    },
     annotations: { readOnlyHint: true },
-  }, async () => {
+  }, async ({ month }) => {
     const row = await loadUserData(userId);
     const data = row.data && typeof row.data === "object" && !Array.isArray(row.data) ? row.data : {};
     const count = (key) => Array.isArray(data[key]) ? data[key].length : 0;
+    const transactions = Array.isArray(data.transactions) ? data.transactions : [];
+    const selectedMonth = month || new Date().toISOString().slice(0, 7);
+    const total = (records, type) => records.filter((item) => item && item.type === type).reduce((sum, item) => sum + (Number.isFinite(Number(item.amount)) ? Number(item.amount) : 0), 0);
+    const currentMonth = transactions.filter((item) => String(item?.date || "").slice(0, 7) === selectedMonth);
     const result = {
       currency: typeof data.currency === "string" ? data.currency : null,
       transaction_count: count("transactions"),
       budget_count: count("budgets"),
       savings_goal_count: count("goals"),
+      all_time_income: total(transactions, "income"),
+      all_time_expenses: total(transactions, "expense"),
+      current_month: selectedMonth,
+      current_month_income: total(currentMonth, "income"),
+      current_month_expenses: total(currentMonth, "expense"),
       last_updated_at: row.updated_at,
       available_sections: ["transactions", "budgets", "goals", "currency"].filter((key) => Object.hasOwn(data, key)),
     };
