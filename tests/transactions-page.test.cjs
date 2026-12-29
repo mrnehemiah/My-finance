@@ -226,3 +226,16 @@ test("About, Help and Developer Profile are standalone pages", () => {
  assert.match(aboutRuntime,/data-open-page/);
  assert.match(profileRuntime,/developerProfileBack/);
 });
+test("Settings is a standalone shared-workspace page and data reset stays disabled", () => {
+ const dashboard=fs.readFileSync(path.join(root,"index.html"),"utf8");
+ const page=fs.readFileSync(path.join(root,"settings.html"),"utf8");
+ const runtime=fs.readFileSync(path.join(root,"settings-page.js"),"utf8");
+ assert.doesNotMatch(dashboard,/id="settings"|saveSettings\.onclick|clearData\.onclick/);
+ assert.match(dashboard,/window\.location\.href='\.\/settings\.html'/);
+ assert.match(page,/id="currency"/);
+ assert.match(page,/id="language"/);
+ assert.match(page,/id="themeMode"/);
+ assert.match(page,/id="clearData" type="button" disabled/);
+ assert.match(runtime,/from "\.\/workspace-runtime\.mjs"/);
+ assert.match(runtime,/api\.save\(\)/);
+});

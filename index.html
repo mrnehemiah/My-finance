@@ -1118,7 +1118,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     </div>
   </section>
 
-  <section class="page" id="settings"><div class="panel"><h2>Settings</h2><p class="muted">Personalise your workspace.</p><div class="form-grid"><div class="field"><label>Currency</label><select id="currency"><option value="TZS">Tanzanian Shilling (TZS)</option><option value="USD">US Dollar (USD)</option><option value="KES">Kenyan Shilling (KES)</option></select></div><div class="field"><label>Language</label><select id="language"><option>English</option><option>Kiswahili</option></select></div></div><div class="form-actions"><button class="btn" id="saveSettings">Save settings</button></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><div class="field" style="max-width:320px;margin:18px 0"><label for="themeMode">Appearance</label><select id="themeMode"><option value="adaptive">Adaptive (system)</option><option value="light">Light</option><option value="dark">Dark</option></select></div><button class="btn secondary" id="clearData">Clear all local data</button></div></section>
+  
   
 
 </main></div>
@@ -1346,6 +1346,7 @@ function showPage(id){
  if(id==='about'){window.location.href='./about.html';return true;}
  if(id==='developer-profile'){window.location.href='./developer-profile.html';return true;}
  if(id==='help'){window.location.href='./help.html';return true;}
+ if(id==='settings'){window.location.href='./settings.html';return true;}
  const target=document.getElementById(id);
  if(!target||!target.classList.contains('page'))return false;
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p===target));
@@ -1423,12 +1424,10 @@ document.addEventListener('click',event=>{
  if(!window.showPage?.(page))console.warn('My Finance page not found:',page);
 },true);
 document.querySelectorAll('[data-open-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.openPage)));quickAdd.onclick=()=>showPage('transactions');
-document.getElementById('moreAppearance').addEventListener('click',()=>{showPage('settings');themeMode.focus()});document.getElementById('moreExport').addEventListener('click',()=>exportBtn.click());document.getElementById('moreSignOut').addEventListener('click',()=>signOutBtn.click());
+document.getElementById('moreAppearance').addEventListener('click',()=>{window.location.href='./settings.html'});document.getElementById('moreExport').addEventListener('click',()=>exportBtn.click());document.getElementById('moreSignOut').addEventListener('click',()=>signOutBtn.click());
 
 
-saveSettings.onclick=()=>{state.currency=currency.value;state.language=language.value;window.myFinanceApplyLanguage?.(state.language);state.theme=themeMode.value;applyTheme();save();alert('Settings saved')};currency.value=state.currency;language.value=state.language;themeMode.value=state.theme;
-themeToggle.onclick=()=>{state.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';themeMode.value=state.theme;applyTheme();save();};
-clearData.onclick=()=>{if(confirm('Delete all My Finance data saved in this browser? This cannot be undone.')){state={transactions:[],budgets:[],goals:[],debts:[],payments:[],currency:'TZS',language:'English',theme:'adaptive'};applyTheme();save()}};
+themeToggle.onclick=()=>{state.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';applyTheme();save();};
 exportBtn.onclick=()=>{let rows=[['type','amount','currency','category','date','description'],...state.transactions.map(t=>[t.type,t.amount,state.currency,t.category,t.date,t.note])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='my-finance-transactions.csv';a.click();URL.revokeObjectURL(a.href)};
 
 render();

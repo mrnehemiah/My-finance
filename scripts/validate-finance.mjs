@@ -245,4 +245,14 @@ for(const id of ["about","developer-profile","help"]){
  if(html.includes('id="'+id+'"')||!html.includes("window.location.href='./"+id+".html'"))throw new Error("Dashboard still owns or does not route "+id+".");
 }
 if(html.includes("mfAboutPageRuntime")||html.includes("mfDeveloperProfileRuntime")||html.includes("mfAboutPageStyles")||html.includes("mfDeveloperProfileStyles"))throw new Error("About/Profile runtime or styles must not remain in Dashboard.");
+const settingsHtmlPath=resolve(root,"settings.html");
+const settingsScriptPath=resolve(root,"settings-page.js");
+if(!existsSync(settingsHtmlPath)||!existsSync(settingsScriptPath))throw new Error("Standalone Settings page or runtime is missing.");
+const settingsHtml=readFileSync(settingsHtmlPath,"utf8"),settingsScript=readFileSync(settingsScriptPath,"utf8");
+if(!settingsHtml.includes('src="./settings-page.js"')||!settingsHtml.includes('id="currency"')||!settingsHtml.includes('id="language"')||!settingsHtml.includes('id="themeMode"'))throw new Error("Settings page is missing a preference control.");
+if(!settingsHtml.includes('id="clearData" type="button" disabled'))throw new Error("Destructive data reset must remain disabled during data-preserving rebuild.");
+if(!settingsScript.includes('from "./workspace-runtime.mjs"')||!settingsScript.includes("api.save()"))throw new Error("Settings must use the shared authenticated workspace.");
+const settingsModuleCheck=spawnSync(process.execPath,["--check","--input-type=module"],{input:settingsScript,encoding:"utf8"});
+if(settingsModuleCheck.status!==0)throw new Error("Settings page module failed syntax check:\\n"+settingsModuleCheck.stderr);
+if(html.includes('id="settings"')||html.includes("saveSettings.onclick")||html.includes("clearData.onclick")||!html.includes("window.location.href='./settings.html'"))throw new Error("Legacy Settings UI or handlers remain in Dashboard.");
 console.log("Source validation passed: " + classicCount + " inline classic scripts, " + moduleCount + " inline modules, " + scriptSources.length + " external script references.");
