@@ -126,3 +126,18 @@ body #budgets button:disabled{opacity:.55;cursor:not-allowed}
  body #mfSharedBudgetPanel{padding:15px}
 }
 @media(prefers-reduced-motion:reduce){body #budgets *,body #mfSharedBudgetPanel *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Category progress: clear spending, allocation and remaining values. */
+body #budgets .b2-category-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0 12px}
+body #budgets .b2-category-values>span{display:grid;gap:4px;min-width:0}
+body #budgets .b2-category-values small{font-size:10px;color:var(--muted);font-weight:650}
+body #budgets .b2-category-values strong{font-size:13px;color:var(--ink);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+body #budgets .b2-category-values>span:last-child strong{color:#087f8c}
+body #budgets .b2-progress-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 7px;font-size:10px;color:var(--muted)}
+body #budgets .b2-progress-meta strong{font-size:11px;color:var(--ink);font-variant-numeric:tabular-nums}
+body #budgets .b2-bar{height:9px;background:#e8eff1;border-radius:99px}
+body #budgets .b2-bar span{background:linear-gradient(90deg,#087f8c,#55c6b2);transition:width .25s ease}
+body #budgets .b2-bar span.warn{background:linear-gradient(90deg,#d69a36,#e6b65d)}
+body #budgets .b2-bar span.over{background:linear-gradient(90deg,#d35b63,#b83252)}
+@media(max-width:520px){body #budgets .b2-category-values{gap:6px}body #budgets .b2-category-values strong{font-size:11px}body #budgets .b2-category-values small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){body #budgets .b2-bar span{transition:none}}
