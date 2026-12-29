@@ -191,7 +191,7 @@ style.textContent += "#budgets .b2-template-grid{display:grid;grid-template-colu
  function renderCalendar(){
  const year=calendarMonth.getFullYear(),month=calendarMonth.getMonth(),first=new Date(year,month,1),days=new Date(year,month+1,0).getDate(),offset=(first.getDay()+6)%7;
  const monthKey=year+"-"+String(month+1).padStart(2,"0"),monthStart=monthKey+"-01",monthEnd=dayKey(new Date(year,month+1,0));
- const expenses=txs().filter(t=>t&&t.type==="expense"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(t.date||""))&&t.date>=monthStart&&t.date<=monthEnd);
+ const expenses=txs().filter(t=>t&&t.type==="expense"&&/^\d{4}-\d{2}-\d{2}$/.test(String(t.date||""))&&t.date>=monthStart&&t.date<=monthEnd);
  const daily=new Map();expenses.forEach(t=>daily.set(t.date,(daily.get(t.date)||0)+Math.max(0,Number(t.amount)||0)));
  const total=expenses.reduce((n,t)=>n+Math.max(0,Number(t.amount)||0),0);
  $("b2CalMonth").value=monthKey;
@@ -227,7 +227,7 @@ function render(){
  }
  $("b2CalPrev").addEventListener("click",()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);selectedCalendarDay=dayKey(calendarMonth);renderCalendar();});
  $("b2CalNext").addEventListener("click",()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);selectedCalendarDay=dayKey(calendarMonth);renderCalendar();});
- $("b2CalMonth").addEventListener("change",e=>{if(!/^\\d{4}-\\d{2}$/.test(e.target.value))return;const [y,m]=e.target.value.split("-").map(Number);calendarMonth=new Date(y,m-1,1);selectedCalendarDay=dayKey(calendarMonth);renderCalendar();});
+ $("b2CalMonth").addEventListener("change",e=>{if(!/^\d{4}-\d{2}$/.test(e.target.value))return;const [y,m]=e.target.value.split("-").map(Number);calendarMonth=new Date(y,m-1,1);selectedCalendarDay=dayKey(calendarMonth);renderCalendar();});
  $("b2CalGrid").addEventListener("click",e=>{const btn=e.target.closest("[data-b2-cal-day]");if(!btn)return;selectedCalendarDay=btn.dataset.b2CalDay;renderCalendar();});
  $("b2Period").addEventListener("change",e=>{selected=e.target.value;reset();render();});$("b2FormPeriod").addEventListener("change",e=>{selected=e.target.value;$("b2Period").value=selected;render();});$("b2New").addEventListener("click",()=>{formPanel.hidden=false;reset();$("b2Name").focus();});$("b2AddOpen").addEventListener("click",()=>{formPanel.hidden=false;reset();formPanel.scrollIntoView({behavior:"smooth",block:"start"});$("b2Name").focus();});
  $("b2TemplateGrid").addEventListener("click",e=>{
