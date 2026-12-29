@@ -124,7 +124,7 @@ function parseToolResult(result) {
 async function loadMcpContext() {
   if (!mcpClient || !isConnected) throw new Error("Connect My Finance secure data first.");
   const [overviewResult, transactionsResult, budgetsResult, goalsResult] = await Promise.all([
-    mcpClient.callTool({ name: "get_finance_overview", arguments: {} }),
+    mcpClient.callTool({ name: "get_finance_overview", arguments: { month: new Date().getFullYear() + "-" + String(new Date().getMonth() + 1).padStart(2, "0") } }),
     mcpClient.callTool({ name: "list_transactions", arguments: { limit: 100 } }),
     mcpClient.callTool({ name: "list_budgets", arguments: { limit: 100 } }),
     mcpClient.callTool({ name: "list_savings_goals", arguments: { limit: 100 } })
@@ -141,10 +141,10 @@ async function loadMcpContext() {
   const amount = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
   const current = transactions.filter((item) => String(item.date || "").slice(0, 7) === month);
   const sum = (rows, type) => rows.filter((item) => item.type === type).reduce((total, item) => total + amount(item.amount), 0);
-  const income = sum(current, "income");
-  const expenses = sum(current, "expense");
-  const allIncome = sum(transactions, "income");
-  const allExpenses = sum(transactions, "expense");
+  const income = Number.isFinite(Number(overview.current_month_income)) ? Number(overview.current_month_income) : sum(current, "income");
+  const expenses = Number.isFinite(Number(overview.current_month_expenses)) ? Number(overview.current_month_expenses) : sum(current, "expense");
+  const allIncome = Number.isFinite(Number(overview.all_time_income)) ? Number(overview.all_time_income) : sum(transactions, "income");
+  const allExpenses = Number.isFinite(Number(overview.all_time_expenses)) ? Number(overview.all_time_expenses) : sum(transactions, "expense");
   const monthMap = new Map();
   transactions.forEach((item) => {
     const key = String(item.date || "").slice(0, 7);
@@ -185,7 +185,7 @@ async function loadMcpContext() {
       const key = String(item.category || "Other");
       acc[key] = (acc[key] || 0) + amount(item.amount);
       return acc;
-    }, {})).map(([category, value]) => ({ category, amount: value })).sort((a, b) => b.amount - a.amount),
+    }, {})).map(([category, value]) => ({ name: category, amount: value })).sort((a, b) => b.amount - a.amount),
     dataSections: ["MCP secure records", "Transactions (up to 100 returned)", "Budgets", "Savings goals"],
     generatedAt: new Date().toISOString()
   };
@@ -285,6 +285,10 @@ function installUi() {
   });
   if (provider.tokens()?.access_token) status("Previously connected · tap to verify", false);
   else status("Secure data not connected", false);
+  if (new URLSearchParams(location.search).get("mcp") === "connected") {
+    window.showPage?.("finance-assistant");
+    history.replaceState(null, "", location.pathname);
+  }
 }
 
 document.addEventListener("submit", (event) => {
