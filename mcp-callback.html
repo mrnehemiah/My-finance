@@ -51,7 +51,8 @@ try{
   if(params.get("error"))throw new Error("Authorization was not completed. Return to My Finance and try again.");
   if(!params.get("code")||!params.get("state")||params.get("state")!==read().state)throw new Error("Authorization response could not be verified. Please reconnect.");
   const transport=new StreamableHTTPClientTransport(new URL(MCP_URL),{authProvider:provider});
-  await transport.finishAuth(params);
+  // The SDK expects the authorization-code string, not the URLSearchParams object.
+  await transport.finishAuth(params.get("code"));
   const client=new Client({name:"my-finance-app",version:"1.0.0"});
   await client.connect(new StreamableHTTPClientTransport(new URL(MCP_URL),{authProvider:provider}));
   const result=await client.listTools();
