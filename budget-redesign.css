@@ -220,3 +220,5 @@ body #budgets .b2-page-heading.is-active{animation:b2PremiumSlideIn .35s cubic-b
  body #budgets .b2-topnav,body #budgets .b2-topnav a,body #budgets .b2-tab-icon{scroll-behavior:auto!important;transition:none!important}
  body #budgets .b2-page-enter,body #budgets .b2-page-heading.is-active{animation:none!important}
 }
+
+body #budgets .b2-topnav a.active[aria-current="page"]{background:transparent;border:0;color:#0D9488}
