@@ -1,6 +1,15 @@
-import { Client } from "https://esm.sh/@modelcontextprotocol/sdk@1.30.0/client/index.js";
-import { StreamableHTTPClientTransport } from "https://esm.sh/@modelcontextprotocol/sdk@1.30.0/client/streamableHttp.js";
-import { UnauthorizedError } from "https://esm.sh/@modelcontextprotocol/sdk@1.30.0/client/auth.js";
+let Client, StreamableHTTPClientTransport, UnauthorizedError;
+async function loadSdk() {
+  if (Client && StreamableHTTPClientTransport) return;
+  const [clientModule, transportModule, authModule] = await Promise.all([
+    import("https://esm.sh/@modelcontextprotocol/sdk@1.30.0/client/index.js"),
+    import("https://esm.sh/@modelcontextprotocol/sdk@1.30.0/client/streamableHttp.js"),
+    import("https://esm.sh/@modelcontextprotocol/sdk@1.30.0/client/auth.js")
+  ]);
+  Client = clientModule.Client;
+  StreamableHTTPClientTransport = transportModule.StreamableHTTPClientTransport;
+  UnauthorizedError = authModule.UnauthorizedError;
+}
 
 const MCP_URL = "https://br-old-block-boxqidvy-mfmcp.compute.c-11.us-east-2.aws.neon.tech/mcp";
 const CLIENT_METADATA_URL = "https://mrnehemiah.github.io/My-finance/mcp-client.json";
