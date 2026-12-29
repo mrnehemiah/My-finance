@@ -1,0 +1,1 @@
+(()=>{const b=document.getElementById('helpContactBtn');b?.addEventListener('click',()=>location.href='./about.html#about-support');})();

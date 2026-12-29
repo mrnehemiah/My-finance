@@ -221,4 +221,28 @@ if (html.includes('id="categories"') || html.includes('id="categoryForm"') || ht
 if (!html.includes("window.location.href='./categories.html'")) {
   throw new Error("More / Dashboard Categories navigation is not routed to categories.html.");
 }
+const staticPageFiles = [
+ ["about.html", "about-page.js"],
+ ["developer-profile.html", "developer-profile-page.js"],
+ ["help.html", "help-page.js"],
+];
+for (const [pageName, scriptName] of staticPageFiles) {
+ const pagePath=resolve(root,pageName),scriptPath=resolve(root,scriptName);
+ if(!existsSync(pagePath)||!existsSync(scriptPath))throw new Error("Standalone page or runtime is missing: "+pageName);
+ const pageSource=readFileSync(pagePath,"utf8"),scriptSource=readFileSync(scriptPath,"utf8");
+ if(!pageSource.includes('src="./'+scriptName+'"'))throw new Error(pageName+" does not load its page runtime.");
+ try { new vm.Script(scriptSource,{filename:scriptName}); }
+ catch(error){ throw new Error(scriptName+" failed syntax check: "+error.message); }
+}
+if(!existsSync(resolve(root,"about-profile.css")))throw new Error("About/Profile stylesheet is missing.");
+const aboutHtml=readFileSync(resolve(root,"about.html"),"utf8");
+const profileHtml=readFileSync(resolve(root,"developer-profile.html"),"utf8");
+const helpHtml=readFileSync(resolve(root,"help.html"),"utf8");
+if(!aboutHtml.includes('href="./about-profile.css"')||!aboutHtml.includes('id="about"'))throw new Error("About page content or stylesheet is missing.");
+if(!profileHtml.includes('href="./about-profile.css"')||!profileHtml.includes('id="developer-profile"'))throw new Error("Developer Profile content or stylesheet is missing.");
+if(!helpHtml.includes('id="help"')||!helpHtml.includes('id="helpContactBtn"'))throw new Error("Help page support content is missing.");
+for(const id of ["about","developer-profile","help"]){
+ if(html.includes('id="'+id+'"')||!html.includes("window.location.href='./"+id+".html'"))throw new Error("Dashboard still owns or does not route "+id+".");
+}
+if(html.includes("mfAboutPageRuntime")||html.includes("mfDeveloperProfileRuntime")||html.includes("mfAboutPageStyles")||html.includes("mfDeveloperProfileStyles"))throw new Error("About/Profile runtime or styles must not remain in Dashboard.");
 console.log("Source validation passed: " + classicCount + " inline classic scripts, " + moduleCount + " inline modules, " + scriptSources.length + " external script references.");

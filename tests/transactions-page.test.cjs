@@ -207,3 +207,22 @@ test("Categories is a standalone page using the shared workspace", () => {
  assert.match(runtime,/state\(\)\.payments\.forEach/);
  assert.match(runtime,/api\.markDeleted\("categories"/);
 });
+test("About, Help and Developer Profile are standalone pages", () => {
+ const dashboard=fs.readFileSync(path.join(root,"index.html"),"utf8");
+ const about=fs.readFileSync(path.join(root,"about.html"),"utf8");
+ const profile=fs.readFileSync(path.join(root,"developer-profile.html"),"utf8");
+ const help=fs.readFileSync(path.join(root,"help.html"),"utf8");
+ const aboutRuntime=fs.readFileSync(path.join(root,"about-page.js"),"utf8");
+ const profileRuntime=fs.readFileSync(path.join(root,"developer-profile-page.js"),"utf8");
+ assert.doesNotMatch(dashboard,/id="about"|id="help"|id="developer-profile"/);
+ assert.match(dashboard,/window\.location\.href='\.\/about\.html'/);
+ assert.match(dashboard,/window\.location\.href='\.\/help\.html'/);
+ assert.match(dashboard,/window\.location\.href='\.\/developer-profile\.html'/);
+ assert.match(about,/href="\.\/about-profile\.css"/);
+ assert.match(about,/data-about-language/);
+ assert.match(profile,/src="assets\/mr-nehemiah-profile\.webp"/);
+ assert.match(profile,/data-profile-language/);
+ assert.match(help,/id="helpContactBtn"/);
+ assert.match(aboutRuntime,/data-open-page/);
+ assert.match(profileRuntime,/developerProfileBack/);
+});
