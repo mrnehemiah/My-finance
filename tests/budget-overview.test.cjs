@@ -14,3 +14,14 @@ test("Overview defaults to All time and includes all eight summary metrics",()=>
 test("Overview includes approved analytics, insights, alerts and reports",()=>{for(const label of ["Spending Trend","Spending by Category","Budget vs Actual","Monthly Comparison","Yearly Comparison","Highest Spending Categories","Spending Forecast","Budget Utilization","Spending Patterns","Overspending Detection","Saving Opportunities","Budget Performance","Unusual Spending","Future Spending Predictions","AI Recommendations","Financial Health Score","Personalized Budget Tips"])assert.ok(source.includes(label),label);for(const label of ["50% Budget Used Alert","75% Budget Used Alert","90% Budget Used Alert","100% Budget Used Alert","Budget Exceeded Alert","Unusual Spending Alert","Daily Spending Summary","Weekly Budget Summary","Monthly Budget Summary","Budget Expiry Reminder","Budget Completed Notification","AI Insight Notifications","Saving Opportunity Notifications"])assert.ok(source.includes(label),label);for(const label of ["Overall Budget Report","Individual Budget Report","Monthly Budget Report","Yearly Budget Report","All-Time Budget Report","Category Spending Report","Budget vs Actual Report","Overspending Report","Savings Report","Budget Performance Report","AI Insights Report","Budget History Report","Custom Date Range Report"])assert.ok(source.includes(label),label);});
 test("Overview reads existing records and does not add payment or transfer execution",()=>{assert.match(source,/mfQuickActionsApi/);assert.match(source,/transactions/);assert.match(source,/budgetChangeLog/);assert.doesNotMatch(source,/payment.?gateway|wallet.?transfer|bill.?pay|initiate.?payment/i);});
 test("Overview settings save only after explicit interaction",()=>{assert.match(source,/function persist\(patch\)/);assert.match(source,/addEventListener\("change"/);assert.match(source,/data-action="reset"/);});
+
+test("Completed budget count is treated as a number throughout the dashboard",()=>{
+ assert.match(source,/metric\("Completed Budgets",String\(d\.completed\)/);
+ assert.match(source,/if\(d\.completed>0\)/);
+ assert.match(source,/Math\.round\(d\.completed\/d\.allBudgets\.length\*100\)/);
+ assert.doesNotMatch(source,/d\.completed\.length/);
+});
+test("Transaction search renders the full recorded expense history, not only ten rows",()=>{
+ assert.match(source,/const recent=d\.tx\.slice\(\)\.sort\(\(a,b\)=>b\.date\.localeCompare\(a\.date\)\);/);
+ assert.doesNotMatch(source,/const recent=d\.tx\.slice\(\)\.sort\(\(a,b\)=>b\.date\.localeCompare\(a\.date\)\)\.slice\(0,10\)/);
+});
