@@ -2714,6 +2714,7 @@ window.mfCloseQuickModal=close;
   }
  },true);
  window.addEventListener('myfinance:data-changed',()=>{advanceRecurringPurchases();refreshGoalOptions();renderPurchaseSummary();addProgressRows();});
+ window.addEventListener('myfinance:cloud-loaded',()=>{advanceRecurringPurchases();refreshGoalOptions();renderPurchaseSummary();addProgressRows();});
  refreshGoalOptions();advanceRecurringPurchases();renderPurchaseSummary();
 })();
 </script>
