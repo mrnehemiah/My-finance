@@ -72,15 +72,7 @@ function boot(){
  '<section class="b2-panel" id="b2RecurringPanel"><div class="b2-panel-head"><div><h3>Recurring budgets</h3><p>Automatically prepare the next period as a planning record.</p></div></div><form id="b2RecurringForm"><div class="b2-form"><div class="b2-field"><label for="b2RecurringCategory">Category</label><input id="b2RecurringCategory" list="b2CategoryOptions" maxlength="40" required></div><div class="b2-field"><label for="b2RecurringPeriod">Period</label><select id="b2RecurringPeriod">'+periods.map(p=>'<option value="'+p+'">'+labels[p]+'</option>').join("")+'</select></div><div class="b2-field"><label for="b2RecurringAmount">Budget amount (TZS)</label><input id="b2RecurringAmount" type="number" min="1" step="1" required></div><div class="b2-field"><label for="b2RecurringStart">Start date</label><input id="b2RecurringStart" type="date" required></div><div class="b2-field full"><label class="b2-check"><input id="b2RecurringCarry" type="checkbox"> Enable Carry Forward</label></div></div><div class="b2-actions"><button class="b2-btn" type="submit">Save recurring budget</button></div></form><div id="b2RecurringList"></div></section>',
  '<div hidden aria-hidden="true"><span id="budgetRemainingCopy"></span><span id="budgetHeroSpent"></span><span id="budgetHeroPercent"></span><span id="budgetPeriodLabel"></span><span id="budgetRemainingHint"></span><span id="budgetCurrentMonth"></span><div id="budgetHeroProgress"></div><div id="budgetAlerts"></div></div>'
  ].join("");
- const addView=false;
- const formPanel=$("b2FormPanel");
- if(addView){
-  page.querySelectorAll(":scope > section").forEach(section=>{if(section!==formPanel)section.hidden=true;});
-  formPanel.hidden=false;
-  $("b2Head").innerHTML='<div><span class="b2-kicker">MY FINANCE / BUDGET</span><h2>Add New Budget</h2><p>Create a spending limit for a category and period.</p></div><div class="b2-head-actions"><a href="./budget.html">← Back to Budget</a></div>';
- }else{
-  formPanel.hidden=true;
- }
+ const formPanel=$("b2FormPanel");formPanel.hidden=true;
  const form=$("b2Form");let selected="monthly",editing=null;
  const getState=()=>api.state,budgets=()=>Array.isArray(getState().budgets)?getState().budgets:(getState().budgets=[]),txs=()=>Array.isArray(getState().transactions)?getState().transactions:[];
  const budgetTable={
