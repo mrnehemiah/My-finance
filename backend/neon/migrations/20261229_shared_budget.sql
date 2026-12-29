@@ -87,7 +87,7 @@ BEGIN
   IF p_name IS NULL OR length(btrim(p_name)) NOT BETWEEN 2 AND 100
      OR p_limit_amount IS NULL OR p_limit_amount <= 0
      OR p_period IS NULL OR p_period NOT IN ('weekly','monthly','quarterly','yearly')
-     OR p_currency IS NULL OR p_currency !~ '^[A-Z]{3}
+     OR p_currency IS NULL OR p_currency !~ '^[A-Z]{3}$'
      OR (p_end_date IS NOT NULL AND p_end_date < p_start_date) THEN
     RAISE EXCEPTION 'Invalid shared budget details';
   END IF;
@@ -249,7 +249,7 @@ CREATE OR REPLACE FUNCTION public.mf_shared_budget_members_list(p_budget_id uuid
 RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public, auth
-AS $
+AS $$
 DECLARE uid text := auth.user_id(); result jsonb;
 BEGIN
   IF uid IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
@@ -264,7 +264,7 @@ BEGIN
   WHERE m.budget_id=p_budget_id;
   RETURN result;
 END;
-$;
+$$;
 
 CREATE OR REPLACE FUNCTION public.mf_shared_budget_expenses_list(p_budget_id uuid)
 RETURNS jsonb
