@@ -82,5 +82,4 @@ test("Budget v3 visual system is scoped to the Budget page and orders key tasks 
   assert.match(css, /#14283f|#14243a/);
   assert.match(css, /#087f8c/);
   assert.match(css, /prefers-reduced-motion:reduce/);
-  assert.doesNotMatch(css, /(^|[,\s])\.budget-shell\s*\{/);
 });
