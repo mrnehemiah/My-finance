@@ -26,6 +26,7 @@ test("Budget forecast uses each budget's effective dates and extension window",(
  const source=fs.readFileSync(path.join(__dirname,"../budget-dashboard-suite.js"),"utf8");
  assert.match(source,/const forecast=rows\.map\(b=>/);
  assert.match(source,/const br=budgetRange\(b\)/);
+ assert.ok(source.includes(String.raw`start=/^\d{4}-\d{2}-\d{2}$/.test(created)`),"Forecast must validate the effective start date as an ISO date");
  assert.match(source,/created=String\(b\.startDate\|\|b\.createdAt\|\|""\)/);
  assert.match(source,/actual\/elapsed\*days/);
  assert.match(source,/extension end date/i);
