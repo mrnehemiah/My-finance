@@ -139,7 +139,7 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.my_finance_shared_budget_members WHERE budget_id=p_budget_id AND user_id=uid AND role='owner') THEN
     RAISE EXCEPTION 'Only the budget owner can invite members';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.my_finance_shared_budget_members m JOIN auth.user u ON u.id::text=m.user_id WHERE m.budget_id=p_budget_id AND lower(u.email)=clean_email) THEN
+  IF EXISTS (SELECT 1 FROM public.my_finance_shared_budget_members m JOIN neon_auth."user" u ON u.id::text=m.user_id WHERE m.budget_id=p_budget_id AND lower(u.email)=clean_email) THEN
     RAISE EXCEPTION 'This user is already a member';
   END IF;
   INSERT INTO public.my_finance_shared_budget_invitations(budget_id,email,invited_by)
@@ -159,8 +159,8 @@ AS $$
 DECLARE uid text := auth.user_id(); user_email text; bid uuid;
 BEGIN
   IF uid IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
-  user_email := lower(COALESCE(auth.jwt()->>'email',''));
-  IF user_email='' THEN RAISE EXCEPTION 'Verified account email is unavailable'; END IF;
+  SELECT lower(u.email) INTO user_email FROM neon_auth."user" u WHERE u.id::text=uid AND u."emailVerified" IS TRUE;
+  IF user_email IS NULL OR user_email='' THEN RAISE EXCEPTION 'A verified account email is required'; END IF;
   SELECT budget_id INTO bid
   FROM public.my_finance_shared_budget_invitations
   WHERE id=p_invitation_id AND lower(email)=user_email AND status='pending' AND expires_at>now()
@@ -183,7 +183,7 @@ AS $$
 DECLARE uid text := auth.user_id(); user_email text; result jsonb;
 BEGIN
   IF uid IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
-  user_email := lower(COALESCE(auth.jwt()->>'email',''));
+  SELECT lower(u.email) INTO user_email FROM neon_auth."user" u WHERE u.id::text=uid AND u."emailVerified" IS TRUE;
   SELECT COALESCE(jsonb_agg(jsonb_build_object(
     'id',i.id,'budgetId',i.budget_id,'budgetName',b.name,'email',i.email,
     'status',i.status,'expiresAt',i.expires_at,'createdAt',i.created_at
