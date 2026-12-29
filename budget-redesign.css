@@ -1,0 +1,128 @@
+/* My Finance Budget — fresh navy / teal redesign. Scoped to Budget only. */
+:root{color-scheme:light;--bg:#f3f6f8;--panel:#fff;--ink:#14243a;--muted:#68788a;--purple:#087f8c;--pink:#0d9488;--line:#e2e9ed;--soft-purple:#e7f3f3;--soft-pink:#e8f5f2;--shadow:0 10px 28px rgba(20,36,58,.055)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101b29;--panel:#182638;--ink:#edf4f7;--muted:#a4b4c1;--purple:#56c6c0;--pink:#66d1bd;--line:#304254;--soft-purple:#203c48;--soft-pink:#203d3b;--shadow:0 12px 28px rgba(0,0,0,.2)}
+body{background:var(--bg);color:var(--ink)}
+.budget-shell{max-width:1320px;padding:26px clamp(16px,3.2vw,42px) 64px}
+.budget-topbar{padding:0 0 18px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+.brand{font-size:16px;letter-spacing:-.45px;color:var(--ink)}
+.brand-mark{width:40px;height:40px;border-radius:12px;background:#142c43;box-shadow:none;font-size:17px}
+.top-actions a,.top-actions button{border-color:var(--line);background:var(--panel);border-radius:10px;color:var(--ink);min-height:40px}
+#syncStatus{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 12px;color:var(--muted)}
+body #budgets.mf-budget-v2{display:flex;flex-direction:column;gap:16px;min-width:0}
+body #budgets .b2-head{order:0;display:flex;flex-direction:column;align-items:stretch;gap:15px;padding:0 0 15px;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);box-shadow:none}
+body #budgets .b2-head>div:nth-of-type(2){order:0}
+body #budgets .b2-head .b2-kicker{color:var(--purple);font-size:10px;letter-spacing:1.5px}
+body #budgets .b2-head h2{color:var(--ink);font-size:clamp(27px,3vw,35px);letter-spacing:-1.3px;margin:4px 0}
+body #budgets .b2-head p{color:var(--muted);font-size:13px}
+body #budgets .b2-period-wrap{order:1;justify-content:flex-start;margin:0}
+body #budgets .b2-period{min-height:40px;min-width:165px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+body #budgets .b2-topnav{order:2;display:flex;flex-wrap:nowrap;gap:5px;max-width:100%;margin:0;padding:8px 0 4px;border:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:var(--purple) transparent}
+body #budgets .b2-topnav a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:38px;padding:8px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);font-size:11px;font-weight:750;white-space:nowrap}
+body #budgets .b2-topnav a:hover,body #budgets .b2-topnav a.active{background:var(--soft-purple);border-color:var(--line);color:var(--purple)}
+body #budgets .b2-head-actions{order:3;display:flex;justify-content:flex-start;margin:0}
+body #budgets .b2-head-actions .b2-btn{min-height:43px;padding:11px 17px;background:#087f8c;color:#fff;border:0;border-radius:10px;box-shadow:none}
+body #budgets .b2-hero{order:1;padding:25px 27px;border:1px solid #203c54;border-radius:17px;background:linear-gradient(120deg,#14283f 0%,#1c4054 100%);box-shadow:0 14px 30px rgba(20,40,63,.12);color:#fff}
+body #budgets .b2-hero:after{border-color:#9ce5d955;box-shadow:0 0 0 20px #9ce5d915,0 0 0 42px #9ce5d90b}
+body #budgets .b2-top{color:#c8d9e2}
+body #budgets .b2-total{font-size:clamp(30px,4vw,42px);letter-spacing:-1.3px}
+body #budgets .b2-caption,body #budgets .b2-foot{color:#c5d6df}
+body #budgets .b2-track{height:9px;background:#ffffff30}
+body #budgets .b2-track span{background:#62d4c4}
+body #budgets .b2-progress-label{color:#e8f2f5}
+body #budgets .b2-stats{order:2;gap:12px;margin:0}
+body #budgets .b2-stat{padding:17px 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shadow)}
+body #budgets .b2-stat span{font-size:11px;font-weight:700;color:var(--muted)}
+body #budgets .b2-stat strong{font-size:clamp(19px,2.4vw,25px);letter-spacing:-.7px;color:var(--ink)!important}
+body #budgets .b2-stat:nth-child(2) strong{color:#087f8c!important}
+body #budgets .b2-panel{padding:20px;border:1px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:var(--shadow);margin:0}
+body #budgets .b2-panel-head{align-items:flex-start;margin-bottom:16px}
+body #budgets .b2-panel-head h3{font-size:16px;letter-spacing:-.4px;color:var(--ink)}
+body #budgets .b2-panel-head p{font-size:11px;color:var(--muted)}
+body #budgets .b2-kicker{color:var(--purple)}
+body #budgets .b2-btn{min-height:40px;padding:10px 15px;border-radius:9px;background:#087f8c;color:#fff;box-shadow:none}
+body #budgets .b2-btn.secondary{background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+body #budgets .b2-period-wrap{color:var(--muted)}
+body #budgets .b2-card{padding:15px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+body #budgets .b2-list{display:flex;flex-direction:column;gap:0}
+body #budgets .b2-icon{background:var(--soft-purple);color:var(--purple);border:1px solid var(--line);border-radius:10px}
+body #budgets .b2-cat b{font-size:13px;color:var(--ink)}
+body #budgets .b2-cat small,body #budgets .b2-card-foot{color:var(--muted)}
+body #budgets .b2-numbers strong{color:var(--ink)}
+body #budgets .b2-bar,body #budgets .b2-analytic-track,body #budgets .b2-goal-progress{background:var(--soft-purple)}
+body #budgets .b2-bar span,body #budgets .b2-analytic-track span,body #budgets .b2-goal-progress span{background:linear-gradient(90deg,#0b8791,#42b9a7)}
+body #budgets .b2-bar span.warn{background:#d69a36}
+body #budgets .b2-bar span.over{background:#d35b63}
+body #budgets .b2-card-actions button{min-height:34px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--purple)}
+body #budgets .b2-compare,body #budgets .b2-report-metric{background:var(--bg);border:1px solid var(--line);border-radius:11px}
+body #budgets .b2-analytics-total{background:var(--soft-purple);color:var(--ink);border-radius:10px}
+body #budgets .b2-report-track i{background:linear-gradient(90deg,#0b8791,#42b9a7)}
+body #budgets .b2-template{background:var(--bg);border:1px solid var(--line);border-radius:11px;color:var(--ink)}
+body #budgets .b2-template button{color:var(--purple)}
+body #budgets .b2-calendar-controls button{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+body #budgets .b2-calendar-controls input{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+body #budgets .b2-calendar-summary span{background:var(--soft-purple);color:var(--muted)}
+body #budgets .b2-cal-day{border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+body #budgets .b2-cal-day[aria-pressed=true]{border:2px solid var(--purple);background:var(--soft-purple)}
+body #budgets .b2-goal-card{border-color:var(--line)}
+body #budgets .b2-health-score{background:conic-gradient(#0b8791 var(--health-angle),var(--soft-purple) 0)}
+body #budgets .b2-health-score:before{background:var(--panel)}
+body #budgets .b2-health-part{background:var(--soft-purple);border-radius:10px}
+body #budgets .b2-assistant-answer,body #budgets .b2-ai-item{background:var(--bg);border:1px solid var(--line);border-radius:11px;color:var(--ink)}
+body #budgets .b2-ai-tag{color:var(--purple)}
+body #budgets .b2-assistant-ask input,body #budgets .b2-field input,body #budgets .b2-field select{border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);min-height:42px}
+body #budgets .b2-field label,body #budgets .b2-assistant-label{color:var(--muted)}
+body #budgets .b2-note{color:var(--muted)}
+body #budgets .b2-form-page-note{background:var(--soft-purple);color:var(--ink)}
+/* Content order: essentials first; advanced tools remain available below. */
+body #budgets #b2Overview{order:1}
+body #budgets .b2-stats{order:2}
+body #budgets #b2FormPanel{order:3}
+body #budgets #b2Categories{order:4}
+body #budgets #mfSharedBudgetPanel{order:5}
+body #budgets>section:not(.b2-head):not(#b2Overview):not(.b2-stats):not(#b2FormPanel):not(#b2Categories):not(#mfSharedBudgetPanel){order:10}
+body #budgets #b2AnalyticsPanel{order:6}
+body #budgets>section#b2ReportsPanel{order:7}
+body #budgets #b2ForecastPanel{order:8}
+body #budgets>section:not(.b2-head):not(#b2Overview):not(.b2-stats):not(#b2FormPanel):not(#b2Categories):not(#mfSharedBudgetPanel):not(#b2AnalyticsPanel):not(#b2ReportsPanel):not(#b2ForecastPanel){order:9}
+body #budgets #b2HistoryPanel{order:15}
+body #budgets #b2RecurringPanel{order:14}
+body #budgets #b2CalendarPanel{order:10}
+body #budgets #b2GoalsPanel{order:11}
+body #budgets #b2HealthPanel{order:12}
+body #budgets #b2AssistantPanel{order:13}
+body #budgets #b2ChangeLogPanel{order:16}
+body #budgets .b2-alert{border-color:var(--line)}
+body #mfSharedBudgetPanel{order:5;padding:20px;border:1px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:var(--shadow)}
+body #mfSharedBudgetPanel .sbud-btn{background:#087f8c;color:#fff;border-radius:9px;box-shadow:none}
+body #mfSharedBudgetPanel .sbud-btn.secondary{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+body #mfSharedBudgetPanel .sbud-card,body #mfSharedBudgetPanel .sbud-subpanel{background:var(--bg);border-color:var(--line);border-radius:11px}
+body #mfSharedBudgetPanel input,body #mfSharedBudgetPanel select{background:var(--bg);color:var(--ink);border-color:var(--line);border-radius:9px}
+body #mfSharedBudgetPanel h3,body #mfSharedBudgetPanel h4{color:var(--ink)}
+body #mfSharedBudgetPanel p,body #mfSharedBudgetPanel .sbud-muted{color:var(--muted)}
+body #budgets button:focus-visible,body #budgets a:focus-visible,body #mfSharedBudgetPanel button:focus-visible{outline:3px solid #53bdb2;outline-offset:3px}
+body #budgets button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:700px){
+ .budget-shell{padding:16px 13px 42px}
+ .budget-topbar{margin-bottom:16px;padding-bottom:13px}
+ body #budgets .b2-head{gap:12px}
+ body #budgets .b2-head h2{font-size:27px}
+ body #budgets .b2-topnav{margin:0 -2px;padding:5px 2px 8px}
+ body #budgets .b2-topnav a{min-height:40px;padding:9px 11px}
+ body #budgets .b2-hero{padding:20px 18px;border-radius:14px}
+ body #budgets .b2-stats{gap:8px}
+ body #budgets .b2-stat{padding:13px 12px;border-radius:12px}
+ body #budgets .b2-panel{padding:15px;border-radius:13px}
+ body #budgets .b2-card{padding:14px 1px}
+ body #budgets .b2-card-foot{padding-left:0;flex-wrap:wrap}
+ body #budgets .b2-card-actions{gap:4px}
+ body #budgets .b2-card-actions button{min-height:38px}
+ body #budgets .b2-form{grid-template-columns:1fr}
+ body #budgets .b2-field.full{grid-column:auto}
+ body #budgets .b2-report-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body #budgets .b2-report-columns{grid-template-columns:1fr}
+ body #budgets .b2-calendar-grid{gap:3px}
+ body #budgets .b2-cal-day{min-height:53px;padding:5px 3px}
+ body #budgets .b2-cal-day small{font-size:8px}
+ body #mfSharedBudgetPanel{padding:15px}
+}
+@media(prefers-reduced-motion:reduce){body #budgets *,body #mfSharedBudgetPanel *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
