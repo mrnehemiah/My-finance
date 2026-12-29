@@ -2674,7 +2674,8 @@ window.mfCloseQuickModal=close;
    goal=goals().find(g=>String(g.id)===String(selected));
    if(!goal){alert('The selected Savings Goal could not be found. Please choose again.');return;}
    if(goal.plannedPurchaseId&&records().some(p=>String(p.id)===String(goal.plannedPurchaseId)&&p.status!=='paid')){alert('That Savings Goal is already linked to another active purchase. Choose another goal.');return;}
-   goal.target=amount;goal.date=dueDate;goal.plannedPurchaseId=id;
+   /* Preserve the existing Savings Goal target and deadline. The purchase has its own amount and due date. */
+   goal.plannedPurchaseId=id;
   }
   records().push({id,type:'purchase',title,amount,dueDate,category:document.getElementById('plannedCategory').value,note:document.getElementById('plannedNote').value.trim(),status:'planned',linkedGoalId:goal.id,createdAt:new Date().toISOString()});
   form.reset();dateInput.value=new Date().toISOString().slice(0,10);refreshGoalOptions();api.save();window.dispatchEvent(new Event('mf:quick-modal-saved'));
@@ -2710,8 +2711,7 @@ window.mfCloseQuickModal=close;
    event.preventDefault();event.stopImmediatePropagation();
    if(!confirm('Delete this planned purchase? Its linked Savings Goal and contributions will be kept in Savings.'))return;
    const g=linkedGoal(p);if(g)delete g.plannedPurchaseId;
-   api.state.deletedRecords=Array.isArray(api.state.deletedRecords)?api.state.deletedRecords:[];
-   api.state.deletedRecords.push({collection:'payments',id:p.id,deletedAt:new Date().toISOString()});
+   window.mfMarkDeleted?.('payments',p.id);
    api.state.payments=records().filter(x=>String(x.id)!==String(p.id));api.save();
   }
  },true);
