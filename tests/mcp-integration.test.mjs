@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+const app = read("index.html");
+const client = read("mcp-integration.js");
+const callback = read("mcp-callback.html");
+const metadata = JSON.parse(read("mcp-client.json"));
+const server = read("backend/neon/functions/mfmcp/index.mjs");
+
+test("My Finance loads the MCP integration in the main app", () => {
+  assert.match(app, /src="\.\/mcp-integration\.js"/);
+  assert.match(client, /#finance-assistant/);
+  assert.match(client, /Connect secure data/);
+});
+
+test("OAuth client metadata uses the exact HTTPS client ID and callback", () => {
+  assert.equal(metadata.client_id, "https://mrnehemiah.github.io/My-finance/mcp-client.json");
+  assert.deepEqual(metadata.redirect_uris, ["https://mrnehemiah.github.io/My-finance/mcp-callback.html"]);
+  assert.equal(metadata.token_endpoint_auth_method, "none");
+  assert.deepEqual(metadata.grant_types, ["authorization_code", "refresh_token"]);
+  assert.match(callback, /finishAuth\(params\)/);
+  assert.match(callback, /params\.get\("state"\)!==read\(\)\.state/);
+  assert.match(callback, /index\.html\?mcp=connected/);
+});
+
+test("browser client reads only the four published MCP tools", () => {
+  for (const name of ["get_finance_overview", "list_transactions", "list_budgets", "list_savings_goals"]) {
+    assert.ok(client.includes(name), "missing expected tool " + name);
+    assert.ok(server.includes(name), "server does not expose " + name);
+  }
+  assert.match(client, /sessionStorage/);
+  assert.doesNotMatch(client, /localStorage/);
+  assert.match(client, /read-only access/);
+});
+
+test("MCP endpoint permits only the My Finance GitHub Pages origin", () => {
+  assert.match(server, /origin:\s*"https:\/\/mrnehemiah\.github\.io"/);
+  assert.match(server, /exposeHeaders:\s*\["Mcp-Session-Id", "MCP-Protocol-Version", "WWW-Authenticate"\]/);
+  assert.equal((server.match(/readOnlyHint:\s*true/g) || []).length, 4);
+  assert.doesNotMatch(server, /registerTool\("(?:create|update|delete|transfer|pay)_/i);
+});
