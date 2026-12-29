@@ -1,5 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const { getRange, getPreviousRange, sumExpensesInRange, sumExpensesForCategories } = require("../budget-v2.js");
 
 test("monthly budget range covers the full calendar month", () => {
@@ -51,4 +52,22 @@ test("previous-period comparison includes only categories with budgets", () => {
     { type: "expense", category: "Shopping", amount: 100, date: "2026-11-12" }
   ];
   assert.equal(sumExpensesForCategories(transactions, { start: "2026-11-01", end: "2026-11-30" }, ["Food", "Transport"]), 70);
+});
+
+test("Budget cloud sync uses the authenticated workspace API contract", () => {
+  const source = fs.readFileSync(require.resolve("../budget-v2.js"), "utf8");
+  assert.match(source, /api\.getToken\?\.\(\)/);
+  assert.match(source, /api\.dataApiUrl/);
+  assert.match(source, /api\.userId/);
+  assert.doesNotMatch(source, /window\.myFinanceGetToken|window\.myFinanceDataApiUrl/);
+  assert.match(source, /Saving Budget records securely/);
+  assert.match(source, /Budget records synced with your account/);
+});
+
+test("Budget navigation and controls remain usable on narrow screens", () => {
+  const source = fs.readFileSync(require.resolve("../budget-v2.js"), "utf8");
+  assert.match(source, /overflow-x:auto/);
+  assert.match(source, /scrollbar-width:thin/);
+  assert.match(source, /button:focus-visible/);
+  assert.match(source, /prefers-reduced-motion:reduce/);
 });
