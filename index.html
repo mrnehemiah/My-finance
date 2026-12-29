@@ -2379,18 +2379,7 @@ window.addEventListener('mf:quick-modal',e=>open(e.detail||{}));window.addEventL
 </script>
 
 
-<style id="mfIntegratedPurchaseStyles">
-.mf-purchase-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 17px}
-.mf-purchase-overview>div{padding:16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,var(--soft-pink),var(--soft-purple));min-width:0}
-.mf-purchase-overview span,.mf-purchase-overview small{display:block;color:var(--muted);font-size:11px}
-.mf-purchase-overview strong{display:block;margin:6px 0;font-size:clamp(16px,2vw,22px);letter-spacing:-.5px;overflow-wrap:anywhere}
-.mf-purchase-progress{margin:12px 0 2px;padding:11px 12px;border-radius:12px;background:var(--soft-purple);width:100%}
-.mf-purchase-progress-top{display:flex;justify-content:space-between;gap:10px;font-size:11px;margin-bottom:7px}
-.mf-purchase-progress-track{height:7px;border-radius:99px;background:var(--panel);overflow:hidden}
-.mf-purchase-progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#e83e9b,#7438c8)}
-.mf-purchase-link-note{font-size:11px;color:var(--muted);margin-top:5px}
-@media(max-width:620px){.mf-purchase-overview{grid-template-columns:1fr;gap:8px}.mf-purchase-overview>div{padding:13px}.mf-purchase-overview strong{font-size:19px}}
-</style>
+
 
 
 
@@ -2979,9 +2968,6 @@ window.addEventListener('myfinance:user-changed',()=>{layout=read();applyLayout(
 .mf-payment-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
 .mf-payment-foot small{max-width:68%;color:var(--muted,#777);font-size:10px;line-height:1.5}
 @media(max-width:520px){.mf-payment-stats{gap:6px}.mf-payment-stats>div{padding:10px 8px}.mf-payment-stats small{font-size:10px}.mf-payment-foot{align-items:flex-start;flex-direction:column}.mf-payment-foot small{max-width:100%}}
-</style><style>
-#plannedRecurrenceEndWrap[hidden]{display:none!important}
-#plannedRecurrenceEndWrap small{display:block;margin-top:5px}
 </style>
 <style id="mf-3d-responsive-upgrade">
 /* My Finance: unified premium 3D icon language */
