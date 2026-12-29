@@ -126,7 +126,8 @@ style.textContent += "#budgets .b2-template-grid{display:grid;grid-template-colu
   const activeTab=budgetNav?.querySelector('a[data-route="'+key+'"]');
   if(activeTab){
    const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-   const targetLeft=Math.max(0,activeTab.offsetLeft-(budgetNav.clientWidth-activeTab.offsetWidth)/2);
+   const tabLeft=activeTab.getBoundingClientRect().left-budgetNav.getBoundingClientRect().left+budgetNav.scrollLeft;
+   const targetLeft=Math.max(0,tabLeft-(budgetNav.clientWidth-activeTab.offsetWidth)/2);
    budgetNav.scrollTo({left:targetLeft,behavior:reduceMotion?"auto":"smooth"});
   }
   childSections.filter(el=>!el.classList.contains("b2-page-hidden")).forEach(el=>{
