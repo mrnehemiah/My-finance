@@ -28,8 +28,8 @@ function periodRange(period,anchor){
  return {start:day(a),end:day(b)};
 }
 function bounds(b){
- const start=validDate(b.startDate)?b.startDate:periodRange(b.period||"monthly").start;
- const base=periodRange(b.period||"monthly",start);
+ const base=periodRange(b.period||"monthly");
+ const start=validDate(b.startDate)&&b.startDate>base.start?b.startDate:base.start;
  const end=validDate(b.extensionEndDate)?b.extensionEndDate:base.end;
  return {start,end};
 }
@@ -77,13 +77,13 @@ function currentData(){
  const totalSpent=filtered.reduce((n,t)=>n+Number(t.amount||0),0);
  const periodHistory=allBudgets.flatMap(b=>(Array.isArray(b.periodHistory)?b.periodHistory:[]).map(h=>({key:String(b.category||"")+"|"+String(b.period||"")+"|"+String(h.periodKey||""),amount:Math.max(0,Number(h.limit)||0)+Math.max(0,Number(h.carryForwardAmount)||0)})));
  const histSeen=new Set(),historyTotal=periodHistory.reduce((n,h)=>{const k=h.key;if(k&&histSeen.has(k))return n;if(k)histSeen.add(k);return n+h.amount},0);
- const totalBudget=allBudgets.reduce((n,b)=>n+allocation(b),0)+historyTotal;
+ const totalBudget=periodSelection()==="all-time"?allBudgets.reduce((n,b)=>n+allocation(b),0)+historyTotal:allBudgets.filter(b=>{const x=bounds(b);return x.start<=r.end&&x.end>=r.start}).reduce((n,b)=>n+allocation(b),0);
  const today=day(new Date()),current=allBudgets.filter(b=>{const x=bounds(b);return x.start<=today&&x.end>=today&&!b.archived});
- const completed=allBudgets.filter(b=>b.completedAt||b.status==="completed"||bounds(b).end<today);
+ const completed=allBudgets.reduce((n,b)=>n+(b.completedAt||b.status==="completed"?1:0)+(Array.isArray(b.periodHistory)?b.periodHistory.length:0),0);
  const overdue=allBudgets.filter(b=>b.isOverdue||b.status==="overdue");
  const created=logs().filter(x=>/creat/i.test(String(x.action||""))).length||allBudgets.length;
- const monthCount=new Set(tx.map(t=>monthKey(t.date))).size;
- const average=monthCount?tx.reduce((n,t)=>n+Number(t.amount||0),0)/monthCount:0;
+ const monthCount=new Set(filtered.map(t=>monthKey(t.date))).size;
+ const average=monthCount?totalSpent/monthCount:0;
  const categorySpend=groupBy(filtered,t=>String(t.category||"Uncategorized"));
  const currentRows=current.map(b=>({budget:b,limit:allocation(b),spent:spendForBudget(b,tx),range:bounds(b)}));
  const currentLimit=currentRows.reduce((n,x)=>n+x.limit,0),currentSpent=currentRows.reduce((n,x)=>n+x.spent,0);
