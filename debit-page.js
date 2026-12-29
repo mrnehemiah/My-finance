@@ -11,7 +11,7 @@ if(workspace.authenticated){
  function render(){
   const ds=items(),open=ds.filter(d=>remaining(d)>0&&d.status!=="paid");
   const owe=open.filter(d=>d.direction==="owe").reduce((a,d)=>a+remaining(d),0),receivable=open.filter(d=>d.direction==="lent").reduce((a,d)=>a+remaining(d),0);
-  $("debitOwe").textContent=money(owe);$("debitReceivable").textContent=money(receivable);$("debitNet").textContent=money(Math.abs(receivable-owe))+(receivable>=owe?" net receivable":" net payable");
+  $("debitOwe").textContent=money(owe);$("debitReceivable").textContent=money(receivable);$("debitNet").textContent=money(Math.abs(receivable-owe))+(receivable===owe?" balanced":receivable>owe?" net receivable":" net payable");
   $("debitRecords").innerHTML=ds.length?ds.slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||""))).map(d=>{
    const rem=remaining(d),paid=rem<=0||d.status==="paid",reps=Array.isArray(d.repayments)?d.repayments:[];
    return '<article class="record"><div><b>'+esc(d.person||"Debit record")+'</b><small><span class="tag">'+(d.direction==="lent"?"Loan receivable":"Debt payable")+'</span> · '+(paid?"Fully repaid":reps.length?"Partially repaid":"Open")+'</small><small>Principal: '+money(d.amount)+' · Repaid: '+money(d.repaid||0)+' · Due: '+esc(d.dueDate||"Not set")+'</small>'+(d.note?'<small>'+esc(d.note)+'</small>':"")+(reps.length?'<small>'+reps.length+' repayment record(s)</small>':"")+'</div><strong class="amount">'+money(rem)+'</strong><div class="actions">'+(!paid?'<button type="button" data-repay="'+esc(d.id)+'">Record repayment</button>':"")+'<button type="button" class="danger" data-delete="'+esc(d.id)+'">Delete</button></div></article>';
