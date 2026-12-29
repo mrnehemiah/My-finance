@@ -2,7 +2,7 @@ let Client, StreamableHTTPClientTransport, UnauthorizedError;
 async function loadSdk() {
   if (Client && StreamableHTTPClientTransport) return;
   // Load one locally hosted, fully bundled SDK so the browser uses a single Zod implementation.
-  const sdkModule = await import("./mcp-sdk.bundle.js?v=20261229-cimd-sdk1322");
+  const sdkModule = await import("./mcp-sdk.bundle.js?v=20261229-cimd-clientid-seed");
   Client = sdkModule.Client;
   StreamableHTTPClientTransport = sdkModule.StreamableHTTPClientTransport;
   UnauthorizedError = sdkModule.UnauthorizedError;
@@ -47,7 +47,15 @@ class MyFinanceOAuthProvider {
     return value;
   }
   currentState() { return readStore().state || ""; }
-  clientInformation() { return readStore().clientInformation; }
+  clientInformation() {
+    const stored = readStore().clientInformation;
+    // Neon has CIMD enabled but may omit the capability from discovery metadata.
+    // Seed the HTTPS metadata URL as the pre-registered client ID to bypass DCR.
+    if (stored?.client_id === CLIENT_METADATA_URL) return stored;
+    const clientInformation = { client_id: CLIENT_METADATA_URL };
+    writeStore({ clientInformation });
+    return clientInformation;
+  }
   saveClientInformation(value) { writeStore({ clientInformation: value }); }
   tokens() { return readStore().tokens; }
   saveTokens(value) { writeStore({ tokens: value }); }
