@@ -60,7 +60,7 @@
       #mfSharedBudgetPanel .sbud-field.full{grid-column:1/-1}
       #mfSharedBudgetPanel label{font-size:10px;font-weight:750;color:var(--muted)}
       #mfSharedBudgetPanel input,#mfSharedBudgetPanel select{width:100%;min-width:0;min-height:42px;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);font:inherit;font-size:12px}
-      #mfSharedBudgetPanel .sbud-btn{border:0;border-radius:11px;padding:10px 13px;background:linear-gradient(110deg,#e83e9b,#7438c8);color:#fff;font-size:11px;font-weight:850;cursor:pointer}
+      #mfSharedBudgetPanel .sbud-btn{border:0;border-radius:11px;padding:10px 13px;background:linear-gradient(110deg,#0D9488,#0F766E);color:#fff;font-size:11px;font-weight:850;cursor:pointer}
       #mfSharedBudgetPanel .sbud-btn.secondary{background:var(--soft-purple);border:1px solid var(--line);color:var(--purple)}
       #mfSharedBudgetPanel .sbud-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
       #mfSharedBudgetPanel .sbud-list{display:grid;gap:10px;margin-top:14px}
@@ -69,7 +69,7 @@
       #mfSharedBudgetPanel .sbud-card b{font-size:12px}
       #mfSharedBudgetPanel .sbud-meta{color:var(--muted);font-size:10px;margin-top:4px}
       #mfSharedBudgetPanel .sbud-progress{height:8px;border-radius:99px;background:var(--soft-purple);overflow:hidden;margin:10px 0 6px}
-      #mfSharedBudgetPanel .sbud-progress span{display:block;height:100%;background:linear-gradient(90deg,#e83e9b,#7438c8)}
+      #mfSharedBudgetPanel .sbud-progress span{display:block;height:100%;background:linear-gradient(90deg,#0D9488,#0F766E)}
       #mfSharedBudgetPanel .sbud-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
       #mfSharedBudgetPanel .sbud-subpanel{padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-width:0}
       #mfSharedBudgetPanel .sbud-subpanel h4{font-size:11px;margin:0 0 8px}
