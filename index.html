@@ -1347,6 +1347,7 @@ function showPage(id){
  if(id==='developer-profile'){window.location.href='./developer-profile.html';return true;}
  if(id==='help'){window.location.href='./help.html';return true;}
  if(id==='settings'){window.location.href='./settings.html';return true;}
+ if(id==='net-breakdown'){window.location.href='./net-breakdown.html';return true;}
  const target=document.getElementById(id);
  if(!target||!target.classList.contains('page'))return false;
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p===target));
@@ -1978,28 +1979,20 @@ window.addEventListener('mf:quick-modal',e=>open(e.detail||{}));window.addEventL
   const main=document.querySelector('main'); if(!main)return;
   function waitForFinanceApi(){if(!window.mfQuickActionsApi){setTimeout(waitForFinanceApi,100);return;}initFinanceLiabilityPages();}
   function initFinanceLiabilityPages(){
-  const addPage=(id,html)=>{if(!document.getElementById(id))main.insertAdjacentHTML('beforeend',html)};
-  addPage('net-breakdown',`<section class="page" id="net-breakdown"><div class="more-heading"><div><span class="more-kicker">FINANCIAL POSITION</span><h2>Net Balance Breakdown</h2><p>See how your cash, receivables and outstanding debts make up your net balance.</p></div><span class="more-heading-mark">∑</span></div><div class="mf-net-breakdown-total"><small>YOUR NET BALANCE</small><strong id="mfBreakdownNet">TZS 0</strong><p>Calculated from your saved records. Planned payments are not deducted until paid.</p></div><div class="mf-liability-summary"><div class="mf-liability-stat"><small>Main Balance</small><strong id="mfBreakdownMain">TZS 0</strong></div><div class="mf-liability-stat"><small>Loan</small><strong id="mfBreakdownReceivable">TZS 0</strong></div><div class="mf-liability-stat"><small>Debt</small><strong id="mfBreakdownDebit">TZS 0</strong></div><div class="mf-liability-stat"><small>Loans Received</small><strong id="mfBreakdownLoans">TZS 0</strong></div></div><div class="panel"><div class="panel-head"><div><h2>Loans I Have Given</h2><div class="muted">Loans you have given and repayments received.</div></div></div><div id="mfBreakdownLent"></div></div><div class="panel"><div class="panel-head"><div><h2>Debts I Need to Repay</h2><div class="muted">Debt balances you need to repay.</div></div></div><div id="mfBreakdownOwe"></div></div><div class="panel"><div class="panel-head"><div><h2>Loans Received</h2><div class="muted">Loan amount, repayments and remaining balance.</div></div></div><div id="mfBreakdownLoanList"></div></div><div class="panel"><div class="panel-head"><div><h2>Repayment history</h2><div class="muted">Recorded repayments for debts and loans.</div></div></div><div id="mfBreakdownHistory"></div></div><div class="form-actions"><button type="button" class="btn secondary" data-mf-page="debit">Open Debit</button><button type="button" class="btn" data-mf-page="loan">Open Loan</button></div></section>`);
   const more=document.getElementById('more');
   if(more&&!document.getElementById('mfLiabilityShortcuts'))more.insertAdjacentHTML('beforeend',`<div class="panel" id="mfLiabilityShortcuts" style="margin-top:14px"><div class="panel-head"><div><h2>Debit, Loan &amp; Payments</h2><div class="muted">Open each dedicated financial record page.</div></div></div><div class="mf-shortcut-grid"><button type="button" data-mf-page="debit"><b>Debit</b><small>Debts / Loans given</small></button><button type="button" data-mf-page="loan"><b>Loan</b><small>Borrowed loans and repayments</small></button><button type="button" data-mf-page="planned"><b>Planned Purchases</b><small>Purchase goals linked to Savings</small></button></div></div>`);
   const balanceCard=document.querySelector('.mf-balance-card');
   if(balanceCard&&!document.getElementById('mfNetBalanceCard'))balanceCard.insertAdjacentHTML('afterend',`<button type="button" class="mf-net-card" id="mfNetBalanceCard" aria-label="Open Net Balance breakdown"><small>NET BALANCE · SALIO HALISI</small><strong id="mfNetBalanceValue">TZS 0</strong><p>Main Balance + loans receivable − debts payable − outstanding loans. Tap to view breakdown ↗</p></button>`);
-  const oldShowPage=window.showPage;
-  if(typeof oldShowPage==='function')window.showPage=function(id){
-    if(id==='debit'){window.location.href='./debit.html';return true;}
-    if(id==='loan'){window.location.href='./loan.html';return true;}
-    oldShowPage(id);
-    if(id==='net-breakdown'){renderNet();pageTitle.textContent='Net Balance Breakdown';}
-  };
   function openPage(id){if(typeof window.showPage==='function')window.showPage(id);}
   document.getElementById('mfNetBalanceCard')?.addEventListener('click',()=>openPage('net-breakdown'));
   document.addEventListener('click',e=>{const b=e.target.closest('[data-mf-page]');if(b)openPage(b.dataset.mfPage);});
   const api=window.mfQuickActionsApi;
   const outstanding=d=>Math.max(0,Number(d.remaining??d.amount??0));
-  function renderNet(){const t=totals(),ds=api.state.debts||[],receivable=ds.filter(d=>d.kind!=='loan'&&d.direction==='lent').reduce((a,d)=>a+outstanding(d),0),payable=ds.filter(d=>d.kind!=='loan'&&d.direction==='owe').reduce((a,d)=>a+outstanding(d),0),loans=ds.filter(d=>d.kind==='loan'&&d.cashReceived!==false).reduce((a,d)=>a+outstanding(d),0),net=t.bal+receivable-payable-loans;const el=document.getElementById('mfNetBalanceValue');if(el)el.textContent=money(net);const put=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=money(value)};put('mfBreakdownNet',net);put('mfBreakdownMain',t.bal);put('mfBreakdownReceivable',receivable);put('mfBreakdownDebit',payable);put('mfBreakdownLoans',loans);const records=(items,id)=>{const node=document.getElementById(id);if(!node)return;node.innerHTML=items.length?items.map(d=>{const remaining=outstanding(d),paid=Number(d.repaid||0),history=Array.isArray(d.repayments)?d.repayments:[];return '<div class="mf-breakdown-record"><div class="mf-breakdown-record-top"><b>'+esc(d.person||'Unnamed contact')+'</b><strong>'+money(remaining)+'</strong></div><small>Principal: '+money(d.amount)+' · Interest: '+money(d.interestAmount||0)+' · Total due: '+money(d.totalDue??d.amount)+' · Repaid: '+money(paid)+' · Remaining: '+money(remaining)+'</small><small>Due date: '+esc(d.dueDate||'Not set')+' · '+(remaining<=0?'Fully repaid':'Outstanding')+'</small>'+(history.length?history.map(r=>'<small>Repayment: '+money(r.amount)+' · '+esc(r.date||'Date not set')+'</small>').join(''):'')+'</div>'}).join(''):'<div class="empty">No records yet.</div>'};records(ds.filter(d=>d.kind!=='loan'&&d.direction==='lent'),'mfBreakdownLent');records(ds.filter(d=>d.kind!=='loan'&&d.direction==='owe'),'mfBreakdownOwe');records(ds.filter(d=>d.kind==='loan'),'mfBreakdownLoanList');const history=ds.flatMap(d=>(Array.isArray(d.repayments)?d.repayments:[]).map(r=>({person:d.person||'Contact',kind:d.kind==='loan'?'Loan repayment':d.direction==='lent'?'Repayment received':'Debt repayment',amount:Number(r.amount)||0,date:r.date||'',direction:d.direction}))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));const historyNode=document.getElementById('mfBreakdownHistory');if(historyNode)historyNode.innerHTML=history.length?history.map(r=>'<div class="mf-breakdown-history-item"><span>'+esc(r.kind)+'<small>'+esc(r.person)+' · '+esc(r.date||'Date not set')+'</small></span><strong class="'+(r.direction==='lent'?'mf-breakdown-positive':'mf-breakdown-negative')+'">'+(r.direction==='lent'?'+':'−')+money(r.amount)+'</strong></div>').join(''):'<div class="empty">No repayments recorded yet.</div>';}
-  window.addEventListener('myfinance:data-changed',renderNet);
-  renderNet();
-  }
+  function renderNetCard(){const t=totals(),ds=api.state.debts||[],receivable=ds.filter(d=>d.kind!=='loan'&&d.direction==='lent').reduce((a,d)=>a+outstanding(d),0),payable=ds.filter(d=>d.kind!=='loan'&&d.direction==='owe').reduce((a,d)=>a+outstanding(d),0),loans=ds.filter(d=>d.kind==='loan'&&d.cashReceived!==false).reduce((a,d)=>a+outstanding(d),0),net=t.bal+receivable-payable-loans;const el=document.getElementById('mfNetBalanceValue');if(el)el.textContent=money(net);}
+  window.addEventListener('myfinance:data-changed',renderNetCard);
+  window.addEventListener('myfinance:cloud-loaded',renderNetCard);
+  renderNetCard();
+
   waitForFinanceApi();
 })();
 </script>
