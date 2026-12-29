@@ -950,38 +950,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <section class="panel sv-insight-panel"><div class="sv-insight-icon">✦</div><div><span class="sv-kicker sv-dark-kicker">SMART SAVINGS INSIGHT</span><h2>Stay on track</h2><p id="savingAIInsight">Your savings guidance will appear here based on your recorded goals and financial activity.</p></div></section>
     <div class="panel contribution-panel sv-editor" id="contributionPanel"><div class="panel-head"><div><h2 id="contributionTitle">Add to your savings</h2><div class="muted">Record a contribution for the selected goal.</div></div><button class="btn secondary" id="cancelContribution" type="button">Close</button></div><form id="contributionForm"><div class="form-grid"><div class="field"><label for="contributionAmount">Amount (TZS)</label><input id="contributionAmount" type="number" min="1" step="1" required placeholder="e.g. 10000"></div><div class="field"><label for="contributionDate">Date</label><input id="contributionDate" type="date" required></div><div class="field" style="grid-column:1/-1"><label for="contributionNote">Note (optional)</label><input id="contributionNote" maxlength="90" placeholder="e.g. Monthly allowance savings"></div></div><div class="form-actions"><button class="btn">Save contribution</button></div></form></div>
   </section>
-  <section class="page" id="budgets">
-    <div class="more-heading"><div><span class="more-kicker">PLAN YOUR MONEY</span><h2>Budgets</h2><p>Create spending limits, compare periods and track your progress.</p></div><span class="more-heading-mark">▤</span></div>
-    <div class="saving-hero budget-hero">
-      <div class="saving-hero-label">TOTAL BUDGET · <span id="budgetPeriodLabel">This month</span></div>
-      <strong id="budgetTotal">TZS 0</strong>
-      <p>Spent <b id="budgetHeroSpent">TZS 0</b> · Remaining <b id="budgetRemainingCopy">TZS 0</b></p>
-      <div class="saving-hero-divider"></div>
-      <div class="saving-hero-progress-label"><span>Budget used</span><b id="budgetHeroPercent">0%</b></div>
-      <div class="saving-hero-track"><span id="budgetHeroProgress"></span></div>
-      <div class="saving-hero-foot"><span id="budgetCurrentMonth">This month</span><span id="budgetRemainingHint">Bajeti iliyobaki</span></div>
-    </div>
-    <div class="saving-overview">
-      <div class="saving-stat"><span>Total spent</span><strong id="budgetSpent">TZS 0</strong><small>Recorded expenses</small></div>
-      <div class="saving-stat"><span>Remaining budget</span><strong id="budgetRemaining">TZS 0</strong><small>Available in this period</small></div>
-    </div>
-    <div class="panel" id="budgetEditor">
-      <div class="panel-head"><div><h2 id="budgetFormTitle">Create a budget</h2><div class="muted">Set a spending limit for a category and period.</div></div><button class="btn secondary" id="newBudgetBtn" type="button">New budget</button></div>
-      <form id="budgetForm">
-        <div class="form-grid">
-          <div class="field"><label for="budgetCategory">Category</label><select id="budgetCategory" required><option value="Food">Food</option></select></div>
-          <div class="field"><label for="budgetPeriod">Period</label><select id="budgetPeriod" required><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></div>
-          <div class="field"><label for="budgetLimit">Limit (TZS)</label><input id="budgetLimit" type="number" min="1" step="1" required placeholder="e.g. 150000"></div>
-        </div>
-        <div class="form-actions"><button class="btn" id="saveBudgetButton" type="submit">Save budget</button><button class="btn secondary" id="cancelBudgetEdit" type="button" hidden>Cancel edit</button></div>
-      </form>
-    </div>
-    <div class="panel">
-      <div class="panel-head"><div><h2>Your budgets</h2><div class="muted">Track category limits and spending.</div></div><select id="budgetViewPeriod" aria-label="Filter budgets"><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="all">All periods</option></select></div>
-      <div id="budgetList"></div>
-    </div>
-    <div class="panel"><h2>Budget alerts</h2><div class="budget-alert-panel" id="budgetAlerts" aria-live="polite"></div></div>
-  </section>
   <section class="page" id="reports"><div class="panel"><h2>Financial summary</h2><div class="muted">Based on transactions saved in your My Finance workspace.</div><div id="reportContent" style="margin-top:18px"></div></div></section>
   <section class="page" id="insights">
   <div class="more-heading"><div><span class="more-kicker">PERSONAL MONEY COACH</span><h2>Smart Suggestions</h2><p>Practical ideas based on your recorded income and spending.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z M19 14l1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14Z"/></svg></span></div>
@@ -1400,6 +1368,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <footer class="developer-footer"><strong>Mr Nehemiah</strong><span>Founder · University Student · Independent Developer</span><small>My Finance · Founded 2026</small></footer>
   </section>
 
+<!-- Temporary hidden DOM compatibility for dashboard calculations; visible Budget UI lives in budget.html. -->
+<div class="mf-legacy-controls" hidden aria-hidden="true">
+ <section id="budgets">
+  <span id="budgetPeriodLabel"></span><span id="budgetTotal"></span><span id="budgetHeroSpent"></span><span id="budgetRemainingCopy"></span><span id="budgetHeroPercent"></span><span id="budgetCurrentMonth"></span><span id="budgetRemainingHint"></span>
+  <div id="budgetHeroProgress"></div><span id="budgetSpent"></span><span id="budgetRemaining"></span>
+  <div id="budgetEditor"><h2 id="budgetFormTitle"></h2><button id="newBudgetBtn" type="button"></button>
+   <form id="budgetForm"><select id="budgetCategory"><option value="Other">Other</option></select><select id="budgetPeriod"><option value="monthly">Monthly</option></select><input id="budgetLimit" type="number"><button id="saveBudgetButton" type="submit"></button><button id="cancelBudgetEdit" type="button" hidden></button></form>
+  </div>
+  <select id="budgetViewPeriod"><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="all">All</option></select>
+  <div id="budgetList"></div><div id="budgetAlerts"></div>
+ </section>
+</div>
 </main></div>
 <script>
 let KEY='myFinancePrototypeV1:'+(localStorage.getItem('myFinanceActiveUser')||'guest');
@@ -1689,6 +1669,7 @@ function renderSuggestions(){
  list.innerHTML=cards.map(c=>{const iconMap={'＋':'plus','◷':'clock','♡':'heart','▤':'receipt','↗':'arrowUp','↘':'arrowDown','◒':'chart','◎':'target'};return '<article class="suggestion-card '+(c.warning?'warning':'')+'"><span class="suggestion-icon">'+mfIcon(iconMap[c.icon]||'sparkles',19)+'</span><div><b>'+esc(c.title)+'</b><p>'+esc(c.body)+'</p><span class="suggestion-tag">'+esc(c.tag)+'</span></div></article>'}).join('');
 }
 function showPage(id){
+ if(id==='budgets'){window.location.href='./budget.html';return true;}
  const target=document.getElementById(id);
  if(!target||!target.classList.contains('page'))return false;
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p===target));
@@ -1697,7 +1678,6 @@ function showPage(id){
  if(pageTitle)pageTitle.textContent=names[id]||"My Finance";
  try{
   if(id==='insights')renderSuggestions();
-  if(id==='budgets')renderBudgets();
   if(id==='savings')renderSavings();
   if(['debts','planned','categories','help'].includes(id))renderWorkspacePages();
  }catch(error){console.error('My Finance page render failed:',id,error);}
@@ -2360,7 +2340,7 @@ window.mfQuickActionsApi={resetTransactionForm,updateTransactionPreview,get stat
 window.dispatchEvent(new Event("myfinance:api-ready"));
 </script>
 <script src="./notifications.js" defer></script>
-<script src="./budget-v2.js" defer></script>
+
 <style id="mfQuickModalStyles">
 .mf-modal-backdrop{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:22px;background:#21112d88;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
 .mf-modal-backdrop.open{display:flex;animation:mfFadeIn .18s ease}
