@@ -2194,7 +2194,7 @@ window.addEventListener('mf:quick-modal',e=>open(e.detail||{}));window.addEventL
   chart:'M4 19V5m0 14h16M8 15v-4m4 4V7m4 8V4'
  };
  const render=name=>'<svg class="mf-icon-art" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+(paths[name]||paths.sparkles)+'"/></svg>';
- const selectors=['.category-stat-icon','.category-record-icon','.category-bar-name span:first-child','.about-section-icon','.about-feature>span','','.home-alert-item>span:first-child'];
+ const selectors=['.category-stat-icon','.category-record-icon','.category-bar-name span:first-child','.about-section-icon','.about-feature>span','.home-alert-item>span:first-child','.mf-debt-hero-icon','.mf-ai-nav-icon','.more-feature-arrow'];
  const convert=root=>{
   if(!root||root.nodeType!==1)return;
   if(root.matches&&root.matches(selectors.join(','))){
