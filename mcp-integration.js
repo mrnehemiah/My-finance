@@ -2,7 +2,7 @@ let Client, StreamableHTTPClientTransport, UnauthorizedError;
 async function loadSdk() {
   if (Client && StreamableHTTPClientTransport) return;
   // Load one locally hosted, fully bundled SDK so the browser uses a single Zod implementation.
-  const sdkModule = await import("./mcp-sdk.bundle.js?v=20261229-cimd-clientid-seed");
+  const sdkModule = await import("./mcp-sdk.bundle.js?v=20261229-oauth-resource-token");
   Client = sdkModule.Client;
   StreamableHTTPClientTransport = sdkModule.StreamableHTTPClientTransport;
   UnauthorizedError = sdkModule.UnauthorizedError;
@@ -39,6 +39,24 @@ class MyFinanceOAuthProvider {
     };
   }
   get clientMetadataUrl() { return CLIENT_METADATA_URL; }
+  async validateResourceURL(serverUrl, resource) {
+    // Neon requires the MCP resource indicator on both authorization and token requests.
+    const expected = new URL(MCP_URL);
+    expected.hash = "";
+    const requestedServer = new URL(serverUrl);
+    requestedServer.hash = "";
+    if (requestedServer.href !== expected.href) {
+      throw new Error("Refusing an unexpected MCP authorization resource.");
+    }
+    if (resource) {
+      const advertised = new URL(resource);
+      advertised.hash = "";
+      if (advertised.href !== expected.href) {
+        throw new Error("Neon advertised a different MCP resource. Reconnect safely.");
+      }
+    }
+    return expected;
+  }
   state() {
     const current = readStore().state;
     if (current) return current;

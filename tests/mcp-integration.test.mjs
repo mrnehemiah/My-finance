@@ -10,7 +10,7 @@ const metadata = JSON.parse(read("mcp-client.json"));
 const server = read("backend/neon/functions/mfmcp/index.mjs");
 
 test("My Finance loads the MCP integration in the main app", () => {
-  assert.match(app, /src="\.\/mcp-integration\.js\?v=20261229-cimd-clientid-seed"/);
+  assert.match(app, /src="\.\/mcp-integration\.js\?v=20261229-oauth-resource-token"/);
   assert.match(client, /#finance-assistant/);
   assert.match(client, /Connect secure data/);
 });
@@ -41,8 +41,8 @@ test("browser bundle pins a CIMD-capable MCP SDK version", () => {
 });
 
 test("browser and OAuth callback load the locally bundled MCP SDK", () => {
-  assert.ok(client.includes('import("./mcp-sdk.bundle.js?v=20261229-cimd-clientid-seed")'));
-  assert.ok(callback.includes('import("./mcp-sdk.bundle.js?v=20261229-cimd-clientid-seed")'));
+  assert.ok(client.includes('import("./mcp-sdk.bundle.js?v=20261229-oauth-resource-token")'));
+  assert.ok(callback.includes('import("./mcp-sdk.bundle.js?v=20261229-oauth-resource-token")'));
   assert.doesNotMatch(client + callback, /(?:esm\.sh|jsdelivr\.net)\/npm\/@modelcontextprotocol\/sdk/);
   assert.ok(read("mcp-sdk-entry.js").includes("@modelcontextprotocol/sdk/client/index.js"));
 });
@@ -69,4 +69,13 @@ test("MCP endpoint permits only the My Finance GitHub Pages origin", () => {
   assert.match(server, /current_month_income/);
   assert.equal((server.match(/readOnlyHint:\s*true/g) || []).length, 4);
   assert.doesNotMatch(server, /registerTool\("(?:create|update|delete|transfer|pay)_/i);
+});
+
+test("OAuth provider pins the exact MCP resource for authorization and token exchange", () => {
+  assert.match(client, /async validateResourceURL\(serverUrl, resource\)/);
+  assert.match(callback, /async validateResourceURL\(serverUrl, resource\)/);
+  assert.match(client, /return expected;/);
+  assert.match(callback, /return expected;/);
+  assert.match(client, /Neon requires the MCP resource indicator on both authorization and token requests/);
+  assert.match(callback, /Pin the exact MCP audience on both the authorization and token exchange legs/);
 });
