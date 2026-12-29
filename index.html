@@ -1044,14 +1044,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       </form>
     </div>
   </section>
-  <section class="page" id="planned">
-    <div class="more-heading"><div><span class="more-kicker">PLAN AHEAD</span><h2>Planned Purchases</h2><p>Plan purchases, connect savings goals and track progress until you buy.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg></span></div>
-    <div class="activity-summary"><div class="activity-stat income-stat"><span>Planned items</span><strong id="plannedCount">0</strong><small>All upcoming plans</small></div><div class="activity-stat expense-stat"><span>Planned total</span><strong id="plannedTotal">TZS 0</strong><small>Uncompleted plans</small></div></div><div class="mf-purchase-overview" id="mfPurchaseOverview"><div><span>Purchase targets · Malengo ya ununuzi</span><strong id="mfPurchaseTarget">TZS 0</strong><small>Total planned value</small></div><div><span>Saved · Imehifadhiwa</span><strong id="mfPurchaseSaved">TZS 0</strong><small>Linked Savings contributions</small></div><div><span>Remaining · Iliyobaki</span><strong id="mfPurchaseRemaining">TZS 0</strong><small>Still needed to buy</small></div></div>
-    <div class="panel"><div class="panel-head"><div><h2>Your purchases</h2><div class="muted">Track each purchase and its linked savings progress. Record the actual cost when purchased.</div></div><button class="btn" id="newPlannedBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14m-7-7h14"/></svg> Add purchase</button></div><div id="plannedRecords" class="dashboard-list"></div></div>
-    <div class="panel saving-editor" id="plannedEditor"><div class="panel-head"><div><h2 id="plannedFormTitle">Add a planned purchase</h2><div class="muted">This is a reminder only; it does not make a payment.</div></div><button class="btn secondary" id="cancelPlannedEdit" type="button">Close</button></div>
-      <form id="plannedForm"><div class="form-grid"><div class="field"><label for="plannedTitle">Purchase name</label><input id="plannedTitle" required maxlength="90" placeholder="e.g. New laptop"></div><div class="field"><label for="plannedAmount">Expected amount</label><input id="plannedAmount" type="number" min="1" step="1" required></div><div class="field"><label for="plannedDate">Planned date</label><input id="plannedDate" type="date" required></div><div class="field"><label for="plannedCategory">Category</label><select id="plannedCategory"></select></div><div class="field"><label for="plannedRecurrence">Repeat reminder</label><select id="plannedRecurrence"><option value="none">Does not repeat</option><option value="weekly">Every week</option><option value="monthly">Every month</option><option value="yearly">Every year</option></select></div><div class="field" id="plannedRecurrenceEndWrap" hidden><label for="plannedRecurrenceEnd">Repeat until (optional)</label><input id="plannedRecurrenceEnd" type="date"><small class="muted">Leave blank to continue until you stop the reminder.</small></div><div class="field" style="grid-column:1/-1"><label for="plannedSavingsGoal">Connect to Savings Goal · Unganisha na lengo la akiba</label><select id="plannedSavingsGoal"><option value="__new__">Create a new linked Savings Goal</option></select><small class="muted">Savings contributions appear in both places but are counted only once.</small></div><div class="field" style="grid-column:1/-1"><label for="plannedNote">Note (optional)</label><input id="plannedNote" maxlength="120" placeholder="Details or saving reminder"></div></div><div class="form-actions"><button class="btn">Save plan</button></div></form>
-    </div>
-  </section>
+  
   <section class="page" id="categories">
     <div class="more-heading"><div><span class="more-kicker">PERSONALISE YOUR RECORDS</span><h2>Categories</h2><p>One place to organise, customise and understand every income and expense category.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></span></div>
     <div class="category-overview-grid">
@@ -1580,6 +1573,7 @@ function renderSuggestions(){
 function showPage(id){
  if(id==='transactions'){window.location.href='./transactions.html';return true;}
  if(id==='budgets'){window.location.href='./budget.html';return true;}
+ if(id==='planned'){window.location.href='./planned.html';return true;}
  if(id==='savings'){window.location.href='./savings.html';return true;}
  if(id==='reports'){window.location.href='./reports.html';return true;}
  const target=document.getElementById(id);
@@ -1647,7 +1641,7 @@ document.querySelectorAll('[data-home-action]').forEach(button=>button.addEventL
  const action=button.dataset.homeAction;
  if(action==='income'||action==='expense'){window.dispatchEvent(new CustomEvent('mf:quick-modal',{detail:{type:'transaction',transactionType:action}}));return;}
  if(action==='debt'){window.dispatchEvent(new CustomEvent('mf:quick-modal',{detail:{type:'debt'}}));return;}
- if(action==='planned'){window.dispatchEvent(new CustomEvent('mf:quick-modal',{detail:{type:'planned'}}));return;}
+ if(action==='planned'){window.location.href='./planned.html';return;}
 }));
 document.getElementById('homeFinancialAlerts')?.addEventListener('click',event=>{const button=event.target.closest('[data-alert-page]');if(button)showPage(button.dataset.alertPage);});
 document.addEventListener('click',event=>{
@@ -2107,22 +2101,13 @@ const defaultCategories=['Food','Transport','Education','Rent','Shopping','Salar
 let editingCategoryName=null,categoryFilter='all';
 function safeCategoryColor(value){return /^#[0-9a-f]{6}$/i.test(String(value||''))?String(value):'#9B5DE5'}
 function allCategoryNames(){return [...new Set([...defaultCategories,...state.categories.filter(c=>!c.archived).map(c=>c.name)])]}
-function refreshCategorySelects(){
- const planned=document.getElementById('plannedCategory');
- [[planned,'all']].forEach(([el,type])=>{if(!el)return;const old=el.value;const opts=allCategoryNames().filter(n=>{const c=state.categories.find(x=>x.name===n);return !c||c.type==='both'||c.type===type||type==='all'});el.innerHTML=opts.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(opts.includes(old))el.value=old;});
-}
 function renderWorkspacePages(){
- refreshCategorySelects();
- const debts=state.debts||[],payments=(state.payments||[]).filter(p=>p.type==='purchase'||p.type==='plannedPurchase');
+ const debts=state.debts||[];
  const open=debts.filter(d=>d.status!=='paid'&&Number(d.remaining??d.amount??0)>0);
  const owed=open.filter(d=>d.direction==='owe').reduce((a,d)=>a+Number(d.remaining??d.amount??0),0),lent=open.filter(d=>d.direction==='lent').reduce((a,d)=>a+Number(d.remaining??d.amount??0),0);
  const owedEl=document.getElementById('debtsOwedTotal'),lentEl=document.getElementById('debtsLentTotal');if(owedEl)owedEl.textContent=money(owed);if(lentEl)lentEl.textContent=money(lent);
  const debtList=document.getElementById('debtRecords');
  if(debtList)debtList.innerHTML=debts.length?debts.map(d=>{const remaining=Number(d.remaining??d.amount??0),paid=remaining<=0||d.status==='paid',label=d.kind==='loan'?'Loan':d.direction==='lent'?'Loan':'Debt',status=paid?'Fully Paid':d.status==='settled'?'Settled':d.dueDate&&new Date(d.dueDate+'T23:59:59')<new Date()?'Overdue':Number(d.repaid||0)>0?'Partially Paid':'Active';return '<div class="dashboard-item"><span class="dashboard-icon">'+mfIcon(d.direction==='owe'?'arrowUp':'arrowDown',19)+'</span><span class="dashboard-item-main"><b>'+esc(d.person||'Debt')+'</b><small>'+label+' · Due '+esc(d.dueDate||'not set')+(d.note?' · '+esc(d.note.slice(0,90)):'')+'</small><small><span class="workspace-tag">'+status+'</span> · Principal '+money(d.amount)+' · Interest '+money(d.interestAmount||0)+' · Repaid '+money(d.repaid||0)+'</small>'+(d.phone?'<small>☎ '+esc(d.phone)+'</small>':'')+'</span><span class="workspace-balance">'+money(remaining)+'</span><span class="workspace-record-actions">'+(d.phone?'<a href="tel:'+encodeURIComponent(d.phone)+'">Call</a><a href="https://wa.me/'+d.phone.replace(/[^0-9]/g,'').replace(/^0/,'255')+'" target="_blank" rel="noopener">WhatsApp</a>':'')+(!paid?'<button type="button" data-debt-repay="'+esc(d.id)+'">Record repayment</button>':'')+'<button type="button" data-debt-delete="'+esc(d.id)+'" class="danger">Delete</button></span></div>'}).join(''):'<div class="empty">No debt or loan records yet. Add your first record above.</div>';
- const openPlans=payments.filter(p=>p.status!=='paid'),plannedTotal=openPlans.reduce((a,p)=>a+Math.max(0,Number(p.amount||0)-(Array.isArray(p.paymentRecords)?p.paymentRecords.reduce((n,r)=>n+Math.max(0,Number(r.amount)||0),0):0)),0);
- const pc=document.getElementById('plannedCount'),pt=document.getElementById('plannedTotal');if(pc)pc.textContent=payments.length;if(pt)pt.textContent=money(plannedTotal);
- const plannedList=document.getElementById('plannedRecords');
- if(plannedList)plannedList.innerHTML=payments.length?payments.slice().sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).map(p=>{const repeat=p.recurrence&&p.recurrence!=='none'?' · Repeats '+({weekly:'weekly',monthly:'monthly',yearly:'yearly'}[p.recurrence]||'')+(p.recurrenceEndDate?' until '+esc(p.recurrenceEndDate):''):'';return '<div class="dashboard-item"><span class="dashboard-icon">'+mfIcon(p.recurrence&&p.recurrence!=='none'?'calendar':'clock',19)+'</span><span class="dashboard-item-main"><b>'+esc(p.title||'Planned item')+'</b><small>'+esc(p.category||'General')+' · '+esc(p.dueDate||'No date')+(p.note?' · '+esc(p.note):'')+repeat+'</small><small>'+(Array.isArray(p.paymentRecords)&&p.paymentRecords.length?'Paid '+money(p.paymentRecords.reduce((n,r)=>n+Number(r.amount||0),0))+' · Remaining '+money(Math.max(0,Number(p.amount||0)-p.paymentRecords.reduce((n,r)=>n+Number(r.amount||0),0))):'')+'</small><small><span class="workspace-tag">'+(p.status==='paid'?'Completed':Array.isArray(p.paymentRecords)&&p.paymentRecords.length?'Partially paid':'Planned')+'</span>'+(p.recurrence&&p.recurrence!=='none'?' · Recurring reminder':'')+'</small></span><span class="workspace-balance">'+money(Math.max(0,Number(p.amount||0)-(Array.isArray(p.paymentRecords)?p.paymentRecords.reduce((n,r)=>n+Number(r.amount||0),0):0)))+'</span><span class="workspace-record-actions">'+(p.status!=='paid'?'<button type="button" data-plan-complete="'+esc(p.id)+'">Record payment</button>':'')+'<button type="button" data-plan-delete="'+esc(p.id)+'" class="danger">Delete</button></span></div>'}).join(''):'<div class="empty">No planned purchases yet. Add a purchase or upcoming payment.</div>';
  const monthKey=new Date().toISOString().slice(0,7),transactions=state.transactions||[];
  const catalog=[...defaultCategories.map(name=>({name,type:'both',source:'default'})),...(state.categories||[]).filter(c=>!c.archived).map(c=>({...c,source:'custom'}))].filter((c,i,a)=>a.findIndex(x=>x.name.toLowerCase()===c.name.toLowerCase())===i);
  const categorySum=(name,type)=>transactions.filter(t=>t.category===name&&t.type===type).reduce((sum,t)=>sum+Number(t.amount||0),0),eligible=(c,type)=>c.type==='both'||c.type===type;
@@ -2139,7 +2124,7 @@ function renderWorkspacePages(){
 function openWorkspaceEditor(id){const el=document.getElementById(id);if(el){el.style.display='block';el.scrollIntoView({behavior:'smooth',block:'start'})}}
 function closeWorkspaceEditor(id){const el=document.getElementById(id);if(el)el.style.display='none'}
 document.getElementById('addDebtBtn').addEventListener('click',()=>{showPage('debts');prepareDebtEditor('debt')});
-document.getElementById('addPaymentBtn').addEventListener('click',()=>{showPage('planned');openWorkspaceEditor('plannedEditor')});
+document.getElementById('addPaymentBtn').addEventListener('click',()=>{window.location.href='./planned.html'});
 const debtInterestType=document.getElementById('debtInterestType'),debtRateWrap=document.getElementById('debtInterestRateWrap'),debtPeriodWrap=document.getElementById('debtInterestPeriodWrap'),debtMethodWrap=document.getElementById('debtInterestMethodWrap'),debtRateLabel=document.getElementById('debtInterestRateLabel');
 function syncDebtInterestFields(){const type=debtInterestType.value,active=type!=='none';debtRateWrap.hidden=!active;debtPeriodWrap.hidden=type!=='percentage';debtMethodWrap.hidden=type!=='percentage';debtRateLabel.textContent=type==='fixed'?'Agreed interest amount (TZS)':'Interest rate (%)';}
 debtInterestType.addEventListener('change',syncDebtInterestFields);syncDebtInterestFields();
@@ -2157,13 +2142,6 @@ loanInterestType.addEventListener('change',syncLoanInterestFields);syncLoanInter
 document.getElementById('loanAttachments').addEventListener('change',e=>{const fs=[...e.target.files],total=fs.reduce((n,f)=>n+f.size,0),p=document.getElementById('loanAttachmentPreview');if(fs.some(f=>f.size>2*1024*1024)||total>4*1024*1024){e.target.value='';p.textContent='Maximum 2 MB per file and 4 MB total.';return;}p.textContent=fs.map(f=>f.name).join(' · ');});
 document.getElementById('loanForm').addEventListener('submit',async e=>{e.preventDefault();const amount=Number(loanPrincipal.value);if(!Number.isFinite(amount)||amount<=0||!loanPerson.value.trim())return;const id='loan-'+Date.now(),type=loanInterestType.value,rate=Math.max(0,Number(loanInterestRate.value)||0),period=loanInterestPeriod.value,method=loanInterestMethod.value,start=loanGivenDate.value,due=loanDueDate.value;let periods=1,interest=0;if(type==='fixed')interest=rate;else if(type==='percentage'&&rate>0){if(period!=='once'&&start&&due){const days=Math.max(1,Math.ceil((new Date(due+'T00:00:00')-new Date(start+'T00:00:00'))/86400000));periods=period==='daily'?days:period==='weekly'?Math.max(1,Math.ceil(days/7)):period==='monthly'?Math.max(1,Math.ceil(days/30.4375)):Math.max(1,Math.ceil(days/365.25));}interest=method==='compound'?amount*(Math.pow(1+rate/100,periods)-1):amount*(rate/100)*periods;}interest=Math.round(interest*100)/100;const files=[...loanAttachments.files],attachments=await Promise.all(files.map(f=>new Promise((resolve,reject)=>{const rd=new FileReader();rd.onload=()=>resolve({name:f.name,type:f.type,dataUrl:String(rd.result)});rd.onerror=reject;rd.readAsDataURL(f);})));const record={id,kind:'debit',person:loanPerson.value.trim(),phone:loanPhone.value.trim(),direction:'lent',amount,principal:amount,interestType:type,interestRate:rate,interestPeriod:period,interestMethod:method,interestPeriods:periods,interestAmount:interest,totalDue:Math.round((amount+interest)*100)/100,remaining:Math.round((amount+interest)*100)/100,repaid:0,startDate:start,dueDate:due,note:loanNote.value.trim(),schedule:loanSchedule.value,installmentAmount:Number(loanInstallment.value)||0,attachments,status:'open',cashReceived:false,cashTransferred:false,createdAt:new Date().toISOString()};if(loanCashTransferred.checked){record.cashTransferred=true;state.transactions.push({id:'loan-out-'+id,type:'expense',amount,date:start||new Date().toISOString().slice(0,10),category:'Loan given',note:'Loan given to '+record.person,createdAt:new Date().toISOString(),linkedDebtId:id});}state.debts.push(record);loanForm.reset();syncLoanInterestFields();loanAttachmentPreview.textContent='';closeWorkspaceEditor('loanEditor');save();window.dispatchEvent(new Event('mf:quick-modal-saved'));});
 document.getElementById('debtRecords').addEventListener('click',e=>{const repay=e.target.closest('[data-debt-repay]'),del=e.target.closest('[data-debt-delete]');if(repay){const d=state.debts.find(x=>String(x.id)===repay.dataset.debtRepay);if(!d)return;const remaining=Number(d.remaining??d.amount??0);window.dispatchEvent(new CustomEvent('mf:repayment-modal',{detail:{debtId:d.id,remaining,currency:state.currency}}))}if(del){if(!confirm('Delete this debt record and its repayment history?'))return;markDeleted('debts',del.dataset.debtDelete);state.debts=state.debts.filter(x=>String(x.id)!==del.dataset.debtDelete);save()}});
-document.getElementById('newPlannedBtn').addEventListener('click',()=>{plannedForm.reset();plannedDate.value=today;openWorkspaceEditor('plannedEditor');plannedTitle.focus()});
-document.getElementById('cancelPlannedEdit').addEventListener('click',()=>closeWorkspaceEditor('plannedEditor'));
-const plannedRecurrence=document.getElementById('plannedRecurrence'),plannedRecurrenceEnd=document.getElementById('plannedRecurrenceEnd'),plannedRecurrenceEndWrap=document.getElementById('plannedRecurrenceEndWrap');
-plannedRecurrence.addEventListener('change',()=>{plannedRecurrenceEndWrap.hidden=plannedRecurrence.value==='none';if(plannedRecurrence.value==='none')plannedRecurrenceEnd.value=''});
-plannedRecurrenceEnd.addEventListener('input',()=>plannedRecurrenceEnd.setCustomValidity(''));
-document.getElementById('plannedForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number(plannedAmount.value),recurrence=plannedRecurrence.value,end=plannedRecurrenceEnd.value;if(!Number.isFinite(amount)||amount<=0||!plannedDate.value)return;if(recurrence!=='none'&&end&&end<plannedDate.value){plannedRecurrenceEnd.setCustomValidity('Repeat-until date must be on or after the first reminder date.');plannedRecurrenceEnd.reportValidity();return}plannedRecurrenceEnd.setCustomValidity('');const id=Date.now();state.payments.push({id,title:plannedTitle.value.trim(),amount,dueDate:plannedDate.value,category:plannedCategory.value,note:plannedNote.value.trim(),status:'planned',recurrence,recurrenceEndDate:recurrence==='none'?'':end,recurrenceSeriesId:recurrence==='none'?'':String(id),createdAt:new Date().toISOString()});plannedForm.reset();plannedRecurrenceEndWrap.hidden=true;closeWorkspaceEditor('plannedEditor');save();window.dispatchEvent(new Event('mf:quick-modal-saved'))});
-document.getElementById('plannedRecords').addEventListener('click',e=>{const complete=e.target.closest('[data-plan-complete]'),del=e.target.closest('[data-plan-delete]');if(complete){const p=state.payments.find(x=>String(x.id)===complete.dataset.planComplete);if(p&&p.status!=='paid'){p.status='paid';p.completedAt=new Date().toISOString();const rule=p.recurrence,base=String(p.dueDate||'');if(['weekly','monthly','yearly'].includes(rule)&&!p.nextOccurrenceCreated&&base){const parts=base.split('-').map(Number),next=new Date(Date.UTC(parts[0],parts[1]-1,parts[2]));if(rule==='weekly')next.setUTCDate(next.getUTCDate()+7);else if(rule==='monthly'){const day=next.getUTCDate();next.setUTCDate(1);next.setUTCMonth(next.getUTCMonth()+1);const last=new Date(Date.UTC(next.getUTCFullYear(),next.getUTCMonth()+1,0)).getUTCDate();next.setUTCDate(Math.min(day,last));}else{const day=next.getUTCDate(),month=next.getUTCMonth();next.setUTCDate(1);next.setUTCFullYear(next.getUTCFullYear()+1);const last=new Date(Date.UTC(next.getUTCFullYear(),month+1,0)).getUTCDate();next.setUTCMonth(month);next.setUTCDate(Math.min(day,last));}const nextDate=next.toISOString().slice(0,10);if(!p.recurrenceEndDate||nextDate<=p.recurrenceEndDate){const nextId=String(p.recurrenceSeriesId||p.id)+'-'+nextDate;if(!state.payments.some(x=>String(x.id)===nextId)){state.payments.push({...p,id:nextId,dueDate:nextDate,status:'planned',completedAt:null,nextOccurrenceCreated:false,createdAt:new Date().toISOString(),previousOccurrenceId:p.id});p.nextOccurrenceId=nextId;}p.nextOccurrenceCreated=true;}}save()}}if(del){if(!confirm('Delete this planned purchase?'))return;markDeleted('payments',del.dataset.planDelete);state.payments=state.payments.filter(x=>String(x.id)!==String(del.dataset.planDelete));save()}});
 document.getElementById('categoryFilter').addEventListener('change',e=>{categoryFilter=e.target.value;renderWorkspacePages()});
 document.getElementById('cancelCategoryEdit').addEventListener('click',()=>{editingCategoryName=null;categoryForm.reset();categoryFormHeading.textContent='Add a category';saveCategoryBtn.textContent='Add category';cancelCategoryEdit.hidden=true});
 document.getElementById('categoryForm').addEventListener('submit',e=>{e.preventDefault();const name=newCategoryName.value.trim(),type=newCategoryType.value,icon=newCategoryIcon.value,color=newCategoryColor.value;if(!name)return;const duplicate=allCategoryNames().some(x=>x.toLowerCase()===name.toLowerCase()&&x!==editingCategoryName);if(duplicate){alert('That category already exists.');return}if(editingCategoryName){const old=editingCategoryName,c=state.categories.find(x=>x.name===old);if(!c)return;state.transactions.forEach(x=>{if(x.category===old)x.category=name});state.budgets.forEach(x=>{if(x.category===old)x.category=name});state.payments.forEach(x=>{if(x.category===old)x.category=name});c.name=name;c.type=type;c.icon=icon;c.color=color;c.updatedAt=new Date().toISOString();editingCategoryName=null;categoryFormHeading.textContent='Add a category';saveCategoryBtn.textContent='Add category';cancelCategoryEdit.hidden=true;}else{clearDeleted('categories',name);state.categories.push({name,type,icon,color,createdAt:new Date().toISOString()});}categoryForm.reset();save()});
@@ -2236,7 +2214,7 @@ function openTransaction(detail){
  form.addEventListener('submit',event=>{event.preventDefault();const values=Object.fromEntries(new FormData(form).entries()),amount=Number(values.amount);if(!Number.isFinite(amount)||amount<=0){form.elements.amount.setCustomValidity('Enter an amount greater than zero.');form.reportValidity();form.elements.amount.setCustomValidity('');return;}const records=api.state.transactions;if(!Array.isArray(records)){alert('Your workspace is not ready. Please reload.');return;}let id=Date.now();while(records.some(item=>String(item.id)===String(id)))id++;records.push({id,createdAt:new Date().toISOString(),type,amount,category:values.category,date:values.date,note:String(values.note||'').trim()});api.save();close();});
  document.getElementById('mfQuickTxCancel').addEventListener('click',close);backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');setTimeout(()=>form.elements.amount.focus(),40);
 }
-function open(detail){close();previousFocus=document.activeElement;if(detail.type==='transaction'){openTransaction(detail);return;}let id,heading,sub;if(detail.type==='debt'){id='debtEditor';heading='Add debt or loan';sub='Track your debts and loans.';}else if(detail.type==='planned'){id='plannedEditor';heading='Plan a payment';sub='Create a reminder only. No payment will be made.';}else return;moved=document.getElementById(id);if(!moved)return;placeholder=document.createComment('My Finance modal return point');moved.parentNode.insertBefore(placeholder,moved);body.appendChild(moved);moved.style.display='block';title.textContent=heading;subtitle.textContent=sub;if(detail.type==='debt')document.getElementById('debtForm').reset();else{document.getElementById('plannedForm').reset();document.getElementById('plannedDate').value=new Date().toISOString().slice(0,10);}backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');setTimeout(()=>body.querySelector('input:not([type=hidden]),select')?.focus(),40);}
+function open(detail){close();previousFocus=document.activeElement;if(detail.type==='transaction'){openTransaction(detail);return;}let id,heading,sub;if(detail.type==='debt'){id='debtEditor';heading='Add debt or loan';sub='Track your debts and loans.';}else if(detail.type==='planned'){window.location.href='./planned.html';return;}else return;moved=document.getElementById(id);if(!moved)return;placeholder=document.createComment('My Finance modal return point');moved.parentNode.insertBefore(placeholder,moved);body.appendChild(moved);moved.style.display='block';title.textContent=heading;subtitle.textContent=sub;if(detail.type==='debt')document.getElementById('debtForm').reset();backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');setTimeout(()=>body.querySelector('input:not([type=hidden]),select')?.focus(),40);}
 window.addEventListener('mf:quick-modal',e=>open(e.detail||{}));window.addEventListener('mf:quick-modal-saved',close);document.getElementById('mfQuickModalClose').addEventListener('click',close);backdrop.addEventListener('click',e=>{if(e.target===backdrop)close();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&backdrop.classList.contains('open'))close();});
 
 })();
@@ -2401,133 +2379,8 @@ window.addEventListener('mf:quick-modal',e=>open(e.detail||{}));window.addEventL
 </script>
 
 
-<style id="mfIntegratedPurchaseStyles">
-.mf-purchase-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 17px}
-.mf-purchase-overview>div{padding:16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,var(--soft-pink),var(--soft-purple));min-width:0}
-.mf-purchase-overview span,.mf-purchase-overview small{display:block;color:var(--muted);font-size:11px}
-.mf-purchase-overview strong{display:block;margin:6px 0;font-size:clamp(16px,2vw,22px);letter-spacing:-.5px;overflow-wrap:anywhere}
-.mf-purchase-progress{margin:12px 0 2px;padding:11px 12px;border-radius:12px;background:var(--soft-purple);width:100%}
-.mf-purchase-progress-top{display:flex;justify-content:space-between;gap:10px;font-size:11px;margin-bottom:7px}
-.mf-purchase-progress-track{height:7px;border-radius:99px;background:var(--panel);overflow:hidden}
-.mf-purchase-progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#e83e9b,#7438c8)}
-.mf-purchase-link-note{font-size:11px;color:var(--muted);margin-top:5px}
-@media(max-width:620px){.mf-purchase-overview{grid-template-columns:1fr;gap:8px}.mf-purchase-overview>div{padding:13px}.mf-purchase-overview strong{font-size:19px}}
-</style>
-<script id="mfIntegratedPlannedPurchaseRuntime">
-(()=>{'use strict';
- const api=window.mfQuickActionsApi;
- if(!api||!document.getElementById('plannedForm'))return;
- const form=document.getElementById('plannedForm'),goalSelect=document.getElementById('plannedSavingsGoal');
- const amountInput=document.getElementById('plannedAmount'),dateInput=document.getElementById('plannedDate');
- const records=()=>Array.isArray(api.state.payments)?api.state.payments:(api.state.payments=[]);
- const goals=()=>Array.isArray(api.state.goals)?api.state.goals:(api.state.goals=[]);
- const linkedGoal=p=>goals().find(g=>String(g.id)===String(p.linkedGoalId));
- function refreshGoalOptions(){
-  if(!goalSelect)return;
-  const selected=goalSelect.value;
-  const linkedIds=new Set(records().filter(p=>p.type==='purchase'&&p.linkedGoalId).map(p=>String(p.linkedGoalId)));
-  const available=goals().filter(g=>!g.plannedPurchaseId||linkedIds.has(String(g.id)));
-  goalSelect.innerHTML='<option value="__new__">Create a new linked Savings Goal</option>'+available.map(g=>'<option value="'+String(g.id).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+String(g.name||'Savings Goal').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+' · '+Number(g.current||0).toLocaleString()+' saved</option>').join('');
-  if(Array.from(goalSelect.options).some(o=>o.value===selected))goalSelect.value=selected;
- }
- function renderPurchaseSummary(){
-  const items=records().filter(p=>p.type==='purchase'&&p.status!=='paid');
-  const target=items.reduce((s,p)=>s+Math.max(0,Number(p.amount)||0),0);
-  const saved=items.reduce((s,p)=>s+Math.min(Math.max(0,Number(p.amount)||0),Math.max(0,Number(linkedGoal(p)?.current)||0)),0);
-  const put=(id,n)=>{const el=document.getElementById(id);if(el)el.textContent=(api.state.currency||'TZS')+' '+Math.round(n).toLocaleString('en-US')};
-  put('mfPurchaseTarget',target);put('mfPurchaseSaved',saved);put('mfPurchaseRemaining',Math.max(0,target-saved));
- }
- function addProgressRows(){
-  const list=document.getElementById('plannedRecords');if(!list)return;
-  const items=records().filter(p=>p.type==='purchase').slice().sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||''));
-  const cards=Array.from(list.querySelectorAll('.dashboard-item'));
-  items.forEach(p=>{
-   const card=cards.find(el=>Array.from(el.querySelectorAll('[data-plan-complete],[data-plan-delete]')).some(btn=>btn.dataset.planComplete===String(p.id)||btn.dataset.planDelete===String(p.id)));
-   const g=linkedGoal(p);if(!card||!g)return;
-   const current=Math.max(0,Number(g.current||0)),target=Math.max(0,Number(p.amount||0)),pct=target?Math.min(100,current/target*100):0;
-   const section=document.createElement('div');section.className='mf-purchase-progress';
-   const top=document.createElement('div');top.className='mf-purchase-progress-top';
-   const left=document.createElement('span');left.textContent='Savings progress · Maendeleo ya akiba';
-   const right=document.createElement('strong');right.textContent=pct.toFixed(0)+'%';
-   top.append(left,right);
-   const track=document.createElement('div');track.className='mf-purchase-progress-track';
-   const fill=document.createElement('div');fill.className='mf-purchase-progress-fill';fill.style.width=pct+'%';track.append(fill);
-   const note=document.createElement('div');note.className='mf-purchase-link-note';note.textContent='Saved '+(api.state.currency||'TZS')+' '+current.toLocaleString('en-US')+' · Remaining '+(api.state.currency||'TZS')+' '+Math.max(0,target-current).toLocaleString('en-US')+' · Linked to Savings';
-   section.append(top,track,note);card.append(section);
-   const complete=card.querySelector('[data-plan-complete]');if(complete)complete.textContent='Mark purchased';
-  });
- }
- const originalWorkspace=window.renderWorkspacePages;
- if(typeof originalWorkspace==='function'&&!originalWorkspace.__mfPurchaseWrapped){
-  const wrapped=function(){originalWorkspace();refreshGoalOptions();renderPurchaseSummary();addProgressRows();};
-  wrapped.__mfPurchaseWrapped=true;window.renderWorkspacePages=wrapped;
- }
- const originalShow=window.showPage;
- if(typeof originalShow==='function'&&!originalShow.__mfPurchaseWrapped){
-  const wrapped=function(id){originalShow(id);if(id==='planned'){refreshGoalOptions();renderPurchaseSummary();addProgressRows();}};
-  wrapped.__mfPurchaseWrapped=true;window.showPage=wrapped;
- }
- /* A linked Savings Goal keeps its own target and deadline. Purchase amount is independent. */
- form.addEventListener('submit',event=>{
-  event.preventDefault();event.stopImmediatePropagation();
-  const amount=Number(amountInput.value),title=document.getElementById('plannedTitle').value.trim(),dueDate=dateInput.value;
-  if(!title||!Number.isFinite(amount)||amount<=0||!dueDate){form.reportValidity();return;}
-  const id='purchase-'+Date.now(),selected=goalSelect.value;
-  let goal;
-  if(selected==='__new__'||!selected){
-   const goalId='purchase-goal-'+Date.now();
-   goal={id:goalId,name:title,target:amount,current:0,date:dueDate,contributions:[],plannedPurchaseId:id,createdAt:new Date().toISOString()};
-   goals().push(goal);
-  }else{
-   goal=goals().find(g=>String(g.id)===String(selected));
-   if(!goal){alert('The selected Savings Goal could not be found. Please choose again.');return;}
-   if(goal.plannedPurchaseId&&records().some(p=>String(p.id)===String(goal.plannedPurchaseId)&&p.status!=='paid')){alert('That Savings Goal is already linked to another active purchase. Choose another goal.');return;}
-   /* Preserve the existing Savings Goal target and deadline. The purchase has its own amount and due date. */
-   goal.plannedPurchaseId=id;
-  }
-  records().push({id,type:'purchase',title,amount,dueDate,category:document.getElementById('plannedCategory').value,note:document.getElementById('plannedNote').value.trim(),status:'planned',linkedGoalId:goal.id,createdAt:new Date().toISOString()});
-  form.reset();dateInput.value=new Date().toISOString().slice(0,10);refreshGoalOptions();api.save();window.dispatchEvent(new Event('mf:quick-modal-saved'));
- },true);
-  const nextPurchaseDate=(date,rule)=>window.MyFinanceFinanceCore.nextPurchaseDate(date,rule);
-  let advancingPurchases=false;
-  const advanceRecurringPurchases=()=>{if(advancingPurchases)return;advancingPurchases=true;let changed=false;try{const todayKey=new Date().toISOString().slice(0,10);for(const p of records().slice()){if(p.type!=='purchase'||p.status==='paid'||p.nextOccurrenceCreated||(p.recurrence||'none')==='none'||String(p.dueDate||'')>todayKey)continue;const nextDate=nextPurchaseDate(p.dueDate,p.recurrence);if(!nextDate||(p.recurrenceEndDate&&nextDate>p.recurrenceEndDate)){p.nextOccurrenceCreated=true;changed=true;continue;}const nextId=String(p.recurrenceSeriesId||p.id)+'-'+nextDate;if(!records().some(item=>String(item.id)===nextId)){const nextGoalId='purchase-goal-'+nextId,createdAt=new Date().toISOString();goals().push({id:nextGoalId,name:p.title,target:Number(p.amount||0),current:0,date:nextDate,contributions:[],plannedPurchaseId:nextId,createdAt});records().push({...p,id:nextId,recurrenceSeriesId:String(p.recurrenceSeriesId||p.id),dueDate:nextDate,status:'planned',linkedGoalId:nextGoalId,actualAmount:undefined,savingsFundedAmount:undefined,completedAt:undefined,nextOccurrenceCreated:false,createdAt});}p.nextOccurrenceCreated=true;changed=true;}}finally{if(changed)api.save();advancingPurchases=false;}};
- document.getElementById('plannedRecords')?.addEventListener('click',event=>{
-  const complete=event.target.closest('[data-plan-complete]'),del=event.target.closest('[data-plan-delete]');
 
-  if(complete){
-   const p=records().find(x=>String(x.id)===String(complete.dataset.planComplete));if(!p||p.type!=='purchase'||p.status==='paid')return;
-   event.preventDefault();event.stopImmediatePropagation();
-   const actual=window.prompt('Enter the actual amount paid for '+p.title+' in '+(api.state.currency||'TZS')+'. The expense will be recorded in Activity.',String(p.amount));
-   if(actual===null)return;
-   const paid=Number(actual);if(!Number.isFinite(paid)||paid<=0){alert('Enter a valid purchase amount.');return;}
-   const g=linkedGoal(p),available=Math.max(0,Number(g?.current||0)),suggested=Math.min(paid,available);
-   const savingsInput=window.prompt('How much of this purchase was funded from the linked Savings Goal? Enter 0 if it was paid from other money.',String(suggested));if(savingsInput===null)return;
-   const funded=Number(savingsInput);if(!Number.isFinite(funded)||funded<0||funded>Math.min(paid,available)){alert('Savings-funded amount must be between 0 and the available linked savings / actual purchase amount.');return;}
-   const completedAt=new Date().toISOString();
-   if(!api.state.transactions.some(t=>String(t.linkedPlannedPurchaseId)===String(p.id))){
-    api.state.transactions.push({id:'purchase-expense-'+p.id,type:'expense',amount:paid,category:p.category||'Shopping',date:new Date().toISOString().slice(0,10),note:'Purchased: '+p.title,createdAt:completedAt,linkedPlannedPurchaseId:p.id});
-   }
-   if(g&&funded>0){g.current=Math.max(0,available-funded);g.contributions=Array.isArray(g.contributions)?g.contributions:[];g.contributions.push({id:'purchase-use-'+p.id,amount:-funded,date:new Date().toISOString().slice(0,10),note:'Savings used for planned purchase: '+p.title,kind:'purchase',linkedPlannedPurchaseId:p.id,createdAt:completedAt});}
-   p.status='paid';p.actualAmount=paid;p.savingsFundedAmount=funded;p.completedAt=completedAt;
-   if(g){if(g.current<=0){g.purchaseCompletedAt=completedAt;delete g.plannedPurchaseId;}else{g.name=g.name||('Savings after '+p.title);delete g.plannedPurchaseId;delete g.purchaseCompletedAt;}}
-   const rule=p.recurrence||'none',nextDate=nextPurchaseDate(p.dueDate,rule);
-   if(nextDate&&(!p.recurrenceEndDate||nextDate<=p.recurrenceEndDate)&&!p.nextOccurrenceCreated){const nextId=String(p.recurrenceSeriesId||p.id)+'-'+nextDate;if(!records().some(x=>String(x.id)===nextId)){const nextGoalId='purchase-goal-'+nextId;goals().push({id:nextGoalId,name:p.title,target:Number(p.amount||0),current:0,date:nextDate,contributions:[],plannedPurchaseId:nextId,createdAt:completedAt});records().push({...p,id:nextId,recurrenceSeriesId:String(p.recurrenceSeriesId||p.id),dueDate:nextDate,status:'planned',linkedGoalId:nextGoalId,actualAmount:undefined,savingsFundedAmount:undefined,completedAt:undefined,nextOccurrenceCreated:false,createdAt:completedAt});}p.nextOccurrenceCreated=true;}
-   api.save();return;
-  }
-  if(del){
-   const p=records().find(x=>String(x.id)===String(del.dataset.planDelete));if(!p||p.type!=='purchase')return;
-   event.preventDefault();event.stopImmediatePropagation();
-   if(!confirm('Delete this planned purchase? Its linked Savings Goal and contributions will be kept in Savings.'))return;
-   const g=linkedGoal(p);if(g)delete g.plannedPurchaseId;
-   window.mfMarkDeleted?.('payments',p.id);
-   api.state.payments=records().filter(x=>String(x.id)!==String(p.id));api.save();
-  }
- },true);
- window.addEventListener('myfinance:data-changed',()=>{advanceRecurringPurchases();refreshGoalOptions();renderPurchaseSummary();addProgressRows();});
- window.addEventListener('myfinance:cloud-loaded',()=>{advanceRecurringPurchases();refreshGoalOptions();renderPurchaseSummary();addProgressRows();});
- refreshGoalOptions();advanceRecurringPurchases();renderPurchaseSummary();
-})();
-</script>
+
 
 
 <style id="mfDeveloperProfileStyles">
@@ -3115,9 +2968,6 @@ window.addEventListener('myfinance:user-changed',()=>{layout=read();applyLayout(
 .mf-payment-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
 .mf-payment-foot small{max-width:68%;color:var(--muted,#777);font-size:10px;line-height:1.5}
 @media(max-width:520px){.mf-payment-stats{gap:6px}.mf-payment-stats>div{padding:10px 8px}.mf-payment-stats small{font-size:10px}.mf-payment-foot{align-items:flex-start;flex-direction:column}.mf-payment-foot small{max-width:100%}}
-</style><style>
-#plannedRecurrenceEndWrap[hidden]{display:none!important}
-#plannedRecurrenceEndWrap small{display:block;margin-top:5px}
 </style>
 <style id="mf-3d-responsive-upgrade">
 /* My Finance: unified premium 3D icon language */
@@ -3236,126 +3086,8 @@ input,select,textarea{max-width:100%;min-width:0}
 }
 </style>
 
-<script id="mfReliableSavingsPurchaseSave">
-(()=>{'use strict';
- const api=window.mfQuickActionsApi;
- if(!api||typeof api.save!=='function')return;
- const byId=id=>document.getElementById(id);
- function feedback(form,message,error=false){
-  let node=form.querySelector('.mf-save-feedback');
-  if(!node){node=document.createElement('p');node.className='mf-save-feedback';node.setAttribute('role','status');node.setAttribute('aria-live','polite');const actions=form.querySelector('.form-actions');if(actions)actions.insertAdjacentElement('afterend',node);else form.appendChild(node);}
-  node.textContent=message;node.dataset.state=error?'error':'success';
- }
- function validPositive(value){const n=Number(value);return Number.isFinite(n)&&n>0?n:null;}
- document.addEventListener('submit',event=>{
-  const form=event.target;
-  if(!form||form.id!=='plannedForm')return;
-  event.preventDefault();event.stopImmediatePropagation();
-  try{
-   const state=api.state;
-   state.goals=Array.isArray(state.goals)?state.goals:[];
-   state.payments=Array.isArray(state.payments)?state.payments:[];
-   const title=byId('plannedTitle').value.trim(),amount=validPositive(byId('plannedAmount').value),dueDate=byId('plannedDate').value,goalSelect=byId('plannedSavingsGoal'),recurrence=byId('plannedRecurrence')?.value||'none',recurrenceEndDate=byId('plannedRecurrenceEnd')?.value||'';
-   if(!title||!amount||!dueDate){form.reportValidity();feedback(form,'Complete the purchase name, amount and planned date.',true);return;}
-   if(recurrence!=='none'&&recurrenceEndDate&&recurrenceEndDate<dueDate){feedback(form,'Repeat-until date must be on or after the planned date.',true);return;}
-   const id='purchase-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),selected=goalSelect?.value||'__new__';
-   let goal;
-   if(selected==='__new__'){
-    goal={id:'purchase-goal-'+id,name:title,target:amount,current:0,date:dueDate,contributions:[],plannedPurchaseId:id,createdAt:new Date().toISOString()};
-    state.goals.push(goal);
-   }else{
-    goal=state.goals.find(g=>String(g.id)===String(selected));
-    if(!goal){feedback(form,'The selected Savings Goal was not found. Please choose it again.',true);return;}
-    if(goal.plannedPurchaseId&&state.payments.some(p=>String(p.id)===String(goal.plannedPurchaseId)&&p.status!=='paid')){feedback(form,'That Savings Goal is already linked to another active purchase. Choose another goal.',true);return;}
-    goal.plannedPurchaseId=id;
-   }
-   state.payments.push({id,type:'purchase',title,amount,dueDate,category:byId('plannedCategory').value,note:byId('plannedNote').value.trim(),status:'planned',linkedGoalId:goal.id,recurrence,recurrenceEndDate,recurrenceSeriesId:id,nextOccurrenceCreated:false,createdAt:new Date().toISOString()});
-   form.reset();byId('plannedDate').value=new Date().toISOString().slice(0,10);
-   api.save();window.dispatchEvent(new Event('mf:quick-modal-saved'));feedback(form,'Planned purchase saved successfully.');
-  }catch(error){console.error('My Finance save failed:',error);feedback(form,'Could not save this record: '+(error?.message||'Please try again.'),true);}
- },true);
-})();
-</script>
-<style id="mfReliableSavingsPurchaseSaveStyles">
-.mf-save-feedback{margin:10px 0 0;padding:10px 12px;border-radius:12px;font-size:12px;font-weight:700;background:var(--soft-purple);color:var(--purple)}
-.mf-save-feedback[data-state="error"]{background:#fff0f1;color:#b42336}
-.mf-save-feedback[data-state="success"]{background:#eefaf2;color:#187344}
 
-/* Sidebar navigation — premium dimensional icon system */
-.mf-side-nav{gap:9px}
-.mf-side-nav>button{
-  position:relative;isolation:isolate;min-height:52px;padding:10px 13px 10px 12px;
-  gap:13px;border:1px solid transparent;border-radius:15px;
-  color:#eadff1;background:transparent;
-  transition:transform .22s ease,background .22s ease,border-color .22s ease,box-shadow .22s ease;
-}
-.mf-side-nav>button .nav-icon{
-  position:relative;width:36px;height:36px;flex:0 0 36px;
-  display:grid;place-items:center;border-radius:12px;
-  color:#f7c8e5;
-  background:linear-gradient(145deg,#654477 0%,#432a58 58%,#342044 100%);
-  border:1px solid #ffffff20;
-  box-shadow:inset 0 1px 1px #ffffff38,inset 0 -3px 5px #1b102b66,0 5px 10px #170d234d;
-  transition:transform .22s ease,background .22s ease,box-shadow .22s ease,color .22s ease;
-}
-.mf-side-nav>button .nav-icon:before{
-  content:"";position:absolute;inset:2px 3px auto;height:42%;border-radius:9px;
-  background:linear-gradient(180deg,#ffffff30,transparent);pointer-events:none;
-}
-.mf-side-nav>button .nav-icon svg{
-  position:relative;width:21px;height:21px;fill:none;stroke:currentColor;
-  stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;
-  filter:drop-shadow(0 1px 1px #160b24a6);
-}
-.mf-side-nav>button .nav-label{font-size:13px;font-weight:700;letter-spacing:-.12px}
-.mf-side-nav>button:hover{
-  transform:translateX(3px);background:#ffffff0d;border-color:#ffffff18;
-  box-shadow:0 7px 16px #160b2430;
-}
-.mf-side-nav>button:hover .nav-icon{
-  transform:translateY(-2px) rotate(-2deg);color:#fff;
-  background:linear-gradient(145deg,#e879b9 0%,#a35bd1 55%,#7043a8 100%);
-  box-shadow:inset 0 1px 2px #ffffff80,inset 0 -3px 5px #4a1d6470,0 8px 15px #e83e9b45;
-}
-.mf-side-nav>button.active{
-  color:#fff;background:linear-gradient(105deg,#e83e9b 0%,#9d4fc0 55%,#7438c8 100%);
-  border-color:#ffffff32;box-shadow:0 9px 20px #1b0e2d55,inset 0 1px 0 #ffffff40;
-}
-.mf-side-nav>button.active .nav-icon{
-  color:#fff;background:linear-gradient(145deg,#ffffff40,#ffffff12);
-  border-color:#ffffff58;box-shadow:inset 0 1px 2px #ffffff70,inset 0 -3px 5px #42134b38,0 4px 10px #32113f40;
-}
-.mf-side-nav>button.active .nav-icon svg{filter:drop-shadow(0 2px 2px #35103980)}
-.mf-side-nav>button:focus-visible,.mf-sidebar-bottom .mf-sidebar-action:focus-visible{
-  outline:2px solid #f6a8d5;outline-offset:3px;
-}
-.mf-sidebar-bottom .mf-sidebar-action{
-  display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 11px;
-  border:1px solid transparent;border-radius:13px;transition:background .2s ease,transform .2s ease,border-color .2s ease;
-}
-.mf-sidebar-bottom .mf-sidebar-action>span{
-  width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;
-  border-radius:11px;color:#e9b8df;
-  background:linear-gradient(145deg,#604071,#3b2850);
-  border:1px solid #ffffff20;
-  box-shadow:inset 0 1px 1px #ffffff35,inset 0 -3px 4px #1b102b66,0 4px 9px #170d2340;
-  transition:transform .2s ease,background .2s ease,box-shadow .2s ease;
-}
-.mf-sidebar-bottom .mf-sidebar-action>span svg{
-  width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;
-  stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #160b2480);
-}
-.mf-sidebar-bottom .mf-sidebar-action:hover{background:#ffffff0d;border-color:#ffffff16;transform:translateX(2px)}
-.mf-sidebar-bottom .mf-sidebar-action:hover>span{
-  transform:translateY(-1px);color:#fff;background:linear-gradient(145deg,#e879b9,#7545ad);
-  box-shadow:inset 0 1px 1px #ffffff70,0 6px 12px #e83e9b35;
-}
-@media(prefers-reduced-motion:reduce){
-  .mf-side-nav>button,.mf-side-nav>button .nav-icon,.mf-sidebar-bottom .mf-sidebar-action,
-  .mf-sidebar-bottom .mf-sidebar-action>span{transition:none}
-}
 
-</style>
 <style id="myFinanceSavingsRebuild">
 #savings .sv-page-top{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin:4px 0 20px}#savings .sv-page-top h1{font-size:clamp(27px,4vw,34px);letter-spacing:-1.2px;margin:5px 0}#savings .sv-page-top p{margin:0;max-width:560px}#savings .sv-primary-action{min-height:44px;white-space:nowrap;border-radius:13px;box-shadow:0 8px 20px #9b54bb25}
 #savings .sv-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 170px;align-items:center;gap:22px;padding:25px 27px 30px;border-radius:24px;color:#fff;background:linear-gradient(115deg,#d85ba4 0%,#a65ac4 52%,#6849b8 100%);box-shadow:0 16px 36px #7444a526;margin-bottom:15px}

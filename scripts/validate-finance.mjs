@@ -76,16 +76,50 @@ if (!savingsHtml.includes('id="goalForm"') || !savingsHtml.includes('id="contrib
 if (!savingsScript.includes('from "./workspace-runtime.mjs"') || !savingsScript.includes("api.save()")) {
   throw new Error("Savings page must use the shared authenticated workspace and save lifecycle.");
 }
-const moduleCheck = spawnSync(process.execPath, ["--check", "--input-type=module"], {
+const savingsCheck = spawnSync(process.execPath, ["--check", "--input-type=module"], {
   input: savingsScript,
   encoding: "utf8",
 });
-if (moduleCheck.status !== 0) throw new Error("Standalone Savings runtime failed syntax check:\n" + moduleCheck.stderr);
+if (savingsCheck.status !== 0) throw new Error("Standalone Savings runtime failed syntax check:\\n" + savingsCheck.stderr);
 if (html.includes('id="savings"') || html.includes('id="goalForm"') || html.includes('id="contributionForm"')) {
   throw new Error("Legacy Savings UI must not remain inside the Dashboard.");
 }
-for (const id of ["plannedForm"]) {
-  if (!html.includes('id="' + id + '"')) throw new Error("Required Dashboard workflow control is missing: " + id);
+if (!html.includes("if(id==='savings'){window.location.href='./savings.html';return true;}")) {
+  throw new Error("Dashboard Savings navigation is not routed to savings.html.");
 }
 
+const plannedHtmlPath = resolve(root, "planned.html");
+const plannedPageScriptPath = resolve(root, "planned-page.js");
+const plannedRuntimePath = resolve(root, "planned-purchase-runtime.js");
+if (![plannedHtmlPath, plannedPageScriptPath, plannedRuntimePath].every(existsSync)) {
+  throw new Error("Standalone Planned Purchases page or runtime is missing.");
+}
+const plannedHtml = readFileSync(plannedHtmlPath, "utf8");
+const plannedPageScript = readFileSync(plannedPageScriptPath, "utf8");
+const plannedRuntime = readFileSync(plannedRuntimePath, "utf8");
+if (!plannedHtml.includes('src="./finance-integrity-core.js"') || !plannedHtml.includes('src="./planned-page.js"')) {
+  throw new Error("Planned Purchases page dependencies are not linked.");
+}
+if (!plannedHtml.includes('id="plannedForm"') || !plannedHtml.includes('id="plannedRecords"') || !plannedHtml.includes('id="plannedSavingsGoal"')) {
+  throw new Error("Planned Purchases page is missing required workflow controls.");
+}
+if (!plannedPageScript.includes('from "./workspace-runtime.mjs"') || !plannedRuntime.includes("api.save()")) {
+  throw new Error("Planned Purchases must use the shared authenticated workspace and save lifecycle.");
+}
+const plannedModuleCheck = spawnSync(process.execPath, ["--check", "--input-type=module"], {
+  input: plannedPageScript,
+  encoding: "utf8",
+});
+if (plannedModuleCheck.status !== 0) throw new Error("Planned page module failed syntax check:\\n" + plannedModuleCheck.stderr);
+try {
+  new vm.Script(plannedRuntime, { filename: "planned-purchase-runtime.js" });
+} catch (error) {
+  throw new Error("Planned purchase runtime failed syntax check: " + error.message);
+}
+if (html.includes('id="planned"') || html.includes('id="plannedForm"') || html.includes("mfIntegratedPlannedPurchaseRuntime") || html.includes("mfReliableSavingsPurchaseSave")) {
+  throw new Error("Legacy Planned Purchases UI and runtime must not remain inside the Dashboard.");
+}
+if (!html.includes("if(id==='planned'){window.location.href='./planned.html';return true;}")) {
+  throw new Error("Dashboard Planned Purchases navigation is not routed to planned.html.");
+}
 console.log("Source validation passed: " + classicCount + " inline classic scripts, " + moduleCount + " inline modules, " + scriptSources.length + " external script references.");
