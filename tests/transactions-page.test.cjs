@@ -37,3 +37,12 @@ test("Transactions page remains informational and does not initiate payments", (
   const source = fs.readFileSync(path.join(root, "transaction-history.js"), "utf8");
   assert.doesNotMatch(html + source, /paymentGateway|initiatePayment|transferMoney|sendMoney/i);
 });
+
+test("Transaction entry waits until the history runtime has initialized", () => {
+  const html = fs.readFileSync(path.join(root, "transactions.html"), "utf8");
+  const history = fs.readFileSync(path.join(root, "transaction-history.js"), "utf8");
+  assert.match(history, /__mfTransactionHistoryReady=true/);
+  assert.match(history, /myfinance:transaction-history-ready/);
+  assert.match(html, /if \(window\.__mfTransactionHistoryReady\) loadEntryScript\(\)/);
+  assert.match(html, /addEventListener\("myfinance:transaction-history-ready"/);
+});
