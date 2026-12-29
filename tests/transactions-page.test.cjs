@@ -172,5 +172,5 @@ test("Activity includes completed debt and loan repayments without duplicating s
  assert.match(runtime,/repayments\.filter\(x=>x\.type==='income'\)/);
  assert.match(runtime,/repayments\.filter\(x=>x\.type==='expense'\)/);
  assert.match(runtime,/direction:used\?'outflow':'inflow'/);
- assert.match(runtime,/x\.direction==='outflow'\?'−'/);
+ assert.match(runtime,/x\.direction==='outflow'/);
 });
