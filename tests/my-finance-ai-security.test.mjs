@@ -288,3 +288,46 @@ test("financial data quality reports inconsistent records without modifying them
   assert.equal(result.truncated, false);
   assert.match(result.limitations, /does not change or delete records/i);
 });
+
+
+test("cash flow forecast uses completed months, weighted averages and known planned payments", async () => {
+  const { runFinancialTool, chooseTool } = await import("../cloudflare/my-finance-ai/worker.js");
+  assert.equal(chooseTool("Nitabirie cash flow yangu", false), "financial_forecasting");
+  const result = runFinancialTool("financial_forecasting", {
+    period: "2026-12", currency: "TZS",
+    monthHistory: [
+      { month: "2026-07", income: 100000, expenses: 60000 },
+      { month: "2026-08", income: 110000, expenses: 70000 },
+      { month: "2026-09", income: 120000, expenses: 80000 },
+      { month: "2026-10", income: 130000, expenses: 90000 },
+      { month: "2026-11", income: 140000, expenses: 100000 },
+      { month: "2026-12", income: 900000, expenses: 800000 }
+    ],
+    plannedPayments: [
+      { amount: 15000, dueDate: "2027-01-15", status: "planned" },
+      { amount: 5000, dueDate: "2027-02-01", status: "paid" },
+      { amount: 7000, dueDate: "2027-03-10", status: "planned" }
+    ]
+  });
+  assert.deepEqual(result.historyMonthsUsed, ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11"]);
+  assert.equal(result.monthsWithData, 5);
+  assert.equal(result.forecasts.length, 3);
+  assert.equal(result.forecasts[0].month, "2027-01");
+  assert.equal(result.forecasts[0].knownPlannedPayments.amount, 15000);
+  assert.equal(result.forecasts[0].netAfterKnownPayments.amount, result.forecasts[0].operatingNet.amount - 15000);
+  assert.equal(result.forecasts[1].knownPlannedPayments.amount, 0);
+  assert.equal(result.forecasts[2].knownPlannedPayments.amount, 7000);
+  assert.match(result.limitations, /not included/i);
+});
+
+test("cash flow forecast returns an explicit low-confidence result with insufficient history", async () => {
+  const { runFinancialTool } = await import("../cloudflare/my-finance-ai/worker.js");
+  const result = runFinancialTool("financial_forecasting", {
+    period: "2026-12", currency: "TZS",
+    monthHistory: [{ month: "2026-11", income: 50000, expenses: 30000 }]
+  });
+  assert.equal(result.confidence, "low");
+  assert.equal(result.forecasts.length, 3);
+  assert.match(result.warning, /Too little completed-month history/i);
+  assert.equal(result.forecasts[0].operatingNet.amount, 20000);
+});
