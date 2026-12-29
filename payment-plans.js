@@ -140,9 +140,10 @@ function init(api){
   $("ppCalendarGrid").innerHTML=html;
   $("ppClearCalendar").hidden=!calendarSelected;
  };
- const render=()=>{if(!ready)return;renderStats();renderList();renderCalendar();};
+ let advancingRecurring=false;
+ const render=()=>{if(!ready)return;if(!advancingRecurring){const due=plans().slice().find(plan=>(plan.recurrence||"none")!=="none"&&plan.status!=="cancelled"&&!plan.nextOccurrenceCreated&&String(plan.dueDate||"")<=today());if(due){advancingRecurring=true;createNextOccurrence(due);api.save();advancingRecurring=false;return;}}renderStats();renderList();renderCalendar();};
  const createNextOccurrence=plan=>{
-  if((plan.recurrence||"none")==="none"||plan.nextOccurrenceCreated||!plan.dueDate)return;
+  if((plan.recurrence||"none")==="none"||plan.nextOccurrenceCreated||!plan.dueDate||plan.status==="cancelled")return;
   const nextDate=core.nextDueDate(plan);
   if(!nextDate|| (plan.recurrenceEndDate&&nextDate>plan.recurrenceEndDate))return;
   const series=String(plan.recurrenceSeriesId||plan.id),nextId=series+"-"+nextDate;
@@ -207,6 +208,7 @@ function init(api){
    const id="payment-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);
    data.id=id;data.status="planned";data.paymentRecords=[];data.recurrenceSeriesId=recurrence==="none"?"":id;data.createdAt=new Date().toISOString();data.nextOccurrenceCreated=false;
    plans().push(data);
+   if(recurrence!=="none")createNextOccurrence(data);
   }
   closeEditors();api.save();render();
  });
