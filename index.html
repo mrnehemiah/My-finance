@@ -2678,11 +2678,12 @@ window.mfCloseQuickModal=close;
   records().push({id,type:'purchase',title,amount,dueDate,category:document.getElementById('plannedCategory').value,note:document.getElementById('plannedNote').value.trim(),status:'planned',linkedGoalId:goal.id,createdAt:new Date().toISOString()});
   form.reset();dateInput.value=new Date().toISOString().slice(0,10);refreshGoalOptions();api.save();window.dispatchEvent(new Event('mf:quick-modal-saved'));
  },true);
- document.getElementById('plannedRecords')?.addEventListener('click',event=>{
-  const complete=event.target.closest('[data-plan-complete]'),del=event.target.closest('[data-plan-delete]');
   const nextPurchaseDate=(date,rule)=>window.MyFinanceFinanceCore.nextPurchaseDate(date,rule);
   let advancingPurchases=false;
   const advanceRecurringPurchases=()=>{if(advancingPurchases)return;advancingPurchases=true;let changed=false;try{const todayKey=new Date().toISOString().slice(0,10);for(const p of records().slice()){if(p.type!=='purchase'||p.status==='paid'||p.nextOccurrenceCreated||(p.recurrence||'none')==='none'||String(p.dueDate||'')>todayKey)continue;const nextDate=nextPurchaseDate(p.dueDate,p.recurrence);if(!nextDate||(p.recurrenceEndDate&&nextDate>p.recurrenceEndDate)){p.nextOccurrenceCreated=true;changed=true;continue;}const nextId=String(p.recurrenceSeriesId||p.id)+'-'+nextDate;if(!records().some(item=>String(item.id)===nextId)){const nextGoalId='purchase-goal-'+nextId,createdAt=new Date().toISOString();goals().push({id:nextGoalId,name:p.title,target:Number(p.amount||0),current:0,date:nextDate,contributions:[],plannedPurchaseId:nextId,createdAt});records().push({...p,id:nextId,recurrenceSeriesId:String(p.recurrenceSeriesId||p.id),dueDate:nextDate,status:'planned',linkedGoalId:nextGoalId,actualAmount:undefined,savingsFundedAmount:undefined,completedAt:undefined,nextOccurrenceCreated:false,createdAt});}p.nextOccurrenceCreated=true;changed=true;}}finally{if(changed)api.save();advancingPurchases=false;}};
+ document.getElementById('plannedRecords')?.addEventListener('click',event=>{
+  const complete=event.target.closest('[data-plan-complete]'),del=event.target.closest('[data-plan-delete]');
+
   if(complete){
    const p=records().find(x=>String(x.id)===String(complete.dataset.planComplete));if(!p||p.type!=='purchase'||p.status==='paid')return;
    event.preventDefault();event.stopImmediatePropagation();
@@ -3432,10 +3433,10 @@ input,select,textarea{max-width:100%;min-width:0}
     api.save();feedback(form,'Savings contribution saved successfully.');
     return;
    }
-   const title=byId('plannedTitle').value.trim(),amount=validPositive(byId('plannedAmount').value),dueDate=byId('plannedDate').value,goalSelect=byId('plannedSavingsGoal');
+   const title=byId('plannedTitle').value.trim(),amount=validPositive(byId('plannedAmount').value),dueDate=byId('plannedDate').value,goalSelect=byId('plannedSavingsGoal'),recurrence=byId('plannedRecurrence')?.value||'none',recurrenceEndDate=byId('plannedRecurrenceEnd')?.value||'';
    if(!title||!amount||!dueDate){form.reportValidity();feedback(form,'Complete the purchase name, amount and planned date.',true);return;}
    if(recurrence!=='none'&&recurrenceEndDate&&recurrenceEndDate<dueDate){feedback(form,'Repeat-until date must be on or after the planned date.',true);return;}
-   const id='purchase-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),selected=goalSelect?.value||'__new__',recurrence=byId('plannedRecurrence')?.value||'none',recurrenceEndDate=byId('plannedRecurrenceEnd')?.value||'';
+   const id='purchase-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),selected=goalSelect?.value||'__new__';
    let goal;
    if(selected==='__new__'){
     goal={id:'purchase-goal-'+id,name:title,target:amount,current:0,date:dueDate,contributions:[],plannedPurchaseId:id,createdAt:new Date().toISOString()};
