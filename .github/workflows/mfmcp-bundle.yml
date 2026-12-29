@@ -2,7 +2,7 @@ name: Build My Finance MCP deployment bundle
 
 on:
   push:
-    branches: ['fix/mfmcp-deployment-bundle', 'fix/mfmcp-production-deploy', 'fix/mfmcp-bundle-export']
+    branches: ['fix/mfmcp-deployment-bundle', 'fix/mfmcp-production-deploy', 'fix/mfmcp-bundle-export', 'fix/mfmcp-browser-deploy']
     paths:
       - 'backend/neon/functions/mfmcp/**'
       - '.github/workflows/mfmcp-bundle.yml'
@@ -12,7 +12,7 @@ on:
       - '.github/workflows/mfmcp-bundle.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -52,6 +52,17 @@ jobs:
           name: mfmcp-function-bundle
           path: backend/neon/functions/mfmcp/mfmcp-function.zip
           retention-days: 1
+      - name: Export temporary base64 deployment bundle
+        if: github.event_name == 'push' && github.ref == 'refs/heads/fix/mfmcp-browser-deploy'
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p artifacts
+          base64 -w0 backend/neon/functions/mfmcp/mfmcp-function.zip > artifacts/mfmcp-function.zip.b64
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/mfmcp-function.zip.b64
+          git commit -m "Temporary MCP deployment bundle handoff"
+          git push
       - name: Verify live production MCP health and authentication guard
         if: github.event_name == 'push' && github.ref == 'refs/heads/fix/mfmcp-bundle-export'
         run: |
