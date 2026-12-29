@@ -2681,6 +2681,8 @@ window.mfCloseQuickModal=close;
  document.getElementById('plannedRecords')?.addEventListener('click',event=>{
   const complete=event.target.closest('[data-plan-complete]'),del=event.target.closest('[data-plan-delete]');
   const nextPurchaseDate=(date,rule)=>window.MyFinanceFinanceCore.nextPurchaseDate(date,rule);
+  let advancingPurchases=false;
+  const advanceRecurringPurchases=()=>{if(advancingPurchases)return;advancingPurchases=true;let changed=false;try{const todayKey=new Date().toISOString().slice(0,10);for(const p of records().slice()){if(p.type!=='purchase'||p.status==='paid'||p.nextOccurrenceCreated||(p.recurrence||'none')==='none'||String(p.dueDate||'')>todayKey)continue;const nextDate=nextPurchaseDate(p.dueDate,p.recurrence);if(!nextDate||(p.recurrenceEndDate&&nextDate>p.recurrenceEndDate)){p.nextOccurrenceCreated=true;changed=true;continue;}const nextId=String(p.recurrenceSeriesId||p.id)+'-'+nextDate;if(!records().some(item=>String(item.id)===nextId)){const nextGoalId='purchase-goal-'+nextId,createdAt=new Date().toISOString();goals().push({id:nextGoalId,name:p.title,target:Number(p.amount||0),current:0,date:nextDate,contributions:[],plannedPurchaseId:nextId,createdAt});records().push({...p,id:nextId,recurrenceSeriesId:String(p.recurrenceSeriesId||p.id),dueDate:nextDate,status:'planned',linkedGoalId:nextGoalId,actualAmount:undefined,savingsFundedAmount:undefined,completedAt:undefined,nextOccurrenceCreated:false,createdAt});}p.nextOccurrenceCreated=true;changed=true;}}finally{if(changed)api.save();advancingPurchases=false;}};
   if(complete){
    const p=records().find(x=>String(x.id)===String(complete.dataset.planComplete));if(!p||p.type!=='purchase'||p.status==='paid')return;
    event.preventDefault();event.stopImmediatePropagation();
@@ -2711,8 +2713,8 @@ window.mfCloseQuickModal=close;
    api.state.payments=records().filter(x=>String(x.id)!==String(p.id));api.save();
   }
  },true);
- window.addEventListener('myfinance:data-changed',()=>{refreshGoalOptions();renderPurchaseSummary();addProgressRows();});
- refreshGoalOptions();renderPurchaseSummary();
+ window.addEventListener('myfinance:data-changed',()=>{advanceRecurringPurchases();refreshGoalOptions();renderPurchaseSummary();addProgressRows();});
+ refreshGoalOptions();advanceRecurringPurchases();renderPurchaseSummary();
 })();
 </script>
 
