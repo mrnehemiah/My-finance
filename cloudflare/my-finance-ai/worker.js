@@ -66,7 +66,7 @@ function runFinancialTool(t,c){
  case "data_visualization":return {categoryChart:cats.map(x=>({label:x.category,value:x.amount})),monthlyTrend:c.monthHistory.map(x=>({month:x.month,income:x.income,expenses:x.expenses})),budgetChart:c.budgets.map(x=>({label:x.category,limit:x.limit,spent:x.spent}))};
  case "data_quality_check":{
   const issues=[];
-  const validDate=value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value||""))&&Number.isFinite(Date.parse(String(value)+"T00:00:00Z"))&&new Date(String(value)+"T00:00:00Z").toISOString().slice(0,10)===String(value);
+  const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||""))&&Number.isFinite(Date.parse(String(value)+"T00:00:00Z"))&&new Date(String(value)+"T00:00:00Z").toISOString().slice(0,10)===String(value);
   c.recentTransactions.forEach((x,i)=>{
    const amount=Number(x.amount);
    if(!Number.isFinite(amount)||amount<0)issues.push({severity:"warning",area:"transactions",recordIndex:i,code:"invalid_amount",message:"A recent transaction has a negative or invalid amount."});
