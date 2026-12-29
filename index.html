@@ -767,7 +767,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <main>
   <header class="mf-app-header"><button class="mf-menu-trigger" id="sidebarOpen" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button><span class="mf-header-brand">My Finance</span></header>
   <div class="mf-help-dialog" id="mfHelpDialog" hidden role="dialog" aria-modal="true" aria-labelledby="mfHelpTitle"><div class="mf-help-card"><button id="mfHelpClose" type="button" aria-label="Close">×</button><span class="mf-help-icon">?</span><h2 id="mfHelpTitle">Help &amp; Support</h2><p>My Finance helps you record income, expenses, budgets, savings goals, debts and planned payments. Your records are managed in your personal workspace.</p><p>For account or technical issues, use the support contact provided by your service administrator.</p><button class="btn secondary" id="mfHelpDone" type="button">Close</button></div></div>
-  <div class="mf-legacy-controls" aria-hidden="true" style="display:none"><span id="dateLine">PERSONAL FINANCE OVERVIEW</span><h1 id="pageTitle">My Finance</h1><span id="signedInAs"></span><button id="themeToggle" type="button"></button><button id="exportBtn" type="button"></button><button id="signOutBtn" type="button"></button><button id="quickAdd" type="button"></button></div>
+  <div class="mf-legacy-controls" aria-hidden="true" style="display:none"><div id="mfBudgetUsage"></div><span id="monthSpent"></span><span id="monthBudgetText"></span><span id="monthBudgetFill"></span><span id="monthBudgetHint"></span><div id="homeBudgetPreview"></div></div><div class="mf-legacy-controls" aria-hidden="true" style="display:none"><span id="dateLine">PERSONAL FINANCE OVERVIEW</span><h1 id="pageTitle">My Finance</h1><span id="signedInAs"></span><button id="themeToggle" type="button"></button><button id="exportBtn" type="button"></button><button id="signOutBtn" type="button"></button><button id="quickAdd" type="button"></button></div>
   <section class="page active mf-home-modern" id="dashboard">
     <div class="mf-home-heading">
       <div class="mf-home-identity"><div class="mf-eyebrow">YOUR PERSONAL FINANCE</div><h2 id="welcomeHeading">Your financial overview</h2><p>Your money, plans and progress — clearly organised in one place.</p></div>
@@ -805,8 +805,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         <button class="mf-workspace-tile" type="button" data-mf-page="transactions"><span>Income</span><b id="mfSumIncome">TZS 0</b><small>All recorded income</small></button>
         <button class="mf-workspace-tile" type="button" data-mf-page="transactions"><span>Expenses</span><b id="mfSumExpenses">TZS 0</b><small>All recorded expenses</small></button>
         <button class="mf-workspace-tile" type="button" data-mf-page="savings"><span>Savings</span><b id="mfSumSavings">TZS 0</b><small>Current goal balances</small></button>
-        <button class="mf-workspace-tile" type="button" data-mf-page="budgets"><span>Budget</span><b id="mfSumBudget">TZS 0</b><small>Recorded budget limits</small></button>
-        <button class="mf-workspace-tile" type="button" data-mf-page="debit"><span>Debit</span><b id="mfSumDebit">TZS 0</b><small>Outstanding debit records</small></button>
+                <button class="mf-workspace-tile" type="button" data-mf-page="debit"><span>Debit</span><b id="mfSumDebit">TZS 0</b><small>Outstanding debit records</small></button>
         <button class="mf-workspace-tile" type="button" data-mf-page="loan"><span>Loan</span><b id="mfSumLoan">TZS 0</b><small>Outstanding loan records</small></button>
         <button class="mf-workspace-tile" type="button" data-mf-page="planned"><span>Planned Purchase</span><b id="mfSumPurchases">TZS 0</b><small id="mfSumPurchasesNote">Separately tagged purchases</small></button>
         <button class="mf-workspace-tile" type="button" data-mf-page="planned"><span>Payments</span><b id="mfSumPayments">TZS 0</b><small>Outstanding planned payments</small></button>
@@ -850,8 +849,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         <button type="button" class="home-action" data-home-action="debt"><span class="home-action-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3z M8 7V4h8v3M3 12h18m-11 0v2h4v-2"/></svg></span><span><b>Add Debt / Loan</b><small>Track Debt and Loan records</small></span><span class="home-action-arrow">›</span></button>
         <button type="button" class="home-action" data-home-action="planned"><span class="home-action-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4m8-4v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z"/></svg></span><span><b>Plan a Payment</b><small>Remember what is due</small></span><span class="home-action-arrow">›</span></button>
         <button type="button" class="home-action" data-mf-page="savings"><span class="home-action-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11a4.8 4.8 0 0 1 8.8-2.5 4.8 4.8 0 0 1 8.8 2.5Z"/></svg></span><span><b>Savings &amp; Goals</b><small>Track your goal progress</small></span><span class="home-action-arrow">›</span></button>
-        <button type="button" class="home-action" data-mf-page="budgets"><span class="home-action-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 8h10M7 12h6M7 16h3"/></svg></span><span><b>Manage Budget</b><small>Review spending limits</small></span><span class="home-action-arrow">›</span></button>
-        <button type="button" class="home-action" data-mf-page="debit"><span class="home-action-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4zM8 7V4h8v3M4 12h16m-10 0v2h4v-2"/></svg></span><span><b>Debit Records</b><small>Review money lent</small></span><span class="home-action-arrow">›</span></button>
+                <button type="button" class="home-action" data-mf-page="debit"><span class="home-action-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4zM8 7V4h8v3M4 12h16m-10 0v2h4v-2"/></svg></span><span><b>Debit Records</b><small>Review money lent</small></span><span class="home-action-arrow">›</span></button>
         <button type="button" class="home-action" data-mf-page="loan"><span class="home-action-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h6m-6 4h4"/></svg></span><span><b>Loan Records</b><small>Review money borrowed</small></span><span class="home-action-arrow">›</span></button>
       </div>
     </section>
@@ -867,7 +865,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     </section>
     <section class="mf-analytics-grid mf-section" id="mfExtendedAnalytics">
       <section class="panel mf-section"><div class="mf-section-heading"><div><h2>Spending Breakdown</h2><p>Recorded expenses by category</p></div></div><div id="mfSpendingBreakdown" class="mf-mini-analytics"></div></section>
-      <section class="panel mf-section"><div class="mf-section-heading"><div><h2>Budget Usage</h2><p>Actual spending against category limits</p></div></div><div id="mfBudgetUsage" class="mf-mini-analytics"></div></section>
+      
       <section class="panel mf-section"><div class="mf-section-heading"><div><h2>Savings Progress</h2><p>Current balances against goal targets</p></div></div><div id="mfSavingsProgress" class="mf-mini-analytics"></div></section>
     </section>
     <section class="panel mf-section mf-transactions-panel">
@@ -878,13 +876,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <div class="mf-section-heading"><div><h2>Savings Goals</h2><p>Keep moving towards what matters</p></div><button class="mf-text-link" type="button" onclick="showPage('savings')">See all <span class="mf-inline-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button></div>
       <div id="advancedGoalPreview"></div>
     </section>
-    <section class="panel mf-section">
-      <div class="mf-section-heading"><div><h2>Budgets</h2><p>Track spending against your limits</p></div><button class="mf-text-link" type="button" onclick="showPage('budgets')">Manage <span class="mf-inline-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button></div>
-      <div id="homeBudgetPreview"></div>
-      <div class="mf-budget-total"><span id="monthSpent">TZS 0 spent</span><span id="monthBudgetText">No budget set</span></div>
-      <div class="track"><div class="fill" id="monthBudgetFill" style="width:0%"></div></div>
-      <p class="muted" id="monthBudgetHint">Add a category budget to start tracking monthly spending.</p>
-    </section>
+    
     <div class="mf-two-column">
       <section class="panel mf-section dashboard-panel"><div class="mf-section-heading"><div><h2>Debts &amp; Loans</h2><p>Manage your debts and loans in one place</p></div><button class="mf-text-link" id="addDebtBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14m-7-7h14"/></svg> Add</button></div><div class="dashboard-mini-stats"><div class="dashboard-mini-stat"><small>Debt + loans to repay</small><b id="debtOwedTotal">TZS 0</b></div><div class="dashboard-mini-stat"><small>Money lent (receivable)</small><b id="debtLentTotal">TZS 0</b></div><div class="dashboard-mini-stat"><small>Borrowed loans</small><b id="debtLoanPayableTotal">TZS 0</b></div></div><div class="dashboard-list" id="debtPreview"></div></section>
       <section class="panel mf-section dashboard-panel mf-payment-center">
@@ -1008,8 +1000,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <button class="more-link" type="button" data-open-page="transactions"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4"/></svg></span><span><b>Transaction History</b><small>Review and manage your records</small></span><span class="more-chevron">›</span></button>
     </div></div>
     <div class="more-section"><div class="more-section-title"><span>02</span><div><h3>Financial Management</h3><p>Keep your plans and goals organised.</p></div></div><div class="more-grid">
-      <button class="more-link" type="button" data-open-page="budgets"><span class="more-link-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg></span><span><b>Budgets</b><small>Monthly and yearly spending limits</small></span><span class="more-chevron">›</span></button>
-      <button class="more-link" type="button" data-open-page="savings"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11a4.8 4.8 0 0 1 8.8-2.5 4.8 4.8 0 0 1 8.8 2.5Z"/></svg></span><span><b>Savings Goals</b><small>Track goals and contributions</small></span><span class="more-chevron">›</span></button>
+            <button class="more-link" type="button" data-open-page="savings"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11a4.8 4.8 0 0 1 8.8-2.5 4.8 4.8 0 0 1 8.8 2.5Z"/></svg></span><span><b>Savings Goals</b><small>Track goals and contributions</small></span><span class="more-chevron">›</span></button>
       <button class="more-link" type="button" data-open-page="transactions"><span class="more-link-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span><b>Income &amp; Expenses</b><small>Add or update money records</small></span><span class="more-chevron">›</span></button>
       <button class="more-feature-card more-feature-debts" type="button" data-open-page="debts">
         <span class="more-feature-top"><span class="more-feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8 13h3m-3 4h7m2-4h.01"/></svg></span><span class="more-feature-arrow">↗</span></span>
@@ -2978,9 +2969,9 @@ const $=id=>document.getElementById(id);
 if(!$('mfWorkspaceSummary'))return;
 let calendarCursor=new Date();calendarCursor.setDate(1);
 let selectedDate=localDateKey(new Date());
-const keys=['income','expense','savings','budget','debit','loan','purchases','payments'];
-const valueIds=['mfSumIncome','mfSumExpenses','mfSumSavings','mfSumBudget','mfSumDebit','mfSumLoan','mfSumPurchases','mfSumPayments'];
-const labels=['Income','Expenses','Savings','Budget','Debit','Loan','Planned Purchase','Payments'];
+const keys=['income','expense','savings','debit','loan','purchases','payments'];
+const valueIds=['mfSumIncome','mfSumExpenses','mfSumSavings','mfSumDebit','mfSumLoan','mfSumPurchases','mfSumPayments'];
+const labels=['Income','Expenses','Savings','Debit','Loan','Planned Purchase','Payments'];
 function localDateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function val(n){return typeof money==='function'?money(n):'TZS '+Number(n||0).toLocaleString()}
 function safe(s){return typeof esc==='function'?esc(s):String(s)}
@@ -2996,7 +2987,7 @@ function update(){
  const loan=sum(debts.filter(d=>d.kind==='loan'&&d.status!=='paid'),d=>Math.max(0,Number(d.remaining??d.amount??0)));
  const purchases=sum(payments.filter(p=>p.status!=='paid'&&/purchase/i.test((p.category||'')+' '+(p.type||''))),p=>Number(p.amount||0));
  const planned=sum(payments.filter(p=>p.status!=='paid'),p=>Number(p.amount||0));
- const values=[income,expenses,savings,budget,debit,loan,purchases,planned];
+ const values=[income,expenses,savings,debit,loan,purchases,planned];
  keys.forEach((k,i)=>{const el=$(valueIds[i]);if(el)el.textContent=val(values[i])});
  if($('mfSumPurchasesNote'))$('mfSumPurchasesNote').textContent=purchases?'Separately tagged purchases':'No separately tagged purchase records';
  const today=new Date(),todayKey=localDateKey(today),todayTx=tx.filter(x=>x.date===todayKey);
