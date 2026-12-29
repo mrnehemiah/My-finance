@@ -1,0 +1,60 @@
+name: Build bundled browser MCP SDK
+
+on:
+  push:
+    branches: [fix/mcp-zod-browser-bundle]
+    paths:
+      - "mcp-sdk-entry.js"
+      - "mcp-integration.js"
+      - "mcp-callback.html"
+      - ".github/workflows/mcp-browser-sdk.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "mcp-sdk-entry.js"
+      - "mcp-sdk.bundle.js"
+      - "mcp-integration.js"
+      - "mcp-callback.html"
+      - ".github/workflows/mcp-browser-sdk.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned MCP SDK and bundler
+        run: npm install --no-save --no-package-lock esbuild@0.25.12 @modelcontextprotocol/sdk@1.30.0
+      - name: Build one browser bundle with all dependencies included
+        run: npx esbuild mcp-sdk-entry.js --bundle --platform=browser --format=esm --target=es2022 --minify --outfile=mcp-sdk.bundle.js
+      - name: Verify bundle is self-contained
+        run: |
+          node --check mcp-sdk.bundle.js
+          test -s mcp-sdk.bundle.js
+          if grep -Eq 'from["'\''](@modelcontextprotocol/sdk|zod)(/|["'\''])' mcp-sdk.bundle.js; then
+            echo "Bundle still contains an external MCP SDK or Zod import."
+            exit 1
+          fi
+      - name: Confirm committed bundle is current on pull requests
+        if: github.event_name == 'pull_request'
+        run: git diff --exit-code -- mcp-sdk.bundle.js
+      - name: Commit generated browser bundle to the fix branch
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mcp-sdk.bundle.js
+          if ! git diff --cached --quiet; then
+            git commit -m "Build self-contained browser MCP SDK bundle"
+            git push
+          fi
