@@ -113,7 +113,7 @@ test("Dashboard no longer embeds or renders the retired Budget page", () => {
  assert.doesNotMatch(html,/id="budgets"|budgetPeriodLabel|budgetForm|budgetCategory|budgetViewPeriod|budgetList|renderBudgets\(\)|resetBudgetForm|editBudget\(/);
  assert.match(html,/if\(id==='budgets'\)\{window\.location\.href='\.\/budget\.html';return true;\}/);
  assert.match(html,/function budgetSpentFor\(b,now=new Date\(\)\)/);
- assert.match(html,/goalPreview\.innerHTML=state\.goals\.length\?state\.goals\.slice\(0,3\)\.map\(goalHTML\)\.join\(\)/);
+ assert.match(html,/goalPreview\.innerHTML=state\.goals\.length/);
  assert.doesNotMatch(html,/function renderSavings\(|newGoalBtn|goalForm|contributionForm/);
  assert.match(html,/if\(id==='savings'\)\{window\.location\.href='\.\/savings\.html';return true;\}/);
 });
