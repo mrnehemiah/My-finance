@@ -190,3 +190,9 @@ test("New recurring budgets apply to the current period immediately when their s
   assert.ok(source.includes('today<String(item.start||"")'));
   assert.match(source, /if\(item\.lastAppliedKey===periodKey\)return/);
 });
+
+test("Rollover baseline includes the previous period's carried-forward allocation", () => {
+  const source = fs.readFileSync(require.resolve("../budget-v2.js"), "utf8");
+  assert.match(source, /previousAllocation=snapshot\?Math\.max\(0,Number\(snapshot\.limit\)\|\|0\)\+Math\.max\(0,Number\(snapshot\.carryForwardAmount\)\|\|0\):undefined/);
+  assert.match(source, /carryForwardBaseline\(previousAllocation,b\.createdAt,previous\.start,previous\.end,b\.limit\)/);
+});
