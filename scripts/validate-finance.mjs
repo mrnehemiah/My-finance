@@ -197,4 +197,28 @@ if (!html.includes("window.location.href='./payment-plans.html'") || !html.inclu
 if (!activityRuntime.includes("source:'Plan for Payment'") || !activityRuntime.includes("x.paymentRecords")) {
   throw new Error("Activity must include completed external payment records.");
 }
+const categoriesHtmlPath = resolve(root, "categories.html");
+const categoriesScriptPath = resolve(root, "categories-page.js");
+if (![categoriesHtmlPath, categoriesScriptPath].every(existsSync)) {
+  throw new Error("Standalone Categories page or runtime is missing.");
+}
+const categoriesHtml = readFileSync(categoriesHtmlPath, "utf8");
+const categoriesScript = readFileSync(categoriesScriptPath, "utf8");
+if (!categoriesHtml.includes('src="./categories-page.js"') || !categoriesHtml.includes('id="categoryForm"') || !categoriesHtml.includes('id="categoryRecords"')) {
+  throw new Error("Standalone Categories page is missing its form/runtime.");
+}
+if (!categoriesScript.includes('from "./workspace-runtime.mjs"') || !categoriesScript.includes("api.save()") || !categoriesScript.includes('api.markDeleted("categories"')) {
+  throw new Error("Categories must use the shared authenticated workspace and tombstone-safe save lifecycle.");
+}
+const categoriesModuleCheck = spawnSync(process.execPath, ["--check", "--input-type=module"], {
+  input: categoriesScript,
+  encoding: "utf8",
+});
+if (categoriesModuleCheck.status !== 0) throw new Error("Categories page module failed syntax check:\\n" + categoriesModuleCheck.stderr);
+if (html.includes('id="categories"') || html.includes('id="categoryForm"') || html.includes('id="categoryRecords"')) {
+  throw new Error("Legacy Categories UI must not remain inside the Dashboard.");
+}
+if (!html.includes("window.location.href='./categories.html'")) {
+  throw new Error("More / Dashboard Categories navigation is not routed to categories.html.");
+}
 console.log("Source validation passed: " + classicCount + " inline classic scripts, " + moduleCount + " inline modules, " + scriptSources.length + " external script references.");

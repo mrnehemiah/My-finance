@@ -193,3 +193,17 @@ test("Activity lists externally completed Plan for Payment records", () => {
  assert.match(runtime,/source:'Plan for Payment'/);
  assert.match(runtime,/completedPayments\.reduce/);
 });
+test("Categories is a standalone page using the shared workspace", () => {
+ const dashboard=fs.readFileSync(path.join(root,"index.html"),"utf8");
+ const page=fs.readFileSync(path.join(root,"categories.html"),"utf8");
+ const runtime=fs.readFileSync(path.join(root,"categories-page.js"),"utf8");
+ assert.doesNotMatch(dashboard,/id="categories"|id="categoryForm"|id="categoryRecords"/);
+ assert.match(dashboard,/window\.location\.href='\.\/categories\.html'/);
+ assert.match(dashboard,/data-open-page="categories"/);
+ assert.match(page,/src="\.\/categories-page\.js"/);
+ assert.match(runtime,/from "\.\/workspace-runtime\.mjs"/);
+ assert.match(runtime,/state\(\)\.transactions\.forEach/);
+ assert.match(runtime,/state\(\)\.budgets\.forEach/);
+ assert.match(runtime,/state\(\)\.payments\.forEach/);
+ assert.match(runtime,/api\.markDeleted\("categories"/);
+});
