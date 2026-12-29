@@ -174,3 +174,22 @@ test("Activity includes completed debt and loan repayments without duplicating s
  assert.match(runtime,/direction:used\?'outflow':'inflow'/);
  assert.match(runtime,/x\.direction==='outflow'/);
 });
+test("Plan for Payment runs on a standalone page using the shared workspace", () => {
+ const dashboard=fs.readFileSync(path.join(root,"index.html"),"utf8");
+ const page=fs.readFileSync(path.join(root,"payment-plans.html"),"utf8");
+ const pageScript=fs.readFileSync(path.join(root,"payment-plans-page.js"),"utf8");
+ assert.doesNotMatch(dashboard,/id="payment-plans"|payment-plans\.js|payment-plans-core\.js/);
+ assert.match(dashboard,/window\.location\.href='\.\/payment-plans\.html'/);
+ assert.match(dashboard,/data-page="payment-plans"/);
+ assert.match(page,/src="\.\/payment-plans-core\.js"/);
+ assert.match(page,/src="\.\/payment-plans-page\.js"/);
+ assert.match(pageScript,/from "\.\/workspace-runtime\.mjs"/);
+ assert.match(pageScript,/script\.src="\.\/payment-plans\.js"/);
+});
+
+test("Activity lists externally completed Plan for Payment records", () => {
+ const runtime=fs.readFileSync(path.join(root,"financial-records-runtime.js"),"utf8");
+ assert.match(runtime,/x\.paymentRecords/);
+ assert.match(runtime,/source:'Plan for Payment'/);
+ assert.match(runtime,/completedPayments\.reduce/);
+});

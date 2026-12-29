@@ -160,4 +160,41 @@ const activityRuntime = readFileSync(activityRuntimePath, "utf8");
 if (!activityRuntime.includes("source:'Repayment'") || !activityRuntime.includes("repayments.filter(x=>x.type==='expense')")) {
   throw new Error("Activity must include recorded debt and loan repayments.");
 }
+const paymentPagePath = resolve(root, "payment-plans.html");
+const paymentPageScriptPath = resolve(root, "payment-plans-page.js");
+const paymentRuntimePath = resolve(root, "payment-plans.js");
+const paymentCorePath = resolve(root, "payment-plans-core.js");
+if (![paymentPagePath, paymentPageScriptPath, paymentRuntimePath, paymentCorePath].every(existsSync)) {
+  throw new Error("Standalone Plan for Payment page or runtime is missing.");
+}
+const paymentHtml = readFileSync(paymentPagePath, "utf8");
+const paymentPageScript = readFileSync(paymentPageScriptPath, "utf8");
+const paymentRuntime = readFileSync(paymentRuntimePath, "utf8");
+const paymentCore = readFileSync(paymentCorePath, "utf8");
+if (!paymentHtml.includes('src="./payment-plans-core.js"') || !paymentHtml.includes('src="./payment-plans-page.js"')) {
+  throw new Error("Plan for Payment page dependencies are not linked.");
+}
+if (!paymentPageScript.includes('from "./workspace-runtime.mjs"') || !paymentPageScript.includes('script.src="./payment-plans.js"')) {
+  throw new Error("Plan for Payment must initialize the shared workspace before loading its page runtime.");
+}
+const paymentModuleCheck = spawnSync(process.execPath, ["--check", "--input-type=module"], {
+  input: paymentPageScript,
+  encoding: "utf8",
+});
+if (paymentModuleCheck.status !== 0) throw new Error("Plan for Payment page module failed syntax check:\\n" + paymentModuleCheck.stderr);
+try {
+  new vm.Script(paymentRuntime, { filename: "payment-plans.js" });
+  new vm.Script(paymentCore, { filename: "payment-plans-core.js" });
+} catch (error) {
+  throw new Error("Plan for Payment runtime failed syntax check: " + error.message);
+}
+if (html.includes("./payment-plans.js") || html.includes("./payment-plans-core.js")) {
+  throw new Error("Plan for Payment page runtime must not be loaded by the Dashboard.");
+}
+if (!html.includes("window.location.href='./payment-plans.html'") || !html.includes('data-page="payment-plans"')) {
+  throw new Error("Dashboard Plan for Payment navigation is not routed to its standalone page.");
+}
+if (!activityRuntime.includes("source:'Plan for Payment'") || !activityRuntime.includes("x.paymentRecords")) {
+  throw new Error("Activity must include completed external payment records.");
+}
 console.log("Source validation passed: " + classicCount + " inline classic scripts, " + moduleCount + " inline modules, " + scriptSources.length + " external script references.");

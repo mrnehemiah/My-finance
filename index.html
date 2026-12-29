@@ -746,6 +746,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <button data-page="transactions" aria-label="Transactions"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14h16"/><path d="m7 14 4-4 3 2 5-6"/><path d="M16 6h3v3"/></svg></span><span class="nav-label">Transactions</span></button>
     <button data-page="budgets" aria-label="Budget"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 9h17M7 14h4m5-2v4m-2-2h4"/></svg></span><span class="nav-label">Budget</span></button>
     <button data-page="savings" aria-label="Savings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5c0-2.2 2-3.8 4.2-3.8 1.2 0 2.1.5 2.8 1.4.7-.9 1.6-1.4 2.8-1.4 2.2 0 4.2 1.6 4.2 3.8 0 4-4.2 7.4-7 9.7-2.8-2.3-7-5.7-7-9.7Z"/><path d="M8 12h2l1.2-2.2 1.6 4 1.1-2H16"/></svg></span><span class="nav-label">Savings</span></button>
+    <button data-page="debit" aria-label="Debit"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M7 4v6m10 4v6"/><path d="m5 10 2-2 2 2m6 4 2 2 2-2"/></svg></span><span class="nav-label">Debit</span></button>
+    <button data-page="loan" aria-label="Loan"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 9h17M7 14h4m4-1v3m-1.5-1.5h3"/></svg></span><span class="nav-label">Loan</span></button>
+    <button data-page="payment-plans" aria-label="Plan for Payment"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17M8 14h3m2 0h3"/></svg></span><span class="nav-label">Plan Payment</span></button>
     <button data-page="finance-assistant" aria-label="AI Assistant"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4M8 12h.01M16 12h.01M9 16h6M2 11v4m20-4v4"/></svg></span><span class="nav-label">AI</span></button>
   
   
@@ -1452,7 +1455,7 @@ function renderAdvancedDashboard(){
  advancedGoalPreview.innerHTML=state.goals.length?state.goals.slice(0,3).map(goalHTML).join(''):'<div class="dashboard-empty">Create a savings goal to see your progress here.</div>';
 }
 function addDebtRecord(){const person=prompt('Who is the debt or loan with?');if(!person||!person.trim())return;const direction=prompt('Enter “debt” if you need to repay, or “loan” if you lent money:','debt');if(!direction||!['debt','loan'].includes(direction.trim().toLowerCase())){alert('Enter debt or loan.');return}const recordDirection=direction.trim().toLowerCase()==='debt'?'owe':'lent';const amount=Number(prompt('Amount in '+state.currency+':'));if(!Number.isFinite(amount)||amount<=0){alert('Enter a valid amount.');return}const dueDate=prompt('Due date (YYYY-MM-DD), optional:','');state.debts.push({id:Date.now(),person:person.trim(),direction:recordDirection,amount,dueDate:dueDate||'',status:'open'});save()}
-function addPlannedPayment(){const title=prompt('What payment or purchase is coming up?');if(!title||!title.trim())return;const amount=Number(prompt('Expected amount in '+state.currency+':'));if(!Number.isFinite(amount)||amount<=0){alert('Enter a valid amount.');return}const dueDate=prompt('Due date (YYYY-MM-DD):',today);if(!dueDate)return;state.payments.push({id:Date.now(),title:title.trim(),amount,dueDate,status:'planned'});save()}
+function addPlannedPayment(){window.location.href='./payment-plans.html'}
 function renderMonthlyCashFlow(){
  try{
   const transactions=Array.isArray(state.transactions)?state.transactions:[];
@@ -1576,6 +1579,9 @@ function showPage(id){
  if(id==='planned'){window.location.href='./planned.html';return true;}
  if(id==='savings'){window.location.href='./savings.html';return true;}
  if(id==='reports'){window.location.href='./reports.html';return true;}
+ if(id==='debit'){window.location.href='./debit.html';return true;}
+ if(id==='loan'){window.location.href='./loan.html';return true;}
+ if(id==='payment-plans'){window.location.href='./payment-plans.html';return true;}
  const target=document.getElementById(id);
  if(!target||!target.classList.contains('page'))return false;
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p===target));
@@ -3087,19 +3093,10 @@ input,select,textarea{max-width:100%;min-width:0}
 @media(max-width:650px){#savings .sv-page-top{align-items:flex-start;flex-direction:column;gap:12px}#savings .sv-primary-action{width:100%}#savings .sv-hero{grid-template-columns:1fr 104px;gap:10px;padding:20px 17px 29px;border-radius:19px}#savings .sv-ring{width:98px;height:98px}#savings .sv-ring:before{inset:7px}#savings .sv-ring b{font-size:21px}#savings .sv-ring small{font-size:8px}#savings .sv-hero-track{left:17px;right:17px}#savings .sv-hero-meta{gap:8px;flex-direction:column;margin-top:13px}#savings .sv-stats{gap:8px}#savings .sv-stats article{padding:12px 10px;border-radius:14px}#savings .sv-stat-icon{width:28px;height:28px;margin-bottom:9px}#savings .sv-stats small{font-size:9px}#savings .sv-stats strong{font-size:15px}#savings .sv-stat-foot{font-size:9px}#savings .sv-goals-grid{grid-template-columns:1fr;gap:9px}#savings .sv-two-column{grid-template-columns:1fr;gap:10px}#savings .sv-section-head h2{font-size:17px}}
 </style>
 
-<script src="./payment-plans-core.js" defer></script>
-<script src="./payment-plans.js" defer></script>
 <script src="./financial-intelligence.js" defer></script>
 <script src="./data-studio.js" defer></script>
 
-<style id="mfPlanPaymentModalStyles">
-.mf-plan-payment-overlay{position:fixed;inset:0;z-index:1450;display:none;place-items:center;padding:16px;background:#21112d99;backdrop-filter:blur(8px)}
-.mf-plan-payment-overlay.open{display:grid}.mf-plan-payment-overlay form{width:min(100%,520px);max-height:90dvh;overflow:auto;padding:22px;border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--ink);box-shadow:0 25px 80px #170b2580}
-.mf-plan-payment-overlay h2{margin:0 0 5px;font-size:19px}.mf-plan-payment-overlay p{margin:0 0 14px;color:var(--muted);font-size:12px}
-.mf-plan-payment-overlay .field{margin:12px 0}.mf-plan-payment-overlay input,.mf-plan-payment-overlay select{width:100%;min-height:45px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--ink)}
-.mf-plan-payment-overlay .actions{display:flex;justify-content:flex-end;gap:9px;margin-top:17px}.mf-plan-payment-overlay .actions button{padding:11px 16px;border-radius:11px;font-weight:750}.mf-plan-payment-overlay .cancel{background:var(--soft-purple);color:var(--purple)}.mf-plan-payment-overlay .save{background:linear-gradient(110deg,#e83e9b,#7438c8);color:#fff}
-.mf-two-column .dashboard-mini-stats{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:560px){.mf-two-column .dashboard-mini-stats{grid-template-columns:1fr}}
-</style>
+
 
 <link rel="stylesheet" href="./finance-assistant-voice.css?v=1">
 <script defer src="./finance-assistant-voice.js?v=1"></script>
