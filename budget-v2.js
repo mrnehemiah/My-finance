@@ -55,6 +55,29 @@ function boot(){
  const categoryNames=()=>{const set=new Set(defaults);txs().filter(t=>t.type==="expense"&&t.category).forEach(t=>set.add(String(t.category)));(getState().categories||[]).filter(c=>!c.archived&&(!c.type||c.type==="expense"||c.type==="both")).forEach(c=>set.add(String(c.name)));budgets().forEach(b=>b.category&&set.add(String(b.category)));return [...set].sort((a,b)=>a.localeCompare(b));};
  function reset(){editing=null;form.reset();$("b2FormTitle").textContent="Create a budget";$("b2Save").textContent="Save budget";$("b2Cancel").hidden=true;$("b2StartDate").value=dayKey(new Date());$("b2FormPeriod").value=selected;}
  function previousSpent(p){const cur=range(p),a=new Date(cur.start+"T00:00:00");if(p==="daily")a.setDate(a.getDate()-1);else if(p==="weekly")a.setDate(a.getDate()-7);else if(p==="monthly")a.setMonth(a.getMonth()-1);else if(p==="quarterly")a.setMonth(a.getMonth()-3);else if(p==="half-yearly")a.setMonth(a.getMonth()-6);else a.setFullYear(a.getFullYear()-1);const r=range(p,a);return txs().filter(t=>t.type==="expense"&&/^\d{4}-\d{2}-\d{2}$/.test(String(t.date||""))&&t.date>=r.start&&t.date<=r.end).reduce((n,t)=>n+Math.max(0,Number(t.amount)||0),0);}
+ function applyCarryForward(){
+  let changed=false;
+  budgets().forEach(b=>{
+   if(!b.carryForwardEnabled)return;
+   const p=b.period||"monthly",current=range(p),currentKey=current.start;
+   if(b.carryForwardAppliedKey===currentKey)return;
+   const previousAnchor=new Date(current.start+"T00:00:00");
+   if(p==="daily")previousAnchor.setDate(previousAnchor.getDate()-1);
+   else if(p==="weekly")previousAnchor.setDate(previousAnchor.getDate()-7);
+   else if(p==="monthly")previousAnchor.setMonth(previousAnchor.getMonth()-1);
+   else if(p==="quarterly")previousAnchor.setMonth(previousAnchor.getMonth()-3);
+   else if(p==="half-yearly")previousAnchor.setMonth(previousAnchor.getMonth()-6);
+   else previousAnchor.setFullYear(previousAnchor.getFullYear()-1);
+   const previous=range(p,previousAnchor),used=txs().filter(t=>t.type==="expense"&&String(t.category||"")===String(b.category||"")&&/^\d{4}-\d{2}-\d{2}$/.test(String(t.date||""))&&t.date>=previous.start&&t.date<=previous.end).reduce((n,t)=>n+Math.max(0,Number(t.amount)||0),0);
+   const history=Array.isArray(b.periodHistory)?b.periodHistory:[],snapshot=history.find(x=>x.periodKey===previous.start);
+   const baseline=window.MyFinanceFinanceCore?.carryForwardBaseline(snapshot?.limit,b.createdAt,previous.start,previous.end,b.limit)??null;
+   const carried=window.MyFinanceFinanceCore?.carryForward(baseline,used)??null;
+   if(carried===null){b.carryForwardAmount=0;b.carryForwardNeedsBaseline=true;}
+   else{b.carryForwardAmount=carried;b.carryForwardNeedsBaseline=false;b.carryForwardSourceLimit=baseline;b.carryForwardSourcePeriod=previous.start;}
+   b.carryForwardAppliedKey=currentKey;changed=true;
+  });
+  if(changed)api.save();
+ }
  function render(){
   if(!$("b2List"))return;const r=range(selected),rows=budgets().filter(b=>(b.period||"monthly")===selected),total=rows.reduce((n,b)=>n+cap(b),0),used=rows.reduce((n,b)=>n+spent(b),0),left=total-used,p=pct(used,total);
   $("b2Period").value=selected;$("b2FormPeriod").value=selected;$("b2PeriodLabel").textContent=labels[selected]+" budget";$("b2DateRange").textContent=r.start+" – "+r.end;
@@ -71,7 +94,7 @@ function boot(){
  $("b2Period").addEventListener("change",e=>{selected=e.target.value;reset();render();});$("b2FormPeriod").addEventListener("change",e=>{selected=e.target.value;$("b2Period").value=selected;render();});$("b2New").addEventListener("click",()=>{reset();$("b2Category").focus();});$("b2Cancel").addEventListener("click",reset);
  form.addEventListener("submit",e=>{e.preventDefault();const category=$("b2Category").value.trim(),period=$("b2FormPeriod").value,limit=Number($("b2Limit").value),startDate=$("b2StartDate").value;if(!category||!periods.includes(period)||!Number.isSafeInteger(limit)||limit<=0||!startDate){alert("Enter a valid category, period, amount and start date.");return;}const list=budgets(),k=period+"|"+category,existing=list.find(b=>key(b)===k);if(existing&&editing!==k&&!confirm("A budget already exists for this category and period. Update its limit?"))return;if(editing&&editing!==k){alert("To preserve record identity and sync history, keep the category and period unchanged while editing. Create a new budget for a different category or period.");return;}const now=new Date().toISOString(),record=Object.assign({},existing||{},{category,period,limit,startDate,carryForwardEnabled:$("b2Carry").checked,updatedAt:now});if(existing)Object.assign(existing,record);else{record.createdAt=now;list.push(record);}selected=period;reset();api.save();render();});
  $("b2List").addEventListener("click",e=>{const edit=e.target.closest("[data-b2-edit]"),del=e.target.closest("[data-b2-delete]");if(edit){const b=budgets().find(x=>key(x)===edit.dataset.b2Edit);if(!b)return;editing=key(b);$("b2Category").value=b.category;$("b2FormPeriod").value=b.period||"monthly";$("b2Limit").value=Number(b.limit)||"";$("b2StartDate").value=b.startDate||(b.createdAt||"").slice(0,10)||dayKey(new Date());$("b2Carry").checked=!!b.carryForwardEnabled;$("b2FormTitle").textContent="Edit "+b.category+" budget";$("b2Save").textContent="Update budget";$("b2Cancel").hidden=false;$("b2Category").focus();return;}if(del){const k=del.dataset.b2Delete,b=budgets().find(x=>key(x)===k);if(!b||!confirm("Delete the "+(b.period||"monthly")+" budget for "+b.category+"? This removes only the budget limit, not expense transactions."))return;window.mfMarkDeleted?.("budgets",k);const i=budgets().findIndex(x=>key(x)===k);if(i>=0)budgets().splice(i,1);if(editing===k)reset();api.save();render();}});
- window.addEventListener("myfinance:data-changed",render);window.addEventListener("myfinance:cloud-loaded",render);window.addEventListener("pageshow",render);reset();render();window.MyFinanceBudgetV2={getRange:range,render:render};
+ const refresh=()=>{applyCarryForward();render();};window.addEventListener("myfinance:data-changed",refresh);window.addEventListener("myfinance:cloud-loaded",refresh);window.addEventListener("pageshow",refresh);reset();refresh();window.MyFinanceBudgetV2={getRange:range,render:render,applyCarryForward:applyCarryForward};
 }
 if(typeof module==="object"&&module.exports)module.exports={getRange:range};
 if(typeof document!=="undefined"){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();}
