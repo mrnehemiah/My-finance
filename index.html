@@ -1061,6 +1061,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
           <button class="active" type="button" data-ai-view="chat"><span class="mf-ai-nav-icon">◌</span>Chat</button>
           <button type="button" data-ai-view="tools"><span class="mf-ai-nav-icon">✧</span>Financial Tools</button>
           <button type="button" data-ai-view="reports"><span class="mf-ai-nav-icon">▤</span>Reports</button>
+          <button type="button" data-ai-view="approvals"><span class="mf-ai-nav-icon">✓</span>AI Approvals</button>
           <button type="button" data-ai-view="settings"><span class="mf-ai-nav-icon">⚙</span>Settings</button>
         </nav>
         <div class="mf-ai-side-note">Your assistant workspace. Chat stays focused on conversation; tools and reports have their own pages.</div>
@@ -1092,6 +1093,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <section class="mf-ai-tool-page" data-ai-tool-page="goals" hidden><button class="mf-ai-tool-back" type="button" data-ai-tool-back>← All Financial Tools</button><h3>Goal Planner</h3><p>Review savings targets and planned purchases in one place without double-counting savings contributions.</p><div class="mf-ai-tool-metrics" id="mfAiGoalMetrics"></div><h4>Planned purchases</h4><div class="mf-ai-tool-results" id="mfAiGoalRows"></div><p class="mf-ai-tool-footnote">Savings goals remain the source of truth for savings contributions. Planned purchases are shown separately.</p></section>
 </section>
         <section class="mf-ai-subpage" data-ai-panel="reports" hidden><h3>Financial Reports</h3><p>Reports are calculated from your saved My Finance records. Open the complete report to filter periods, compare results, review budgets, debts, loans, savings and planned purchases, and export PDF or CSV.</p><div class="mf-ai-tool" id="mfAiReportSummary"><b>Live financial report</b><p>Uses the same saved records as the main Financial Report. Forecasts are clearly separated from actual entries.</p><button class="mf-ai-tool-open" id="mfAiOpenReports" type="button">Open complete Financial Report</button></div></section>
+        <section class="mf-ai-subpage" data-ai-panel="approvals" hidden>
+          <div class="mf-ai-approval-heading"><div><h3>AI Action Approval Center</h3><p>Review the history of AI-assisted record changes in your account. This page is read-only.</p></div><button type="button" id="mfAiApprovalRefresh">Refresh history</button></div>
+          <div class="mf-ai-approval-status" id="mfAiApprovalStatus" role="status" aria-live="polite">Connect your account to load approval history.</div>
+          <div class="mf-ai-approval-list" id="mfAiApprovalList"></div>
+          <h4>Decision history</h4><div class="mf-ai-approval-list" id="mfAiApprovalAudit"></div>
+          <p class="mf-ai-setting-note">This center does not approve, execute, undo, or delete records. It only reads the approval history already saved to your secure account.</p>
+        </section>
         <section class="mf-ai-subpage mf-ai-settings" data-ai-panel="settings" hidden>
 <h3>Assistant Settings</h3><p>Control how your assistant responds and which saved financial information it may analyse.</p>
 <div class="mf-ai-settings-grid">
@@ -2438,7 +2446,7 @@ window.addEventListener('myfinance:data-changed',update);window.addEventListener
 (()=>{'use strict';
 const root=document.getElementById('mfAiWorkspace');if(!root)return;
 const tabs=[...root.querySelectorAll('[data-ai-view]')],panels=[...root.querySelectorAll('[data-ai-panel]')],title=document.getElementById('mfAiTitle');
-const names={chat:'Chat',tools:'Financial Tools',reports:'Financial Reports',settings:'Assistant Settings'};
+const names={chat:'Chat',tools:'Financial Tools',reports:'Financial Reports',approvals:'AI Action Approval Center',settings:'Assistant Settings'};
 const menu=document.getElementById('mfAiMenu'),scrim=document.getElementById('mfAiScrim');
 const settingsKey='myFinanceAssistantSettings:v1';
 const settingDefaults={responseStyle:'coach',responseLength:'standard',responseLanguage:'auto',analyseTransactions:true,analyseBudgets:true,analyseGoals:true,analyseDebts:true,includeFinancialData:true,allowDocuments:true};
@@ -2760,4 +2768,45 @@ input,select,textarea{max-width:100%;min-width:0}
 <link rel="stylesheet" href="./finance-assistant-voice.css?v=1">
 <script defer src="./finance-assistant-voice.js?v=1"></script>
 <script defer src="./mcp-integration.js?v=20261229-oauth-resource-token"></script>
+<script id="mfAiApprovalCenterRuntime">
+(()=>{'use strict';
+const root=document.getElementById('mfAiWorkspace');if(!root)return;
+const API=window.myFinanceDataApiUrl||'https://ep-delicate-dust-bodukisl.apirest.c-11.us-east-2.aws.neon.tech/neondb/rest/v1';
+const status=document.getElementById('mfAiApprovalStatus'),list=document.getElementById('mfAiApprovalList'),audit=document.getElementById('mfAiApprovalAudit'),refresh=document.getElementById('mfAiApprovalRefresh');
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const label=value=>({pending_confirmation:'Pending confirmation',executed:'Approved & executed',cancelled:'Cancelled',expired:'Expired',undone:'Undone',failed:'Failed',prepared:'Proposal prepared',approved_and_executed:'Approved and executed'}[value]||String(value||'Unknown').replaceAll('_',' '));
+const stamp=value=>{if(!value)return '—';const d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleString()};
+function card(title,meta,body,statusValue){const el=document.createElement('article');el.className='mf-ai-approval-card';const head=document.createElement('div');head.className='mf-ai-approval-card-head';const h=document.createElement('b');h.textContent=title||'AI record change';const badge=document.createElement('span');badge.className='mf-ai-approval-badge';badge.textContent=label(statusValue);head.append(h,badge);const p=document.createElement('p');p.className='mf-ai-approval-meta';p.textContent=meta;const content=document.createElement('div');content.className='mf-ai-approval-body';content.textContent=body;el.append(head,p,content);return el}
+function diffSummary(before,after){
+ const collections=['transactions','budgets','goals','debts','payments','categories'];
+ for(const name of collections){const a=Array.isArray(before?.[name])?before[name]:[],b=Array.isArray(after?.[name])?after[name]:[];for(let i=0;i<Math.min(a.length,b.length);i++){const old=a[i]||{},next=b[i]||{};for(const key of new Set([...Object.keys(old),...Object.keys(next)])){if(JSON.stringify(old[key]??null)!==JSON.stringify(next[key]??null)){return name+' · '+String(next.id??old.id??('record '+(i+1)))+' · '+key+'\nBefore: '+String(old[key]??'—')+'\nAfter: '+String(next[key]??'—')}}}}
+ return 'No field-level difference available in this saved preview.';
+}
+async function load(){
+ if(!status||!list||!audit)return;
+ refresh.disabled=true;status.textContent='Loading secure approval history…';list.replaceChildren();audit.replaceChildren();
+ try{
+  if(typeof window.myFinanceGetToken!=='function')throw new Error('Secure account session is not ready. Sign in again and retry.');
+  const token=await window.myFinanceGetToken();if(!token)throw new Error('Sign in to view your approval history.');
+  const headers={Authorization:'Bearer '+token,Accept:'application/json'};
+  const query=async(path)=>{const response=await fetch(API+'/'+path,{headers,cache:'no-store'});const payload=await response.json().catch(()=>[]);if(!response.ok)throw new Error(payload?.message||payload?.hint||('Approval history unavailable ('+response.status+').'));return Array.isArray(payload)?payload:[]};
+  const [proposals,events]=await Promise.all([
+   query('ai_action_proposals?select=id,title,summary,status,before_data,after_data,created_at,expires_at,approved_at,executed_at,cancelled_at,undone_at&order=created_at.desc&limit=50'),
+   query('ai_action_audit?select=id,proposal_id,event_type,details,created_at&order=created_at.desc&limit=100')
+  ]);
+  if(!proposals.length){const empty=document.createElement('p');empty.className='mf-ai-approval-empty';empty.textContent='No AI action proposals have been recorded yet.';list.append(empty)}
+  proposals.forEach(p=>list.append(card(p.title||'AI action proposal', 'Created '+stamp(p.created_at)+' · Expires '+stamp(p.expires_at), (p.summary||'No additional explanation.')+'\n\n'+diffSummary(p.before_data,p.after_data),p.status)));
+  const byId=new Map(proposals.map(p=>[p.id,p]));
+  if(!events.length){const empty=document.createElement('p');empty.className='mf-ai-approval-empty';empty.textContent='No decision events have been recorded yet.';audit.append(empty)}
+  events.forEach(e=>{const p=byId.get(e.proposal_id);audit.append(card(p?.title||'AI action · '+String(e.proposal_id||'').slice(0,8),stamp(e.created_at),label(e.event_type),e.event_type))});
+  status.textContent='Showing '+proposals.length+' proposals and '+events.length+' decision events. Data is scoped by your signed-in account permissions.';
+ }catch(error){status.textContent=error?.message||'Could not load approval history.';const note=document.createElement('p');note.className='mf-ai-approval-empty';note.textContent='No records were changed. If this feature has not been enabled on the connected database, the approval tables may not yet be available.';list.append(note)}
+ finally{refresh.disabled=false}
+}
+const style=document.createElement('style');style.textContent='.mf-ai-approval-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}.mf-ai-approval-heading h3{margin:0 0 5px}.mf-ai-approval-heading p,.mf-ai-approval-meta{color:var(--muted);font-size:12px}.mf-ai-approval-heading button{border:0;border-radius:11px;padding:10px 14px;background:linear-gradient(110deg,#e83e9b,#7438c8);color:#fff;font-weight:800}.mf-ai-approval-status{padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:13px;font-size:12px;color:var(--muted)}.mf-ai-approval-list{display:grid;gap:10px;margin-bottom:22px}.mf-ai-approval-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;min-width:0}.mf-ai-approval-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.mf-ai-approval-card-head b{font-size:13px;overflow-wrap:anywhere}.mf-ai-approval-badge{font-size:10px;font-weight:800;border-radius:99px;padding:5px 8px;background:var(--green2);color:var(--green);white-space:nowrap}.mf-ai-approval-meta{margin:7px 0}.mf-ai-approval-body{font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}.mf-ai-approval-empty{padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:12px}@media(max-width:600px){.mf-ai-approval-heading{align-items:stretch}.mf-ai-approval-heading button{width:100%}.mf-ai-approval-card-head{align-items:flex-start;flex-direction:column}}';document.head.append(style);
+refresh?.addEventListener('click',load);
+root.querySelector('[data-ai-view="approvals"]')?.addEventListener('click',load);
+})();
+</script>
+
 </body></html>
