@@ -292,8 +292,16 @@ function installUi() {
       $("mfMcpConnect").disabled = false;
     }
   });
-  if (provider.tokens()?.access_token) status("Previously connected · tap to verify", false);
-  else status("Secure data not connected", false);
+  if (provider.tokens()?.access_token) {
+    status("Verifying saved secure connection…", false);
+    connectMcp().then((connected) => {
+      if (!connected) status("Session expired. Reconnect secure data.", false);
+    }).catch((error) => {
+      status(error?.message || "Could not verify saved connection. Reconnect.", false);
+    });
+  } else {
+    status("Secure data not connected", false);
+  }
   if (new URLSearchParams(location.search).get("mcp") === "connected") {
     window.showPage?.("finance-assistant");
     history.replaceState(null, "", location.pathname);
