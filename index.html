@@ -1700,7 +1700,6 @@ function renderSuggestions(){
  list.innerHTML=cards.map(c=>{const iconMap={'＋':'plus','◷':'clock','♡':'heart','▤':'receipt','↗':'arrowUp','↘':'arrowDown','◒':'chart','◎':'target'};return '<article class="suggestion-card '+(c.warning?'warning':'')+'"><span class="suggestion-icon">'+mfIcon(iconMap[c.icon]||'sparkles',19)+'</span><div><b>'+esc(c.title)+'</b><p>'+esc(c.body)+'</p><span class="suggestion-tag">'+esc(c.tag)+'</span></div></article>'}).join('');
 }
 function showPage(id){
- if(id==='budgets'){window.location.href='./budget.html';return true;}
  const target=document.getElementById(id);
  if(!target||!target.classList.contains('page'))return false;
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p===target));
@@ -1760,6 +1759,7 @@ if(sidebarEmail&&signedInNode){const syncSidebarIdentity=()=>{sidebarEmail.textC
 document.getElementById('sidebarLanguageLabel').textContent=state.language||'English';
 
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+if(window.location.hash==='#budgets')showPage('budgets');
 newGoalBtn.addEventListener('click',()=>{resetGoalForm();goalEditor.style.display='block';goalEditor.scrollIntoView({behavior:'smooth',block:'start'});goalName.focus()});cancelGoalEdit.addEventListener('click',()=>{resetGoalForm();goalEditor.style.display='none'});
 goalList.addEventListener('click',e=>{const edit=e.target.closest('[data-edit-goal]'),del=e.target.closest('[data-delete-goal]'),add=e.target.closest('[data-add-saving]');if(edit)editGoal(edit.dataset.editGoal);if(add)openContribution(add.dataset.addSaving);if(del){const id=del.dataset.deleteGoal;if(confirm('Delete this savings goal and its contribution history?')){markDeleted('goals',id);state.goals=state.goals.filter(g=>String(g.id)!==String(id));if(String(editingGoalId)===String(id))resetGoalForm();if(String(contributingGoalId)===String(id))closeContribution();save()}}});
 cancelContribution.addEventListener('click',closeContribution);
