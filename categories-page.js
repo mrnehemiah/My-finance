@@ -16,7 +16,8 @@ const iconPaths={
 "🎯":"M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm0-5a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0-5h.01",
 "📦":"M3 7 12 3l9 4v10l-9 4-9-4V7Zm0 0 9 4 9-4m-9 4v10",
 "✦":"M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z",
-"◈":"M12 3 3 9l9 6 9-6-9-6Zm-9 12 9 6 9-6"
+"◈":"M12 3 3 9l9 6 9-6-9-6Zm-9 12 9 6 9-6",
+"＋":"M12 5v14m-7-7h14"
 };
 const categoryIconValue=category=>category.source==="default"?({Food:"🍽️",Transport:"🚗",Education:"🎓",Rent:"🏠",Shopping:"🛍️","Salary / Allowance":"💰",Business:"💼",Bills:"📦",Health:"💊",Utilities:"💡",Other:"📦"}[category.name]||"✦"):(category.icon||"◈");
 const iconSvg=value=>'<svg class="mf-category-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+(iconPaths[value]||iconPaths["✦"])+'"/></svg>';
