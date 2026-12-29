@@ -1,35 +1,14 @@
 let Client, StreamableHTTPClientTransport, UnauthorizedError;
 async function loadSdk() {
   if (Client && StreamableHTTPClientTransport) return;
-  const [clientModule, transportModule, authModule] = await Promise.all([
-    import("https://cdn.jsdelivr.net/npm/@modelcontextprotocol/sdk@1.30.0/client/index.js/+esm"),
-    import("https://cdn.jsdelivr.net/npm/@modelcontextprotocol/sdk@1.30.0/client/streamableHttp.js/+esm"),
-    import("https://cdn.jsdelivr.net/npm/@modelcontextprotocol/sdk@1.30.0/client/auth.js/+esm")
-  ]);
-  // CDN ESM wrappers may nest exports under one or more default objects.
-function pickConstructor(moduleNamespace, exportName) {
-  const seen = new Set();
-  const queue = [moduleNamespace];
-  while (queue.length) {
-    const candidate = queue.shift();
-    if (!candidate || (typeof candidate !== "object" && typeof candidate !== "function") || seen.has(candidate)) continue;
-    seen.add(candidate);
-    const value = candidate[exportName];
-    if (typeof value === "function") {
-      try {
-        Reflect.construct(String, [], value);
-        return value;
-      } catch {}
-    }
-    if (candidate.default) queue.push(candidate.default);
+  // Load one locally hosted, fully bundled SDK so the browser uses a single Zod implementation.
+  const sdkModule = await import("./mcp-sdk.bundle.js");
+  Client = sdkModule.Client;
+  StreamableHTTPClientTransport = sdkModule.StreamableHTTPClientTransport;
+  UnauthorizedError = sdkModule.UnauthorizedError;
+  if (typeof Client !== "function" || typeof StreamableHTTPClientTransport !== "function") {
+    throw new Error("The bundled MCP SDK is incomplete. Reload My Finance and try again.");
   }
-  throw new Error("MCP SDK did not expose a constructable " + exportName + " export. Please reload and try again.");
-}
-  Client = pickConstructor(clientModule, "Client");
-  StreamableHTTPClientTransport = pickConstructor(transportModule, "StreamableHTTPClientTransport");
-  UnauthorizedError = authModule.UnauthorizedError || authModule.default?.UnauthorizedError;
-  if (!Client) throw new Error("MCP SDK browser module did not expose a usable Client constructor.");
-  if (!StreamableHTTPClientTransport) throw new Error("MCP SDK browser module did not expose a usable Streamable HTTP transport constructor.");
 }
 
 const MCP_URL = "https://br-old-block-boxqidvy-mfmcp.compute.c-11.us-east-2.aws.neon.tech/mcp";
