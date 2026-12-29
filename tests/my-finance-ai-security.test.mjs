@@ -195,6 +195,9 @@ test("financial health tool reports rule-based risks from debts, budgets and ove
   });
   assert.equal(result.netCashFlow.amount, -20000);
   assert.equal(result.overduePlannedPaymentCount, 1);
+  assert.equal(result.categoryOverruns.length, 1);
+  assert.equal(result.categoryOverruns[0].category, "Food");
+  assert.ok(result.flags.some(flag => flag.area === "budget_category" && flag.category === "Food"));
   assert.ok(result.flags.some(flag => flag.area === "cash_flow"));
   assert.ok(result.flags.some(flag => flag.area === "budget"));
 });
@@ -216,6 +219,9 @@ test("anomaly detection labels possible duplicates and large expenses as review 
     ]
   });
   assert.equal(result.possibleDuplicateGroups.length, 1);
+  assert.equal(result.previousCompletedMonth.month, "2026-11");
+  assert.equal(result.baselineMonthsUsed, 3);
+  assert.match(result.limitations, /current period is excluded/i);
   assert.match(result.limitations, /do not prove fraud/i);
 });
 
