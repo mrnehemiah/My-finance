@@ -7,7 +7,7 @@ if(workspace.authenticated){
  const api=workspace.api,state=()=>api.state;let repaymentId=null;
  const loans=()=>{state().debts=Array.isArray(state().debts)?state().debts:[];return state().debts.filter(d=>d.kind==="loan")};
  const money=n=>(state().currency||"TZS")+" "+Math.max(0,Number(n)||0).toLocaleString("en-US",{maximumFractionDigits:2});
- const remaining=d=>Math.max(0,Number(d.remaining??(Number(d.totalDue??d.amount||0)-Number(d.repaid||0))));
+ const remaining=d=>Math.max(0,Number(d.remaining??(Number(d.totalDue??d.amount??0)-Number(d.repaid||0))));
  function render(){
   const all=loans(),principal=all.reduce((a,d)=>a+Number(d.principal??d.amount??0),0),repaid=all.reduce((a,d)=>a+Number(d.repaid||0),0),interest=all.reduce((a,d)=>a+Number(d.interestAmount||0),0),outstanding=all.reduce((a,d)=>a+remaining(d),0);
   $("loanPrincipal").textContent=money(principal);$("loanRepaid").textContent=money(repaid);$("loanInterest").textContent=money(interest);$("loanOutstanding").textContent=money(outstanding);
