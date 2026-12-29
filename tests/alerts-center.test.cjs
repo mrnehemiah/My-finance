@@ -36,3 +36,12 @@ test("Budget reminders are deduplicated and respect pause, archive and alert pre
   assert.match(source, /budget-weekly-summary-/);
   assert.match(source, /budget-monthly-summary-/);
 });
+
+test("Budget Overview email and push preferences control Budget notification delivery", () => {
+  const source = fs.readFileSync("notifications.js", "utf8");
+  assert.match(source, /state\.budgetOverviewSettings\?\.channels/);
+  assert.match(source, /isBudget&&typeof budgetChannels\.push==='boolean'\?budgetChannels\.push:prefs\.push/);
+  assert.match(source, /isBudget&&typeof budgetChannels\.email==='boolean'\?budgetChannels\.email:prefs\.email/);
+  assert.match(source, /deliveryConfig\?\.pushEnabled/);
+  assert.match(source, /deliveryConfig\?\.emailEnabled/);
+});
