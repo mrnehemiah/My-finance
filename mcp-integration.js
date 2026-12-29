@@ -6,15 +6,27 @@ async function loadSdk() {
     import("https://esm.sh/@modelcontextprotocol/sdk@1.30.0/client/streamableHttp.js"),
     import("https://esm.sh/@modelcontextprotocol/sdk@1.30.0/client/auth.js")
   ]);
-  // CDN ESM wrappers can expose named exports either directly or under default.
-  // Resolve only constructable exports so "Client is not a constructor" is caught here.
-  const pickConstructor = (...values) => values.find((value) => typeof value === "function");
-  Client = pickConstructor(clientModule.Client, clientModule.default?.Client, clientModule.default);
-  StreamableHTTPClientTransport = pickConstructor(
-    transportModule.StreamableHTTPClientTransport,
-    transportModule.default?.StreamableHTTPClientTransport,
-    transportModule.default
-  );
+  // CDN ESM wrappers may nest exports under one or more default objects.
+function pickConstructor(moduleNamespace, exportName) {
+  const seen = new Set();
+  const queue = [moduleNamespace];
+  while (queue.length) {
+    const candidate = queue.shift();
+    if (!candidate || (typeof candidate !== "object" && typeof candidate !== "function") || seen.has(candidate)) continue;
+    seen.add(candidate);
+    const value = candidate[exportName];
+    if (typeof value === "function") {
+      try {
+        Reflect.construct(String, [], value);
+        return value;
+      } catch {}
+    }
+    if (candidate.default) queue.push(candidate.default);
+  }
+  throw new Error("MCP SDK did not expose a constructable " + exportName + " export. Please reload and try again.");
+}
+  Client = pickConstructor(clientModule, "Client");
+  StreamableHTTPClientTransport = pickConstructor(transportModule, "StreamableHTTPClientTransport");
   UnauthorizedError = authModule.UnauthorizedError || authModule.default?.UnauthorizedError;
   if (!Client) throw new Error("MCP SDK browser module did not expose a usable Client constructor.");
   if (!StreamableHTTPClientTransport) throw new Error("MCP SDK browser module did not expose a usable Streamable HTTP transport constructor.");
