@@ -1357,18 +1357,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <footer class="developer-footer"><strong>Mr Nehemiah</strong><span>Founder · University Student · Independent Developer</span><small>My Finance · Founded 2026</small></footer>
   </section>
 
-<!-- Temporary hidden DOM compatibility for dashboard calculations; visible Budget UI lives in budget.html. -->
-<div class="mf-legacy-controls" hidden aria-hidden="true">
- <section id="budgets">
-  <span id="budgetPeriodLabel"></span><span id="budgetTotal"></span><span id="budgetHeroSpent"></span><span id="budgetRemainingCopy"></span><span id="budgetHeroPercent"></span><span id="budgetCurrentMonth"></span><span id="budgetRemainingHint"></span>
-  <div id="budgetHeroProgress"></div><span id="budgetSpent"></span><span id="budgetRemaining"></span>
-  <div id="budgetEditor"><h2 id="budgetFormTitle"></h2><button id="newBudgetBtn" type="button"></button>
-   <form id="budgetForm"><select id="budgetCategory"><option value="Other">Other</option></select><select id="budgetPeriod"><option value="monthly">Monthly</option></select><input id="budgetLimit" type="number"><button id="saveBudgetButton" type="submit"></button><button id="cancelBudgetEdit" type="button" hidden></button></form>
-  </div>
-  <select id="budgetViewPeriod"><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="all">All</option></select>
-  <div id="budgetList"></div><div id="budgetAlerts"></div>
- </section>
-</div>
 </main></div>
 <script>
 let KEY='myFinancePrototypeV1:'+(localStorage.getItem('myFinanceActiveUser')||'guest');
@@ -1382,7 +1370,7 @@ const money=n=>`${state.currency} ${Number(n||0).toLocaleString('en-US',{maximum
 const save=()=>{const previousRaw=localStorage.getItem(KEY);let previous={};try{previous=previousRaw?JSON.parse(previousRaw)||{}:{}}catch{}const collections={transactions:x=>String(x.id??JSON.stringify(x)),budgets:x=>String(x.period||'monthly')+'|'+String(x.category||''),goals:x=>String(x.id??x.name),debts:x=>String(x.id),payments:x=>String(x.id),categories:x=>String(x.name)};const stamp=new Date().toISOString();if(previous.currency!==state.currency||previous.language!==state.language||previous.theme!==state.theme)state.settingsUpdatedAt=stamp;for(const [name,keyOf] of Object.entries(collections)){const old=new Map((Array.isArray(previous[name])?previous[name]:[]).map(item=>[keyOf(item),item]));for(const item of Array.isArray(state[name])?state[name]:[]){const before=old.get(keyOf(item));const current=JSON.stringify({...item,updatedAt:before?.updatedAt??null});const prior=before?JSON.stringify({...before,updatedAt:before.updatedAt??null}):null;if(!before||current!==prior)item.updatedAt=stamp;}}localStorage.setItem(KEY,JSON.stringify(state));let renderError=null;try{render()}catch(error){renderError=error;console.error('My Finance dashboard refresh failed after saving:',error)};for(const refresh of [()=>renderWorkspacePages(),()=>renderAdvancedDashboard()]){try{if(typeof refresh==='function')refresh()}catch(error){console.error('My Finance section refresh failed:',error)}};window.dispatchEvent(new Event('myfinance:data-changed'));if(renderError)console.warn('The record was saved; one or more dashboard sections needed a fallback refresh.')};
 window.addEventListener('myfinance:cloud-loaded',event=>{if(event.detail&&typeof event.detail==='object'){state=event.detail;state.transactions=Array.isArray(state.transactions)?state.transactions:[];state.budgets=Array.isArray(state.budgets)?state.budgets:[];state.goals=Array.isArray(state.goals)?state.goals:[];state.debts=Array.isArray(state.debts)?state.debts:[];state.payments=Array.isArray(state.payments)?state.payments:[];state.categories=Array.isArray(state.categories)?state.categories:[];state.deletedRecords=Array.isArray(state.deletedRecords)?state.deletedRecords:[];state.goals.forEach((g,i)=>{if(!g.id)g.id=Date.now()+i;if(!Array.isArray(g.contributions))g.contributions=[]});localStorage.setItem(KEY,JSON.stringify(state));applyTheme();render();window.myFinanceApplyLanguage?.(state.language||"English")}});
 const today=new Date().toISOString().slice(0,10);document.getElementById('dateLine').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
-let editingBudgetKey=null,budgetView='monthly',editingGoalId=null,contributingGoalId=null;
+let editingGoalId=null,contributingGoalId=null;
 function totals(){let inc=state.transactions.filter(t=>t.type==='income').reduce((a,t)=>a+Number(t.amount||0),0),exp=state.transactions.filter(t=>t.type==='expense').reduce((a,t)=>a+Number(t.amount||0),0),sav=state.goals.filter(g=>!g.purchaseCompletedAt).reduce((a,g)=>a+Number(g.current||0),0);return{inc,exp,sav,bal:inc-exp}}
 
 function table(items){if(!items.length)return '<div class="empty">No transactions yet. Add your first one above.</div>';return `<table class="transactions"><thead><tr><th>DETAILS</th><th>DATE</th><th>AMOUNT</th></tr></thead><tbody>${items.map(t=>`<tr><td><b>${esc(t.note||t.category)}</b><div class="muted">${esc(t.category)} · ${t.type}</div></td><td>${t.date}</td><td class="amount ${t.type==='income'?'in':'out'}">${t.type==='income'?'+':'−'}${money(t.amount)}</td></tr>`).join('')}</tbody></table>`}
@@ -1484,7 +1472,7 @@ function renderMonthlyCashFlow(){
   put("monthLabel",now.toLocaleDateString(undefined,{month:"long",year:"numeric"}));
  }catch(error){console.error("Monthly cash-flow summary refresh failed:",error);}
 }
-function render(){renderMonthlyCashFlow();let t=totals();let monthKey=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0');let monthSpent=state.transactions.filter(x=>x.type==='expense'&&String(x.date||'').startsWith(monthKey)).reduce((a,x)=>a+Number(x.amount||0),0);let monthBudget=state.budgets.filter(b=>(b.period||'monthly')==='monthly').reduce((a,b)=>a+Number(b.limit||0),0);let monthPct=monthBudget?Math.min(100,monthSpent/monthBudget*100):0;document.getElementById('monthSpent').textContent=money(monthSpent)+' spent';document.getElementById('monthBudgetText').textContent=monthBudget?money(monthBudget)+' limit':'No budget set';document.getElementById('monthBudgetFill').style.width=monthPct+'%';document.getElementById('monthBudgetHint').textContent=monthBudget?(monthSpent>monthBudget?'You are over your combined monthly budget by '+money(monthSpent-monthBudget):money(monthBudget-monthSpent)+' remaining across your category budgets.'):'Add a category budget to start tracking your monthly spending.';document.getElementById('welcomeHeading').textContent=(new Date().getHours()<12?'Good morning':new Date().getHours()<18?'Good afternoon':'Good evening')+' — welcome back';balance.textContent=money(t.bal);income.textContent=money(t.inc);expenses.textContent=money(t.exp);saved.textContent=money(t.sav);const transactionSortTime=x=>{const created=Date.parse(x?.createdAt||'');if(Number.isFinite(created))return created;const dated=Date.parse(String(x?.date||'')+'T00:00:00');return Number.isFinite(dated)?dated:0;};const newest=[...(state.transactions||[])].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||transactionSortTime(b)-transactionSortTime(a)||String(b.id??'').localeCompare(String(a.id??''),undefined,{numeric:true}));recentTable.innerHTML=table(newest.slice(0,5));goalPreview.innerHTML=state.goals.length?state.goals.slice(0,3).map(goalHTML).join(''):'<div class="empty">No savings goals yet.</div>';goalList.innerHTML=state.goals.length?state.goals.map(goalHTML).join(''):'<div class="empty">Create your first savings goal.</div>';renderSavings();renderBudgets();reportContent.innerHTML=`<div class="cards"><div><div class="metric-label">Income</div><div class="metric positive">${money(t.inc)}</div></div><div><div class="metric-label">Expenses</div><div class="metric negative">${money(t.exp)}</div></div><div><div class="metric-label">Net balance</div><div class="metric">${money(t.bal)}</div></div><div><div class="metric-label">Savings goals</div><div class="metric">${money(t.sav)}</div></div></div>`;drawChart();renderAdvancedDashboard();renderWorkspacePages()}
+function render(){renderMonthlyCashFlow();let t=totals();let monthKey=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0');let monthSpent=state.transactions.filter(x=>x.type==='expense'&&String(x.date||'').startsWith(monthKey)).reduce((a,x)=>a+Number(x.amount||0),0);let monthBudget=state.budgets.filter(b=>(b.period||'monthly')==='monthly').reduce((a,b)=>a+Number(b.limit||0),0);let monthPct=monthBudget?Math.min(100,monthSpent/monthBudget*100):0;document.getElementById('monthSpent').textContent=money(monthSpent)+' spent';document.getElementById('monthBudgetText').textContent=monthBudget?money(monthBudget)+' limit':'No budget set';document.getElementById('monthBudgetFill').style.width=monthPct+'%';document.getElementById('monthBudgetHint').textContent=monthBudget?(monthSpent>monthBudget?'You are over your combined monthly budget by '+money(monthSpent-monthBudget):money(monthBudget-monthSpent)+' remaining across your category budgets.'):'Add a category budget to start tracking your monthly spending.';document.getElementById('welcomeHeading').textContent=(new Date().getHours()<12?'Good morning':new Date().getHours()<18?'Good afternoon':'Good evening')+' — welcome back';balance.textContent=money(t.bal);income.textContent=money(t.inc);expenses.textContent=money(t.exp);saved.textContent=money(t.sav);const transactionSortTime=x=>{const created=Date.parse(x?.createdAt||'');if(Number.isFinite(created))return created;const dated=Date.parse(String(x?.date||'')+'T00:00:00');return Number.isFinite(dated)?dated:0;};const newest=[...(state.transactions||[])].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||transactionSortTime(b)-transactionSortTime(a)||String(b.id??'').localeCompare(String(a.id??''),undefined,{numeric:true}));recentTable.innerHTML=table(newest.slice(0,5));goalPreview.innerHTML=state.goals.length?state.goals.slice(0,3).map(goalHTML).join(''):'<div class="empty">No savings goals yet.</div>';goalList.innerHTML=state.goals.length?state.goals.map(goalHTML).join(''):'<div class="empty">Create your first savings goal.</div>';renderSavings();reportContent.innerHTML=`<div class="cards"><div><div class="metric-label">Income</div><div class="metric positive">${money(t.inc)}</div></div><div><div class="metric-label">Expenses</div><div class="metric negative">${money(t.exp)}</div></div><div><div class="metric-label">Net balance</div><div class="metric">${money(t.bal)}</div></div><div><div class="metric-label">Savings goals</div><div class="metric">${money(t.sav)}</div></div></div>`;drawChart();renderAdvancedDashboard();renderWorkspacePages()}
 
 function budgetPeriodRange(b,now=new Date()){return window.MyFinanceFinanceCore.periodRange(b?.period||'monthly',now)}
 function budgetSpentFor(b,now=new Date()){
@@ -1535,42 +1523,6 @@ function mfIcon(name,size=20){
  const d=paths[name]||paths.sparkles;
  return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+d+'"/></svg>';
 }
-
-function renderBudgets(){
- const visible=state.budgets.filter(b=>budgetView==='all'||(b.period||'monthly')===budgetView);
- const allPeriods=budgetView==='all';
- const limit=allPeriods?0:visible.reduce((sum,b)=>sum+Number(b.limit||0)+Math.max(0,Number(b.carryForwardAmount||0)),0);
- const spent=allPeriods?0:visible.reduce((sum,b)=>sum+budgetSpentFor(b),0);
- const remaining=limit-spent,pct=limit>0?Math.min(100,spent/limit*100):0;
- const periodLabel=budgetView==='all'?'All budget periods':({daily:'Today',weekly:'This week',monthly:'This month',quarterly:'This quarter','half-yearly':'This half-year',yearly:'This year'}[budgetView]||'Selected period');
- budgetTotal.textContent=allPeriods?'—':money(limit);budgetSpent.textContent=allPeriods?'—':money(spent);
- budgetRemaining.textContent=allPeriods?'—':(remaining<0?'−':'')+money(Math.abs(remaining));
- document.getElementById('budgetRemainingCopy').textContent=allPeriods?'View each period below':(remaining<0?'−':'')+money(Math.abs(remaining));
- document.getElementById('budgetHeroSpent').textContent=allPeriods?'—':money(spent);
- document.getElementById('budgetHeroPercent').textContent=allPeriods?'—':Math.round(limit>0?spent/limit*100:0)+'%';
- document.getElementById('budgetHeroProgress').style.width=pct+'%';
- document.getElementById('budgetPeriodLabel').textContent=periodLabel;
- document.getElementById('budgetRemainingHint').textContent=allPeriods?'Totals are shown separately for each budget period':remaining<0?'Over budget by '+money(-remaining):'Bajeti iliyobaki';
- document.getElementById('budgetCurrentMonth').textContent=new Intl.DateTimeFormat('en',{month:'long',year:'numeric'}).format(new Date());
- if(!visible.length){
-   budgetList.innerHTML='<div class="empty">Bado hujaweka bajeti. Bonyeza Add New Budget kuanza.</div>';
- }else{
-   budgetList.innerHTML=visible.map(b=>{
-    const period=b.period||'monthly',spentNow=budgetSpentFor(b),limitNow=Number(b.limit||0)+Math.max(0,Number(b.carryForwardAmount||0)),ratio=limitNow?spentNow/limitNow*100:0,remainingNow=limitNow-spentNow,key=period+'|'+b.category;
-    const icons={Food:'utensils',Transport:'car',Shopping:'shopping',Bills:'receipt',Education:'graduation',Rent:'home','Salary / Allowance':'wallet',Business:'briefcase',Other:'category'};
-    const status=ratio>100?'Limit exceeded':ratio>=80?'Approaching limit':'On track';
-    return '<article class="budget-item"><div class="budget-item-top"><div class="budget-category"><span class="budget-category-icon">'+mfIcon(icons[b.category]||'category',20)+'</span><span><b>'+esc(b.category)+'</b><small>'+({daily:'Daily',weekly:'Weekly',monthly:'Monthly',quarterly:'Quarterly','half-yearly':'Half-yearly',yearly:'Yearly'}[period]||'Monthly')+' budget</small></span></div><div class="budget-actions"><button type="button" data-edit-budget="'+esc(key)+'">Edit</button><button type="button" data-delete-budget="'+esc(key)+'">Delete</button></div></div><div class="budget-numbers"><strong>'+money(spentNow)+' <span style="font-weight:500;color:var(--muted)">of '+money(limitNow)+'</span></strong><span>'+Math.round(ratio)+'%</span></div><div class="budget-progress"><div class="budget-progress-fill '+(ratio>100?'over':'')+'" style="width:'+Math.min(100,ratio)+'%"></div></div><div class="budget-foot"><span class="'+(remainingNow<0?'budget-warning':'budget-good')+'">'+(remainingNow<0?'Over by '+money(-remainingNow):money(remainingNow)+' left')+'</span><span>'+status+'</span></div></article>';
-   }).join('');
- }
- const alerts=visible.map(b=>({b,spent:budgetSpentFor(b),limit:Number(b.limit||0)})).filter(x=>x.limit>0&&x.spent/x.limit>=.8);
- document.getElementById('budgetAlerts').innerHTML=alerts.length?alerts.map(x=>{
-   const p=Math.round(x.spent/x.limit*100);
-   return '<div class="budget-alert-row"><span class="budget-alert-dot">'+mfIcon('bell',15)+'</span><span><b>'+esc(x.b.category)+'</b><small>'+(p>=100?'Umevuka bajeti kwa '+money(x.spent-x.limit):'Umetumia '+p+'% ya bajeti yako')+'</small></span></div>';
- }).join(''):'<p class="muted">Hakuna tahadhari kwa sasa. Bajeti zako ziko ndani ya viwango.</p>';
-}
-function resetBudgetForm(){editingBudgetKey=null;budgetForm.reset();budgetFormTitle.textContent='Create a budget';saveBudgetButton.textContent='Save budget';cancelBudgetEdit.hidden=true}
-function editBudget(key){const [period,category]=key.split('|');const b=state.budgets.find(x=>(x.period||'monthly')===period&&x.category===category);if(!b)return;editingBudgetKey=key;budgetCategory.value=b.category;budgetPeriod.value=period;budgetLimit.value=b.limit;budgetFormTitle.textContent='Edit '+category+' budget';saveBudgetButton.textContent='Update budget';cancelBudgetEdit.hidden=false;budgetEditor.scrollIntoView({behavior:'smooth',block:'start'})}
-
 
 function renderSavings(){
   const goals=Array.isArray(state.goals)?state.goals:[],activeSavingsGoals=goals.filter(g=>!g.purchaseCompletedAt),total=activeSavingsGoals.reduce((sum,g)=>sum+Number(g.current||0),0),target=activeSavingsGoals.reduce((sum,g)=>sum+Number(g.target||0),0),completed=goals.filter(g=>g.purchaseCompletedAt||(Number(g.current||0)>=Number(g.target||0)&&Number(g.target||0)>0)).length,active=activeSavingsGoals.filter(g=>Number(g.current||0)<Number(g.target||0));
@@ -1707,10 +1659,6 @@ goalList.addEventListener('click',e=>{const edit=e.target.closest('[data-edit-go
 cancelContribution.addEventListener('click',closeContribution);
 contributionForm.onsubmit=e=>{e.preventDefault();const g=state.goals.find(x=>String(x.id)===String(contributingGoalId));if(!g)return;const amount=Number(contributionAmount.value);g.current=Number(g.current||0)+amount;g.contributions=g.contributions||[];g.contributions.push({id:Date.now(),amount,date:contributionDate.value,note:contributionNote.value.trim()});closeContribution();save()};
 
-budgetViewPeriod.addEventListener('change',()=>{budgetView=budgetViewPeriod.value;renderBudgets()});
-newBudgetBtn.addEventListener('click',()=>{resetBudgetForm();budgetEditor.scrollIntoView({behavior:'smooth',block:'start'});budgetCategory.focus()});
-cancelBudgetEdit.addEventListener('click',resetBudgetForm);
-budgetList.addEventListener('click',e=>{const edit=e.target.closest('[data-edit-budget]'),del=e.target.closest('[data-delete-budget]');if(edit)editBudget(edit.dataset.editBudget);if(del){const [period,category]=del.dataset.deleteBudget.split('|');if(confirm('Delete the '+period+' budget for '+category+'?')){markDeleted('budgets',period+'|'+category);state.budgets=state.budgets.filter(x=>!((x.period||'monthly')===period&&x.category===category));if(editingBudgetKey===del.dataset.deleteBudget)resetBudgetForm();save()}}});
 
 document.querySelectorAll('[data-home-action]').forEach(button=>button.addEventListener('click',()=>{
  const action=button.dataset.homeAction;
@@ -1730,7 +1678,6 @@ document.addEventListener('click',event=>{
 document.querySelectorAll('[data-open-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.openPage)));quickAdd.onclick=()=>showPage('transactions');
 document.getElementById('moreAppearance').addEventListener('click',()=>{showPage('settings');themeMode.focus()});document.getElementById('moreExport').addEventListener('click',()=>exportBtn.click());document.getElementById('moreSignOut').addEventListener('click',()=>signOutBtn.click());
 
-budgetForm.onsubmit=e=>{e.preventDefault();const oldBudget=editingBudgetKey?state.budgets.find(x=>(x.period||'monthly')===editingBudgetKey.split('|')[0]&&x.category===editingBudgetKey.split('|')[1]):null;const b={...(oldBudget||{}),category:budgetCategory.value,period:budgetPeriod.value,limit:Number(budgetLimit.value),createdAt:oldBudget?.createdAt||new Date().toISOString()};if(editingBudgetKey){const [p,cat]=editingBudgetKey.split('|');if(p!==b.period||cat!==b.category)markDeleted('budgets',p+'|'+cat);state.budgets=state.budgets.filter(x=>!((x.period||'monthly')===p&&x.category===cat))}clearDeleted('budgets',b.period+'|'+b.category);state.budgets=state.budgets.filter(x=>!((x.period||'monthly')===b.period&&x.category===b.category));state.budgets.push(b);resetBudgetForm();save()};
 goalForm.onsubmit=e=>{e.preventDefault();const data={name:goalName.value.trim(),target:Number(goalTarget.value),current:Number(goalCurrent.value||0),date:goalDate.value};if(!data.name||!Number.isFinite(data.target)||data.target<=0||!Number.isFinite(data.current)||data.current<0){goalForm.reportValidity();return}if(editingGoalId!==null){const i=state.goals.findIndex(g=>String(g.id)===String(editingGoalId));if(i>=0)state.goals[i]={...state.goals[i],...data}}else{const id=Date.now();clearDeleted('goals',id);state.goals.push({id,...data,contributions:data.current>0?[{id:'opening-'+id,amount:data.current,date:today,note:'Opening saved balance'}]:[]})};resetGoalForm();goalEditor.style.display='none';save()};
 saveSettings.onclick=()=>{state.currency=currency.value;state.language=language.value;window.myFinanceApplyLanguage?.(state.language);state.theme=themeMode.value;applyTheme();save();alert('Settings saved')};currency.value=state.currency;language.value=state.language;themeMode.value=state.theme;
 themeToggle.onclick=()=>{state.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';themeMode.value=state.theme;applyTheme();save();};
@@ -2178,8 +2125,8 @@ let editingCategoryName=null,categoryFilter='all';
 function safeCategoryColor(value){return /^#[0-9a-f]{6}$/i.test(String(value||''))?String(value):'#9B5DE5'}
 function allCategoryNames(){return [...new Set([...defaultCategories,...state.categories.filter(c=>!c.archived).map(c=>c.name)])]}
 function refreshCategorySelects(){
- const budget=document.getElementById('budgetCategory'),planned=document.getElementById('plannedCategory');
- [[budget,'expense'],[planned,'all']].forEach(([el,type])=>{if(!el)return;const old=el.value;const opts=allCategoryNames().filter(n=>{const c=state.categories.find(x=>x.name===n);return !c||c.type==='both'||c.type===type||type==='all'});el.innerHTML=opts.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(opts.includes(old))el.value=old;});
+ const planned=document.getElementById('plannedCategory');
+ [[planned,'all']].forEach(([el,type])=>{if(!el)return;const old=el.value;const opts=allCategoryNames().filter(n=>{const c=state.categories.find(x=>x.name===n);return !c||c.type==='both'||c.type===type||type==='all'});el.innerHTML=opts.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(opts.includes(old))el.value=old;});
 }
 function renderWorkspacePages(){
  refreshCategorySelects();
