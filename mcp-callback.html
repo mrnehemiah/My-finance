@@ -13,30 +13,9 @@ h1{font-size:22px;margin:5px 0}p{color:var(--muted);font-size:13px}#message{marg
 </head>
 <body><main><div class="mark">M</div><h1>Securing My Finance connection</h1><p>Completing your approved, read-only connection to your own financial records.</p><div id="message" role="status" aria-live="polite">Verifying authorization…</div></main>
 <script type="module">
-const [clientModule, transportModule] = await Promise.all([
-  import("https://cdn.jsdelivr.net/npm/@modelcontextprotocol/sdk@1.30.0/client/index.js/+esm"),
-  import("https://cdn.jsdelivr.net/npm/@modelcontextprotocol/sdk@1.30.0/client/streamableHttp.js/+esm")
-]);
-function pickConstructor(moduleNamespace, exportName) {
-  const seen = new Set();
-  const queue = [moduleNamespace];
-  while (queue.length) {
-    const candidate = queue.shift();
-    if (!candidate || (typeof candidate !== "object" && typeof candidate !== "function") || seen.has(candidate)) continue;
-    seen.add(candidate);
-    const value = candidate[exportName];
-    if (typeof value === "function") {
-      try {
-        Reflect.construct(String, [], value);
-        return value;
-      } catch {}
-    }
-    if (candidate.default) queue.push(candidate.default);
-  }
-  throw new Error("MCP SDK did not expose a constructable " + exportName + " export. Please reload and try again.");
-}
-const Client = pickConstructor(clientModule, "Client");
-const StreamableHTTPClientTransport = pickConstructor(transportModule, "StreamableHTTPClientTransport");
+const sdkModule = await import("./mcp-sdk.bundle.js");
+const Client = sdkModule.Client;
+const StreamableHTTPClientTransport = sdkModule.StreamableHTTPClientTransport;
 const MCP_URL = "https://br-old-block-boxqidvy-mfmcp.compute.c-11.us-east-2.aws.neon.tech/mcp";
 const CLIENT_METADATA_URL = "https://mrnehemiah.github.io/My-finance/mcp-client.json";
 const CALLBACK_URL = "https://mrnehemiah.github.io/My-finance/mcp-callback.html";
