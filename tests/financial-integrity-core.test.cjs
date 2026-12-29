@@ -1,6 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const core = require("../finance-integrity-core.js");
+const fs = require("node:fs");
+const path = require("node:path");
 
 test("budget periods cover daily, weekly, monthly, quarterly, half-yearly and yearly ranges", () => {
   const anchor = new Date(2026, 11, 29, 12);
@@ -121,4 +123,12 @@ test("contribution deletion tombstones from both replicas are unioned", () => {
   const merged = core.mergeFinancialRecords([local], [cloud], item => item.id);
   assert.deepEqual(merged[0].deletedContributionIds.sort(), ["cloud-deleted", "local-deleted"]);
   assert.deepEqual(merged[0].contributions.map(item => item.id), ["keep"]);
+});
+
+test("transaction history records tombstones before removing synced records", () => {
+  const source = fs.readFileSync(path.join(__dirname, "..", "transaction-history.js"), "utf8");
+  assert.match(source, /mfMarkDeleted\?\.\('transactions',x\.id\)/);
+  assert.match(source, /mfMarkDeleted\?\.\('debts',id\)/);
+  assert.match(source, /mfMarkDeleted\?\.\('payments',r\.sourceId\)/);
+  assert.match(source, /deletedContributionIds\.push\(String\(r\.sourceId\)\)/);
 });
