@@ -64,3 +64,17 @@ test("Read-only financial records runtime is extracted without changing its exec
   assert.match(runtime, /function openDetails\(id\)/);
   assert.match(runtime, /window\.renderActivity=render/);
 });
+
+test("Dashboard no longer defines a duplicate legacy Activity renderer", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.doesNotMatch(html, /function renderActivity\(\)\s*\{\s*const transactions=Array\.isArray\(state\.transactions\)/);
+  assert.match(html, /drawChart\(\);renderAdvancedDashboard\(\);renderWorkspacePages\(\)/);
+  assert.match(html, /financial-records-runtime\.js/);
+  assert.match(html, /data-tx-filter/);
+});
+test("Read-only financial records runtime owns Activity search and date filters", () => {
+  const runtime = fs.readFileSync(path.join(root, "financial-records-runtime.js"), "utf8");
+  assert.match(runtime, /activitySearch.*addEventListener\('input'/);
+  assert.match(runtime, /activityPeriod.*addEventListener\('change'/);
+  assert.match(runtime, /data-activity-id/);
+});
