@@ -122,4 +122,42 @@ if (html.includes('id="planned"') || html.includes('id="plannedForm"') || html.i
 if (!html.includes("if(id==='planned'){window.location.href='./planned.html';return true;}")) {
   throw new Error("Dashboard Planned Purchases navigation is not routed to planned.html.");
 }
+const debitHtmlPath = resolve(root, "debit.html");
+const debitScriptPath = resolve(root, "debit-page.js");
+const loanHtmlPath = resolve(root, "loan.html");
+const loanScriptPath = resolve(root, "loan-page.js");
+if (![debitHtmlPath, debitScriptPath, loanHtmlPath, loanScriptPath].every(existsSync)) {
+  throw new Error("Standalone Debit or Loan page/runtime is missing.");
+}
+const debitHtml = readFileSync(debitHtmlPath, "utf8");
+const debitScript = readFileSync(debitScriptPath, "utf8");
+const loanHtml = readFileSync(loanHtmlPath, "utf8");
+const loanScript = readFileSync(loanScriptPath, "utf8");
+if (!debitHtml.includes('src="./debit-page.js"') || !debitHtml.includes('id="debitForm"') || !debitHtml.includes('id="repaymentForm"')) {
+  throw new Error("Standalone Debit page is missing its form/runtime.");
+}
+if (!loanHtml.includes('src="./loan-page.js"') || !loanHtml.includes('id="loanForm"') || !loanHtml.includes('id="loanRepaymentForm"')) {
+  throw new Error("Standalone Loan page is missing its form/runtime.");
+}
+for (const [name, source] of [["Debit", debitScript], ["Loan", loanScript]]) {
+  if (!source.includes('from "./workspace-runtime.mjs"') || !source.includes("api.save()")) {
+    throw new Error(name + " page must use the shared authenticated workspace and save lifecycle.");
+  }
+  const checked = spawnSync(process.execPath, ["--check", "--input-type=module"], {
+    input: source,
+    encoding: "utf8",
+  });
+  if (checked.status !== 0) throw new Error(name + " page module failed syntax check:\\n" + checked.stderr);
+}
+if (html.includes('id="debit"') || html.includes('id="loan"') || html.includes('id="mfDebitForm"') || html.includes('id="mfLoanForm"')) {
+  throw new Error("Legacy Debit and Loan UI must not remain inside the Dashboard.");
+}
+if (!html.includes("window.location.href='./debit.html'") || !html.includes("window.location.href='./loan.html'")) {
+  throw new Error("Dashboard Debit and Loan navigation is not routed to standalone pages.");
+}
+const activityRuntimePath = resolve(root, "financial-records-runtime.js");
+const activityRuntime = readFileSync(activityRuntimePath, "utf8");
+if (!activityRuntime.includes("source:'Repayment'") || !activityRuntime.includes("repayments.filter(x=>x.type==='expense')")) {
+  throw new Error("Activity must include recorded debt and loan repayments.");
+}
 console.log("Source validation passed: " + classicCount + " inline classic scripts, " + moduleCount + " inline modules, " + scriptSources.length + " external script references.");
