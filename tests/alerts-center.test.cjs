@@ -45,3 +45,9 @@ test("Budget Overview email and push preferences control Budget notification del
   assert.match(source, /deliveryConfig\?\.pushEnabled/);
   assert.match(source, /deliveryConfig\?\.emailEnabled/);
 });
+
+test("Daily budget summary refreshes its existing alert when more expenses are recorded", () => {
+  const source = fs.readFileSync("notifications.js", "utf8");
+  assert.match(source, /id\.startsWith\('budget-daily-summary-'\)&&existing\.body!==body/);
+  assert.match(source, /existing\.body=body;existing\.date=new Date\(\)\.toISOString\(\);return true/);
+});
