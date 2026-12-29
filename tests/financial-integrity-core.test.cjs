@@ -132,3 +132,32 @@ test("transaction history records tombstones before removing synced records", ()
   assert.match(source, /mfMarkDeleted\?\.\('payments',r\.sourceId\)/);
   assert.match(source, /deletedContributionIds\.push\(String\(r\.sourceId\)\)/);
 });
+
+test("Budget uses the shared workspace runtime rather than duplicating auth and sync", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "budget.html"), "utf8");
+  assert.match(html, /import \{ initWorkspace \} from "\.\/workspace-runtime\.mjs"/);
+  assert.match(html, /await initWorkspace\(/);
+  assert.doesNotMatch(html, /createAuthClient|my_finance_user_data|function startCloudSync/);
+});
+
+test("shared workspace merge protects tombstoned records and retains user data", async () => {
+  const runtime = await import("../workspace-runtime.mjs");
+  const merged = runtime.mergeWorkspaceData(
+    { transactions: [{ id: "keep", amount: 12 }], deletedRecords: [{ collection: "transactions", key: "gone", deletedAt: "2026-12-29T10:00:00.000Z" }] },
+    { transactions: [{ id: "gone", amount: 50 }, { id: "keep", amount: 10 }], currency: "TZS" }
+  );
+  assert.deepEqual(merged.transactions.map(item => item.id), ["keep"]);
+  assert.equal(merged.transactions[0].amount, 12);
+  assert.equal(merged.currency, "TZS");
+  assert.equal(merged.deletedRecords.length, 1);
+});
+
+test("shared workspace unions deletion records by collection and key", async () => {
+  const runtime = await import("../workspace-runtime.mjs");
+  const merged = runtime.mergeDeletionRecords(
+    [{ collection: "transactions", key: "1", deletedAt: "2026-12-29T10:00:00.000Z" }],
+    [{ collection: "transactions", key: "1", deletedAt: "2026-12-29T11:00:00.000Z" }, { collection: "debts", key: "2", deletedAt: "2026-12-29T09:00:00.000Z" }]
+  );
+  assert.equal(merged.length, 2);
+  assert.equal(merged.find(item => item.key === "1").deletedAt, "2026-12-29T11:00:00.000Z");
+});
