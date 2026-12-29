@@ -117,7 +117,7 @@ function runFinancialTool(t,c){
  case "data_visualization":return {categoryChart:cats.map(x=>({label:x.category,value:x.amount})),monthlyTrend:c.monthHistory.map(x=>({month:x.month,income:x.income,expenses:x.expenses})),budgetChart:c.budgets.map(x=>({label:x.category,limit:x.limit,spent:x.spent}))};
  case "financial_early_warning":{
   const alerts=[],asOf=String(c.asOfDate||new Date().toISOString().slice(0,10));
-  const validDate=value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value||""))&&Number.isFinite(Date.parse(String(value)+"T00:00:00Z"))&&new Date(String(value)+"T00:00:00Z").toISOString().slice(0,10)===String(value);
+  const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||""))&&Number.isFinite(Date.parse(String(value)+"T00:00:00Z"))&&new Date(String(value)+"T00:00:00Z").toISOString().slice(0,10)===String(value);
   const daysUntil=date=>Math.ceil((Date.parse(date+"T00:00:00Z")-Date.parse(asOf+"T00:00:00Z"))/86400000);
   const add=(severity,area,code,title,evidence,action,confidence="medium")=>alerts.push({severity,area,code,title,evidence,action,confidence});
   const income=Number(c.income),expenses=Number(c.expenses),hasTotals=Number.isFinite(income)&&income>=0&&Number.isFinite(expenses)&&expenses>=0;
@@ -125,7 +125,7 @@ function runFinancialTool(t,c){
   const budgetAlerts=c.budgets.filter(x=>Number.isFinite(Number(x.limit))&&Number(x.limit)>0&&Number.isFinite(Number(x.spent))&&Number(x.spent)>=0).map(x=>({...x,ratio:Number(x.spent)/Number(x.limit)}));
   budgetAlerts.filter(x=>x.ratio>=1).forEach(x=>add("high","budget","budget_over_limit",`Budget exceeded: ${x.category}`,`Recorded spending is ${Math.round(x.ratio*100)}% of the ${m(Number(x.limit)).amount} ${c.currency} limit.`,"Check transactions and the budget period; consider revising future plans if the spending is expected."));
   budgetAlerts.filter(x=>x.ratio>=0.8&&x.ratio<1).forEach(x=>add("medium","budget","budget_near_limit",`Budget nearing limit: ${x.category}`,`Recorded spending has reached ${Math.round(x.ratio*100)}% of its ${m(Number(x.limit)).amount} ${c.currency} limit.`,"Monitor remaining planned expenses in this category for the rest of the budget period."));
-  const validMonths=c.monthHistory.filter(x=>/^\\d{4}-\\d{2}$/.test(String(x.month||""))&&String(x.month)<String(c.period||asOf.slice(0,7))&&Number.isFinite(Number(x.income))&&Number.isFinite(Number(x.expenses))&&Number(x.income)>=0&&Number(x.expenses)>=0).sort((a,b)=>String(a.month).localeCompare(String(b.month))).slice(-3);
+  const validMonths=c.monthHistory.filter(x=>/^\d{4}-\d{2}$/.test(String(x.month||""))&&String(x.month)<String(c.period||asOf.slice(0,7))&&Number.isFinite(Number(x.income))&&Number.isFinite(Number(x.expenses))&&Number(x.income)>=0&&Number(x.expenses)>=0).sort((a,b)=>String(a.month).localeCompare(String(b.month))).slice(-3);
   if(validMonths.length===3&&validMonths.every(x=>Number(x.income)-Number(x.expenses)<0))add("high","cash_flow","repeated_monthly_deficit","Repeated monthly cash-flow deficits",`All ${validMonths.length} latest completed months show expenses above income.`,"Review recurring costs and income reliability; confirm all records are complete before making changes.","high");
   const dated=[...c.plannedPayments.map(x=>({...x,area:"planned_payment"})),...ds.map(x=>({...x,area:"debt"}))];
   dated.forEach(x=>{
