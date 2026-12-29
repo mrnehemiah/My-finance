@@ -24,7 +24,8 @@ test("OAuth client metadata uses the exact HTTPS client ID and callback", () => 
   assert.deepEqual(metadata.redirect_uris, ["https://mrnehemiah.github.io/My-finance/mcp-callback.html"]);
   assert.equal(metadata.token_endpoint_auth_method, "none");
   assert.deepEqual(metadata.grant_types, ["authorization_code", "refresh_token"]);
-  assert.match(callback, /finishAuth\(params\)/);
+  assert.match(callback, /finishAuth\(params\.get\("code"\)\)/);
+  assert.doesNotMatch(callback, /finishAuth\(params\)/);
   assert.match(callback, /params\.get\("state"\)!==read\(\)\.state/);
   assert.match(callback, /index\.html\?mcp=connected/);
 });
