@@ -2082,6 +2082,7 @@ document.getElementById("signOutBtn").addEventListener("click",async()=>{
   }
 });
 
+const defaultCategories=['Food','Transport','Education','Rent','Shopping','Salary / Allowance','Business','Bills','Health','Utilities','Other'];
 function renderWorkspacePages(){
  const debts=state.debts||[];
  const open=debts.filter(d=>d.status!=='paid'&&Number(d.remaining??d.amount??0)>0);
