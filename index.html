@@ -741,7 +741,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </div>
   <nav class="nav mf-side-nav" aria-label="Main navigation">
     <button class="active" data-page="dashboard" aria-label="Home"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.8l8.5 6.7"/><path d="M5.5 9.5v10h5v-6h3v6h5v-10"/></svg></span><span class="nav-label">Home</span></button>
-    <button data-page="transactions" aria-label="Activity"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14h16"/><path d="m7 14 4-4 3 2 5-6"/><path d="M16 6h3v3"/></svg></span><span class="nav-label">Activity</span></button>
+    <button data-page="transactions" aria-label="Transactions"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14h16"/><path d="m7 14 4-4 3 2 5-6"/><path d="M16 6h3v3"/></svg></span><span class="nav-label">Transactions</span></button>
     <button data-page="budgets" aria-label="Budget"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 9h17M7 14h4m5-2v4m-2-2h4"/></svg></span><span class="nav-label">Budget</span></button>
     <button data-page="savings" aria-label="Savings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5c0-2.2 2-3.8 4.2-3.8 1.2 0 2.1.5 2.8 1.4.7-.9 1.6-1.4 2.8-1.4 2.2 0 4.2 1.6 4.2 3.8 0 4-4.2 7.4-7 9.7-2.8-2.3-7-5.7-7-9.7Z"/><path d="M8 12h2l1.2-2.2 1.6 4 1.1-2H16"/></svg></span><span class="nav-label">Savings</span></button>
     <button data-page="finance-assistant" aria-label="AI Assistant"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4M8 12h.01M16 12h.01M9 16h6M2 11v4m20-4v4"/></svg></span><span class="nav-label">AI</span></button>
@@ -758,7 +758,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </aside>
 <nav class="nav mf-bottom-nav" id="mobileBottomNav" aria-label="Bottom navigation">
   <button class="active" data-page="dashboard" aria-label="Home"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span class="nav-label">Home</span></button>
-  <button data-page="transactions" aria-label="Activity"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4"/></svg></span><span class="nav-label">Activity</span></button>
+  <button data-page="transactions" aria-label="Transactions"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4"/></svg></span><span class="nav-label">Transactions</span></button>
   <button data-page="budgets" aria-label="Budget"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8V4m4 11v-6"/></svg></span><span class="nav-label">Budget</span></button>
   <button data-page="savings" aria-label="Savings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8c-1.5-3-5-3-7 0-2-3-5.5-3-7 0-2.5 5 4 10 7 12 3-3 9.5-7 7-12Z"/><path d="M12 8v8m-3-4h6"/></svg></span><span class="nav-label">Savings</span></button>
     <button data-page="finance-assistant" aria-label="AI Assistant"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18l-1.8-5.4L4.5 10.8 10.2 9 12 3.5Z"/><path d="m19 15 .9 2.1L22 18l-.9 2.1L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></svg></span><span class="nav-label">AI</span></button>
@@ -868,7 +868,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <section class="panel mf-section"><div class="mf-section-heading"><div><h2>Savings Progress</h2><p>Current balances against goal targets</p></div></div><div id="mfSavingsProgress" class="mf-mini-analytics"></div></section>
     </section>
     <section class="panel mf-section mf-transactions-panel">
-      <div class="mf-section-heading"><div><h2>Recent Transactions</h2><p>Your latest recorded money movements</p></div><button class="mf-text-link" type="button" onclick="showPage('transactions')">See all <span class="mf-inline-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button></div>
+      <div class="mf-section-heading"><div><h2>Recent Transactions</h2><p>Your latest recorded money movements</p></div><button class="mf-text-link" type="button" onclick="window.location.href='./transactions.html'">See all <span class="mf-inline-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button></div>
       <div class="table-wrap" id="recentTable"></div>
     </section>
     <section class="panel mf-section">
@@ -1727,7 +1727,7 @@ const signedInNode=document.getElementById('signedInAs');
 if(sidebarEmail&&signedInNode){const syncSidebarIdentity=()=>{sidebarEmail.textContent=signedInNode.textContent||'Personal account'};new MutationObserver(syncSidebarIdentity).observe(signedInNode,{childList:true,subtree:true,characterData:true});syncSidebarIdentity();}
 document.getElementById('sidebarLanguageLabel').textContent=state.language||'English';
 
-document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.page==='transactions'){window.location.href='./transactions.html';return;}showPage(b.dataset.page)}));
 if(window.location.hash==='#budgets')showPage('budgets');
 newGoalBtn.addEventListener('click',()=>{resetGoalForm();goalEditor.style.display='block';goalEditor.scrollIntoView({behavior:'smooth',block:'start'});goalName.focus()});cancelGoalEdit.addEventListener('click',()=>{resetGoalForm();goalEditor.style.display='none'});
 goalList.addEventListener('click',e=>{const edit=e.target.closest('[data-edit-goal]'),del=e.target.closest('[data-delete-goal]'),add=e.target.closest('[data-add-saving]');if(edit)editGoal(edit.dataset.editGoal);if(add)openContribution(add.dataset.addSaving);if(del){const id=del.dataset.deleteGoal;if(confirm('Delete this savings goal and its contribution history?')){markDeleted('goals',id);state.goals=state.goals.filter(g=>String(g.id)!==String(id));if(String(editingGoalId)===String(id))resetGoalForm();if(String(contributingGoalId)===String(id))closeContribution();save()}}});
@@ -2452,7 +2452,6 @@ window.mfCloseQuickModal=close;
 })();
 </script>
 <script src='./financial-reports.js'></script>
-<script src='./transaction-history.js' defer></script>
 
 
 <!-- My Finance adaptive bottom navigation behavior -->
