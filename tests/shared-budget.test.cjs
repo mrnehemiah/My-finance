@@ -43,6 +43,13 @@ test("invitation acceptance requires a verified Neon Auth email matching the inv
   assert.match(sql, /lower\(email\)=user_email AND status='pending' AND expires_at>now\(\)/);
 });
 
+test("budget settings remain owner-controlled and shared expense dates stay within the budget window", () => {
+  assert.match(sql, /mf_shared_budget_update[\\s\\S]*?role='owner'[\\s\\S]*?Only the budget owner can change budget settings/);
+  assert.match(sql, /p_spent_on>=start_date AND \\(end_date IS NULL OR p_spent_on<=end_date\\)/);
+  assert.match(ui, /data-sbud-settings-form/);
+  assert.match(ui, /mf_shared_budget_update/);
+});
+
 test("members can add and read shared expenses only after membership checks", () => {
   assert.match(sql, /mf_shared_budget_add_expense[\s\S]*?WHERE budget_id=p_budget_id AND user_id=uid/);
   assert.match(sql, /mf_shared_budget_expenses_list[\s\S]*?WHERE budget_id=p_budget_id AND user_id=uid/);
