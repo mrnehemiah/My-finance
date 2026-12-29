@@ -50,7 +50,17 @@ if (workspace.authenticated) {
   const script = document.createElement("script");
   script.src = "./transaction-history.js";
   script.async = false;
-  script.onload = () => window.showPage("transaction-history");
+  script.onload = () => {
+    window.showPage("transaction-history");
+    const entryScript = document.createElement("script");
+    entryScript.src = "./transaction-entry.js";
+    entryScript.async = false;
+    entryScript.onerror = () => {
+      const status = document.getElementById("syncStatus");
+      if (status) { status.textContent = "The transaction entry form could not load. Please reload the page."; status.dataset.state = "error"; }
+    };
+    document.body.append(entryScript);
+  };
   script.onerror = () => {
     const status = document.getElementById("syncStatus");
     if (status) { status.textContent = "Transactions could not load. Please reload the page."; status.dataset.state = "error"; }
