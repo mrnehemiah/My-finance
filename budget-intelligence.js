@@ -211,7 +211,7 @@
       budgets.forEach(b=>{
         if(!b.carryForwardEnabled)return;const p=b.period||'monthly',key=rangeKey(p);if(b.carryForwardAppliedKey===key)return;
         const previous=previousRange(p),spent=expenses().filter(t=>t.category===b.category&&t.date>=previous.from&&t.date<=previous.to).reduce((n,t)=>n+Number(t.amount||0),0),history=Array.isArray(b.periodHistory)?b.periodHistory:[],snapshot=history.find(item=>item.periodKey===previous.from),created=String(b.createdAt||'').slice(0,10),baseline=snapshot?Number(snapshot.limit||0):(created&&created>previous.to?0:(!created?null:Number(b.limit||0)));
-        if(baseline===null){b.carryForwardAmount=0;b.carryForwardNeedsBaseline=true;}else{b.carryForwardAmount=Math.max(0,baseline-spent);b.carryForwardNeedsBaseline=false;b.carryForwardSourceLimit=baseline;b.carryForwardSourcePeriod=previous.from;}
+        const carried=window.MyFinanceFinanceCore?.carryForward(baseline,spent);if(carried===null){b.carryForwardAmount=0;b.carryForwardNeedsBaseline=true;}else{b.carryForwardAmount=carried;b.carryForwardNeedsBaseline=false;b.carryForwardSourceLimit=baseline;b.carryForwardSourcePeriod=previous.from;}
         b.carryForwardAppliedKey=key;changed=true;
       });
       if(changed)save();
