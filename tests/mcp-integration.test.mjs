@@ -53,8 +53,8 @@ test("browser client loads the MCP SDK before constructing the client", () => {
   assert.ok(client.indexOf("await loadSdk();") < client.indexOf("const client = createClient();"));
 });
 
-test("browser client reads only the four published MCP tools", () => {
-  for (const name of ["get_finance_overview", "list_transactions", "list_budgets", "list_savings_goals"]) {
+test("browser client requires the four core tools and supports three extended read-only tools", () => {
+  for (const name of ["get_finance_overview", "list_transactions", "list_budgets", "list_savings_goals", "list_debts", "list_planned_payments", "list_savings_contributions"]) {
     assert.ok(client.includes(name), "missing expected tool " + name);
     assert.ok(server.includes(name), "server does not expose " + name);
   }
@@ -68,7 +68,7 @@ test("MCP endpoint permits only the My Finance GitHub Pages origin", () => {
   assert.match(server, /exposeHeaders:\s*\["Mcp-Session-Id", "MCP-Protocol-Version", "WWW-Authenticate"\]/);
   assert.match(server, /all_time_income/);
   assert.match(server, /current_month_income/);
-  assert.equal((server.match(/readOnlyHint:\s*true/g) || []).length, 4);
+  assert.equal((server.match(/readOnlyHint:\s*true/g) || []).length, 7);
   assert.doesNotMatch(server, /registerTool\("(?:create|update|delete|transfer|pay)_/i);
 });
 
