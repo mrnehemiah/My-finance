@@ -119,3 +119,17 @@ body #budgets .b2-forecast-insight.is-warning{background:#FFF4E8;color:#99551C}
 body #budgets .b2-category-values>span:last-child strong{color:#0D9488}
 body #budgets .b2-suite-chart-row i,body #budgets .bov-track i{background:linear-gradient(90deg,#0D9488,#42B9A7)}
 body #budgets button:focus-visible,body #budgets a:focus-visible,body #budgets input:focus-visible,body #budgets select:focus-visible,body #budgets textarea:focus-visible{outline-color:#53BDB2}
+
+/* A single recognizable brand color for all Budget navigation icons. */
+body #budgets .b2-tab-icon{background:linear-gradient(145deg,#0D9488,#0F766E);color:#fff;box-shadow:inset 0 1px 1px #ffffff88,0 5px 12px #0D948833}
+body #budgets .b2-guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+body #budgets .b2-guide-grid article{min-width:0;padding:15px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}
+body #budgets .b2-guide-number{display:grid;place-items:center;width:30px;height:30px;margin-bottom:12px;border-radius:9px;background:var(--soft-purple);color:var(--purple);font-size:11px;font-weight:850}
+body #budgets .b2-guide-grid article>b{display:block;color:var(--ink);font-size:13px}
+body #budgets .b2-guide-grid article>p{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+body #budgets .b2-guide-definitions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+body #budgets .b2-guide-definitions>div{display:grid;gap:4px;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
+body #budgets .b2-guide-definitions b{font-size:11px;color:var(--ink)}
+body #budgets .b2-guide-definitions span{font-size:10px;line-height:1.55;color:var(--muted)}
+body #budgets .b2-guide-safety{padding:11px 12px;border-radius:10px;background:var(--soft-purple);border:1px solid var(--line)}
+@media(max-width:680px){body #budgets .b2-guide-grid{grid-template-columns:1fr}body #budgets .b2-guide-definitions{grid-template-columns:1fr}}
