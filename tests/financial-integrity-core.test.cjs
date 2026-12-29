@@ -85,3 +85,11 @@ test("planned purchase recurrence handles week, month-end and leap-year dates", 
   assert.equal(core.nextPurchaseDate("2026-02-30", "monthly"), null);
   assert.equal(core.nextPurchaseDate("2026-12-29", "none"), null);
 });
+
+test("carry-forward baseline pauses when a budget began partway through the previous period", () => {
+  assert.equal(core.carryForwardBaseline(undefined, "2026-12-10", "2026-12-01", "2026-12-31", 100000), null);
+  assert.equal(core.carryForwardBaseline(undefined, "2026-11-20", "2026-12-01", "2026-12-31", 100000), 100000);
+  assert.equal(core.carryForwardBaseline(undefined, "2027-01-02", "2026-12-01", "2026-12-31", 100000), 0);
+  assert.equal(core.carryForwardBaseline(85000, "2026-12-10", "2026-12-01", "2026-12-31", 100000), 85000);
+  assert.equal(core.carryForwardBaseline(undefined, "", "2026-12-01", "2026-12-31", 100000), null);
+});
