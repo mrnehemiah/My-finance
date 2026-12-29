@@ -51,3 +51,10 @@ test("Daily budget summary refreshes its existing alert when more expenses are r
   assert.match(source, /id\.startsWith\('budget-daily-summary-'\)&&existing\.body!==body/);
   assert.match(source, /existing\.body=body;existing\.date=new Date\(\)\.toISOString\(\);return true/);
 });
+
+test("Budget in-app preference hides Budget notifications from the notification center and browser alerts", () => {
+  const source = fs.readFileSync("notifications.js", "utf8");
+  assert.match(source, /channels\.inApp===false\)return/);
+  assert.match(source, /list\(\)\.filter\(n=>!\(n\.type==='budget'&&channels\.inApp===false\)\)/);
+  assert.match(source, /const channels=state\.budgetOverviewSettings\?\.channels\|\|\{\},a=list\(\)\.filter/);
+});
