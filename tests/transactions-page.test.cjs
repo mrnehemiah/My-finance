@@ -78,3 +78,19 @@ test("Read-only financial records runtime owns Activity search and date filters"
   assert.match(runtime, /activityPeriod.*addEventListener\('change'/);
   assert.match(runtime, /data-activity-id/);
 });
+
+test("Dashboard no longer embeds the retired Activity page or history runtime", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.doesNotMatch(html, /<section class="page" id="transactions">/);
+  assert.doesNotMatch(html, /financial-records-runtime\.js/);
+  assert.doesNotMatch(html, /renderActivity\(\)/);
+  assert.doesNotMatch(html, /activityDetailBackdrop/);
+});
+test("Dashboard keeps only the hidden transaction form required by Quick Actions", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.match(html, /id="activityLegacyEntry" hidden/);
+  assert.match(html, /id="activityFormPanel"/);
+  assert.match(html, /id="txForm"/);
+  assert.match(html, /id="mfQuickModal"/);
+  assert.match(html, /id='activityFormPanel'/);
+});
