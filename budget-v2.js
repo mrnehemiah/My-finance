@@ -8,7 +8,9 @@ function previousRange(p,anchor=new Date()){const current=range(p,anchor),d=new 
 function sumExpensesInRange(transactions,r,category=null,startDate=""){const from=startDate&&startDate>r.start?startDate:r.start;return(Array.isArray(transactions)?transactions:[]).filter(t=>t&&t.type==="expense"&&(!category||String(t.category||"")===String(category))&&/^\d{4}-\d{2}-\d{2}$/.test(String(t.date||""))&&t.date>=from&&t.date<=r.end).reduce((sum,t)=>sum+Math.max(0,Number(t.amount)||0),0);}
 function sumExpensesForCategories(transactions,r,categories=[]){const allowed=new Set((Array.isArray(categories)?categories:[]).map(String));return(Array.isArray(transactions)?transactions:[]).filter(t=>t&&t.type==="expense"&&allowed.has(String(t.category||""))&&/^\d{4}-\d{2}-\d{2}$/.test(String(t.date||""))&&t.date>=r.start&&t.date<=r.end).reduce((sum,t)=>sum+Math.max(0,Number(t.amount)||0),0);}
 function boot(){
- const page=$("budgets"),api=window.mfQuickActionsApi;if(!page||!api)return;
+ const page=$("budgets");if(!page)return;
+ const api=window.mfQuickActionsApi;
+ if(!api){window.addEventListener("myfinance:api-ready",boot,{once:true});return;}
  const style=document.createElement("style");style.id="mf-budget-v2-style";
  style.textContent=""+
  "#budgets.mf-budget-v2{display:block}"+

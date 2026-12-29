@@ -2367,6 +2367,7 @@ try {
   console.error("My Finance auth initialization failed:",error);
 }
 window.mfQuickActionsApi={resetTransactionForm,updateTransactionPreview,get state(){return state;},save};
+window.dispatchEvent(new Event("myfinance:api-ready"));
 </script>
 <script src="./notifications.js" defer></script>
 <script src="./budget-v2.js" defer></script>
