@@ -118,7 +118,7 @@ test("Dashboard no longer embeds or renders the retired Budget page", () => {
 test("Dashboard retains budget analytics without legacy Budget page DOM", () => {
  const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
  assert.match(html,/const budgetRows=budgets\.map\(b=>\{const spent=budgetSpentFor\(b,now\)/);
- assert.match(html,/monthBudget=state\.budgets\.filter/);
+ assert.match(html,/const tx=state\.transactions\|\|\[\],budgets=state\.budgets\|\|\[\]/);
  assert.doesNotMatch(html,/document\.getElementById\('budget[A-Z]/);
 });
 
