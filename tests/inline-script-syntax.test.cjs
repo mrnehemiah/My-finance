@@ -21,13 +21,18 @@ test("all inline JavaScript in index.html parses", () => {
   });
 });
 
-test("Savings form handler accepts goals, contributions and planned purchases", () => {
-  const html = fs.readFileSync("index.html", "utf8");
-  assert.match(html, /!\['plannedForm','goalForm','contributionForm'\]\.includes\(form\.id\)/);
-  assert.match(html, /if\(form\.id==='goalForm'\)/);
-  assert.match(html, /if\(form\.id==='contributionForm'\)/);
+test("Savings goals and contributions live on the standalone page", () => {
+  const dashboard = fs.readFileSync("index.html", "utf8");
+  const page = fs.readFileSync("savings.html", "utf8");
+  const runtime = fs.readFileSync("savings-page.js", "utf8");
+  assert.doesNotMatch(dashboard, /<section[^>]+id="savings"|id="goalForm"|id="contributionForm"/);
+  assert.match(dashboard, /if\(id==='savings'\)\{window\.location\.href='\.\/savings\.html'/);
+  assert.match(page, /src="\.\/savings-page\.js"/);
+  assert.match(runtime, /from "\.\/workspace-runtime\.mjs"/);
+  assert.match(runtime, /goal\.contributions\.push/);
+  assert.match(runtime, /api\.save\(\)/);
+  assert.match(runtime, /api\.markDeleted\("goals"/);
 });
-
 test("Plan for Payment only records externally completed payments", () => {
   const script = fs.readFileSync("payment-plans.js", "utf8");
   assert.doesNotMatch(script, /ppRecordSource/);
