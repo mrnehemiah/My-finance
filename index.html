@@ -941,7 +941,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <section class="panel sv-insight-panel"><div class="sv-insight-icon">✦</div><div><span class="sv-kicker sv-dark-kicker">SMART SAVINGS INSIGHT</span><h2>Stay on track</h2><p id="savingAIInsight">Your savings guidance will appear here based on your recorded goals and financial activity.</p></div></section>
     <div class="panel contribution-panel sv-editor" id="contributionPanel"><div class="panel-head"><div><h2 id="contributionTitle">Add to your savings</h2><div class="muted">Record a contribution for the selected goal.</div></div><button class="btn secondary" id="cancelContribution" type="button">Close</button></div><form id="contributionForm"><div class="form-grid"><div class="field"><label for="contributionAmount">Amount (TZS)</label><input id="contributionAmount" type="number" min="1" step="1" required placeholder="e.g. 10000"></div><div class="field"><label for="contributionDate">Date</label><input id="contributionDate" type="date" required></div><div class="field" style="grid-column:1/-1"><label for="contributionNote">Note (optional)</label><input id="contributionNote" maxlength="90" placeholder="e.g. Monthly allowance savings"></div></div><div class="form-actions"><button class="btn">Save contribution</button></div></form></div>
   </section>
-  <section class="page" id="reports"><div class="panel"><h2>Financial summary</h2><div class="muted">Based on transactions saved in your My Finance workspace.</div><div id="reportContent" style="margin-top:18px"></div></div></section>
+  
   <section class="page" id="insights">
   <div class="more-heading"><div><span class="more-kicker">PERSONAL MONEY COACH</span><h2>Smart Suggestions</h2><p>Practical ideas based on your recorded income and spending.</p></div><span class="more-heading-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z M19 14l1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14Z"/></svg></span></div>
   <div class="activity-summary" id="insightSummary"></div>
@@ -1629,6 +1629,7 @@ function renderSuggestions(){
 function showPage(id){
  if(id==='transactions'){window.location.href='./transactions.html';return true;}
  if(id==='budgets'){window.location.href='./budget.html';return true;}
+ if(id==='reports'){window.location.href='./reports.html';return true;}
  const target=document.getElementById(id);
  if(!target||!target.classList.contains('page'))return false;
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p===target));
@@ -2340,7 +2341,7 @@ window.addEventListener('mf:quick-modal',e=>open(e.detail||{}));window.addEventL
   waitForFinanceApi();
 })();
 </script>
-<script src='./financial-reports.js'></script>
+
 
 
 <!-- My Finance adaptive bottom navigation behavior -->
