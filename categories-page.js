@@ -34,7 +34,7 @@ if(workspace.authenticated){
   const list=$("categoryBudgetList");if(!list)return;
   const current=state(),tx=Array.isArray(current.transactions)?current.transactions:[],rows=Array.isArray(current.budgets)?current.budgets:[];
   const periodRange=period=>{const d=new Date(),y=d.getFullYear(),m=d.getMonth(),day=d.getDate();let a,b;if(period==="daily")a=b=new Date(y,m,day);else if(period==="weekly"){a=new Date(y,m,day-((d.getDay()+6)%7));b=new Date(a);b.setDate(a.getDate()+6);}else if(period==="quarterly"){const q=Math.floor(m/3)*3;a=new Date(y,q,1);b=new Date(y,q+3,0);}else if(period==="half-yearly"){const q=m<6?0:6;a=new Date(y,q,1);b=new Date(y,q+6,0);}else if(period==="yearly"){a=new Date(y,0,1);b=new Date(y,11,31);}else{a=new Date(y,m,1);b=new Date(y,m+1,0);}const key=x=>[x.getFullYear(),String(x.getMonth()+1).padStart(2,"0"),String(x.getDate()).padStart(2,"0")].join("-");return{start:key(a),end:key(b)};};
-  const valid=v=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(v||""));
+  const valid=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||""));
   const label={daily:"Daily",weekly:"Weekly",monthly:"Monthly",quarterly:"Quarterly","half-yearly":"Half-yearly",yearly:"Yearly"};
   const categoryByName=new Map([...defaultCategories.map(name=>({name,icon:categoryIconValue({name,source:"default"}),color:"#9B5DE5"})),...categories().filter(c=>!c.archived)].map(c=>[String(c.name).toLowerCase(),c]));
   const cards=rows.filter(b=>b&&b.category).map(b=>{
