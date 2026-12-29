@@ -55,6 +55,6 @@ test("shared budget client uses authenticated RPCs and never saves to personal w
   assert.match(ui, /api\.dataApiUrl\s*\+\s*"\/rpc\/"\s*\+\s*name/);
   assert.doesNotMatch(ui, /api\.save\s*\(/);
   assert.doesNotMatch(ui, /api\.state\.(transactions|budgets|goals|debts|payments)\s*=/);
-  assert.match(runtime, /getToken,get userId/);
+  assert.match(runtime, /getToken};/);
   assert.match(html, /shared-budget\.js/);
 });
