@@ -1597,18 +1597,19 @@ function mfIcon(name,size=20){
 
 function renderBudgets(){
  const visible=state.budgets.filter(b=>budgetView==='all'||(b.period||'monthly')===budgetView);
- const limit=visible.reduce((sum,b)=>sum+Number(b.limit||0)+Math.max(0,Number(b.carryForwardAmount||0)),0);
- const spent=visible.reduce((sum,b)=>sum+budgetSpentFor(b),0);
+ const allPeriods=budgetView==='all';
+ const limit=allPeriods?0:visible.reduce((sum,b)=>sum+Number(b.limit||0)+Math.max(0,Number(b.carryForwardAmount||0)),0);
+ const spent=allPeriods?0:visible.reduce((sum,b)=>sum+budgetSpentFor(b),0);
  const remaining=limit-spent,pct=limit>0?Math.min(100,spent/limit*100):0;
  const periodLabel=budgetView==='all'?'All budget periods':({daily:'Today',weekly:'This week',monthly:'This month',quarterly:'This quarter','half-yearly':'This half-year',yearly:'This year'}[budgetView]||'Selected period');
- budgetTotal.textContent=money(limit);budgetSpent.textContent=money(spent);
- budgetRemaining.textContent=(remaining<0?'−':'')+money(Math.abs(remaining));
- document.getElementById('budgetRemainingCopy').textContent=(remaining<0?'−':'')+money(Math.abs(remaining));
- document.getElementById('budgetHeroSpent').textContent=money(spent);
- document.getElementById('budgetHeroPercent').textContent=Math.round(limit>0?spent/limit*100:0)+'%';
+ budgetTotal.textContent=allPeriods?'—':money(limit);budgetSpent.textContent=allPeriods?'—':money(spent);
+ budgetRemaining.textContent=allPeriods?'—':(remaining<0?'−':'')+money(Math.abs(remaining));
+ document.getElementById('budgetRemainingCopy').textContent=allPeriods?'View each period below':(remaining<0?'−':'')+money(Math.abs(remaining));
+ document.getElementById('budgetHeroSpent').textContent=allPeriods?'—':money(spent);
+ document.getElementById('budgetHeroPercent').textContent=allPeriods?'—':Math.round(limit>0?spent/limit*100:0)+'%';
  document.getElementById('budgetHeroProgress').style.width=pct+'%';
  document.getElementById('budgetPeriodLabel').textContent=periodLabel;
- document.getElementById('budgetRemainingHint').textContent=remaining<0?'Over budget by '+money(-remaining):'Bajeti iliyobaki';
+ document.getElementById('budgetRemainingHint').textContent=allPeriods?'Totals are shown separately for each budget period':remaining<0?'Over budget by '+money(-remaining):'Bajeti iliyobaki';
  document.getElementById('budgetCurrentMonth').textContent=new Intl.DateTimeFormat('en',{month:'long',year:'numeric'}).format(new Date());
  if(!visible.length){
    budgetList.innerHTML='<div class="empty">Bado hujaweka bajeti. Bonyeza Add New Budget kuanza.</div>';
