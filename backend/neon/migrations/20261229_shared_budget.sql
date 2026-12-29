@@ -45,9 +45,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS my_finance_shared_budget_active_invite_uq
 
 CREATE INDEX IF NOT EXISTS my_finance_shared_budget_member_user_idx
   ON public.my_finance_shared_budget_members (user_id, joined_at DESC);
-CREATE INDEX IF NOT EXISTS my_finance_shared_budget_expense_date_idx
-  ON public.my_finance_shared_budget_expenses (budget_id, spent_on DESC);
-
 CREATE TABLE IF NOT EXISTS public.my_finance_shared_budget_expenses (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   budget_id uuid NOT NULL REFERENCES public.my_finance_shared_budgets(id) ON DELETE CASCADE,
@@ -58,6 +55,9 @@ CREATE TABLE IF NOT EXISTS public.my_finance_shared_budget_expenses (
   spent_on date NOT NULL DEFAULT CURRENT_DATE,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE INDEX IF NOT EXISTS my_finance_shared_budget_expense_date_idx
+  ON public.my_finance_shared_budget_expenses (budget_id, spent_on DESC);
 
 ALTER TABLE public.my_finance_shared_budgets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.my_finance_shared_budget_members ENABLE ROW LEVEL SECURITY;
