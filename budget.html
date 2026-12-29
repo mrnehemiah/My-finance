@@ -37,24 +37,10 @@ button,input,select{font:inherit}button{cursor:pointer}
 </style>
 </head>
 <body>
-<section class="auth-gate" id="authGate" aria-label="My Finance sign in">
- <div class="auth-card">
-  <div class="auth-brand"><span class="brand-mark">M</span><span>My Finance</span></div>
-  <span class="auth-kicker">Secure workspace</span>
-  <h1>Open your Budget</h1>
-  <p class="auth-sub">Sign in with your existing My Finance account to access your saved budget and expense records.</p>
-  <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
-  <form id="authForm">
-   <div class="auth-field"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="username" required placeholder="you@example.com"></div>
-   <div class="auth-field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="Your password"></div>
-   <button class="auth-submit" id="authSubmit" type="submit">Sign in</button>
-  </form>
- </div>
-</section>
-<div class="budget-shell" id="budgetApp" hidden>
+<div class="budget-shell" id="budgetApp">
  <header class="budget-topbar">
   <div class="brand"><span class="brand-mark">M</span><span>My Finance <span style="color:var(--muted);font-weight:600">/ Budget</span></span></div>
-  <div class="top-actions"><a href="./index.html" aria-label="Back to dashboard">← Dashboard</a><button class="signout" id="signOut" type="button">Sign out</button></div>
+  <div class="top-actions"><a href="./index.html" aria-label="Back to dashboard">← Dashboard</a></div>
  </header>
  <p class="status" id="syncStatus" role="status" aria-live="polite">Connecting your secure workspace…</p>
  <main id="budgets" aria-label="Budget workspace"></main>
@@ -67,7 +53,7 @@ const authClient=createAuthClient(AUTH_URL);
 const byId=id=>document.getElementById(id);
 let KEY="",state={transactions:[],budgets:[],goals:[],debts:[],payments:[],categories:[],currency:"TZS",language:"English",theme:"adaptive",deletedRecords:[]};
 let syncReady=false,syncBusy=false,syncPending=false,syncTimer=null;
-const gate=byId("authGate"),app=byId("budgetApp"),message=byId("authMessage"),submit=byId("authSubmit");
+const app=byId("budgetApp");
 function feedback(text,error=false){message.textContent=text;message.classList.toggle("show",!!text);message.style.background=error?"var(--soft-pink)":"var(--soft-purple)";}
 function setStatus(text,error=false){const el=byId("syncStatus");if(el){el.textContent=text;el.dataset.state=error?"error":"ok";}}
 function applyTheme(){const dark=state.theme==="dark"||(state.theme==="adaptive"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=dark?"dark":"light";}
@@ -83,10 +69,8 @@ async function pushCloudData(){if(!syncReady){syncPending=true;return;}if(syncBu
 function queueCloudSync(){if(!syncReady)return;clearTimeout(syncTimer);setStatus("Saving changes to your cloud account…");syncTimer=setTimeout(pushCloudData,700);}
 async function startCloudSync(user){const token=await getToken(),userId=String(user.id);const rows=await request("GET",token,null,userId),cloud=Array.isArray(rows)&&rows.length?rows[0].data:null;const local=JSON.parse(localStorage.getItem(KEY)||"{}");const merged=cloud?mergeWorkspace(local,cloud):mergeWorkspace(local,{});state=merged;localStorage.setItem(KEY,JSON.stringify(state));applyTheme();window.dispatchEvent(new CustomEvent("myfinance:cloud-loaded",{detail:state}));syncReady=true;window.addEventListener("myfinance:data-changed",queueCloudSync);if(!cloud||JSON.stringify(merged)!==JSON.stringify(cloud))await pushCloudData();else setStatus("✓ Cloud sync is on. Your records are up to date.");}
 function exposeApi(){window.mfQuickActionsApi={get state(){return state;},save};window.dispatchEvent(new Event("myfinance:api-ready"));}
-async function enterWorkspace(user){if(!user?.id)throw new Error("Could not verify your account session.");localStorage.setItem("myFinanceActiveUser",String(user.id));KEY="myFinancePrototypeV1:"+String(user.id);const local=JSON.parse(localStorage.getItem(KEY)||"null");state=local&&typeof local==="object"?local:{transactions:[],budgets:[],goals:[],debts:[],payments:[],categories:[],currency:"TZS",language:"English",theme:"adaptive",deletedRecords:[]};for(const name of ["transactions","budgets","goals","debts","payments","categories","deletedRecords"])state[name]=Array.isArray(state[name])?state[name]:[];state.currency=state.currency||"TZS";state.theme=state.theme||"adaptive";applyTheme();gate.hidden=true;app.hidden=false;exposeApi();try{await startCloudSync(user);}catch(error){setStatus("Could not sync cloud records. Local records remain available; check connection and reload. "+error.message,true);}}
-byId("authForm").addEventListener("submit",async event=>{event.preventDefault();submit.disabled=true;submit.textContent="Signing in…";feedback("");try{const result=await authClient.signIn.email({email:byId("authEmail").value.trim(),password:byId("authPassword").value});if(result?.error)throw new Error(result.error.message||"Sign in failed.");const session=await authClient.getSession();const user=session?.data?.user||session?.data?.session?.user;if(!user)throw new Error("Sign in succeeded but the account session could not be verified.");await enterWorkspace(user);}catch(error){feedback(error.message||"Could not sign in. Please try again.",true);}finally{submit.disabled=false;submit.textContent="Sign in";}});
-byId("signOut").addEventListener("click",async()=>{try{await authClient.signOut();}finally{window.location.href="./index.html";}});
-try{const session=await authClient.getSession();const user=session?.data?.user||session?.data?.session?.user;if(user)await enterWorkspace(user);else gate.hidden=false;}catch(error){gate.hidden=false;feedback("Unable to verify your session. Please sign in again.",true);}
+async function enterWorkspace(user){if(!user?.id)throw new Error("Could not verify your account session.");localStorage.setItem("myFinanceActiveUser",String(user.id));KEY="myFinancePrototypeV1:"+String(user.id);const local=JSON.parse(localStorage.getItem(KEY)||"null");state=local&&typeof local==="object"?local:{transactions:[],budgets:[],goals:[],debts:[],payments:[],categories:[],currency:"TZS",language:"English",theme:"adaptive",deletedRecords:[]};for(const name of ["transactions","budgets","goals","debts","payments","categories","deletedRecords"])state[name]=Array.isArray(state[name])?state[name]:[];state.currency=state.currency||"TZS";state.theme=state.theme||"adaptive";applyTheme();app.hidden=false;exposeApi();try{await startCloudSync(user);}catch(error){setStatus("Could not sync cloud records. Local records remain available; check connection and reload. "+error.message,true);}}
+try{const session=await authClient.getSession();const user=session?.data?.user||session?.data?.session?.user;if(user)await enterWorkspace(user);else{setStatus("Please open Budget from your signed-in My Finance dashboard.",true);const back=document.createElement("a");back.href="./index.html";back.textContent="Return to My Finance dashboard";back.className="btn";back.style.display="inline-flex";back.style.marginTop="12px";byId("budgets").append(back);}}catch(error){setStatus("Unable to verify your existing session. Return to the dashboard and sign in there.",true);const back=document.createElement("a");back.href="./index.html";back.textContent="Return to dashboard";back.className="btn";byId("budgets").append(back);}
 </script>
 <script src="./budget-v2.js" defer></script>
 </body>
