@@ -1368,6 +1368,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <footer class="developer-footer"><strong>Mr Nehemiah</strong><span>Founder · University Student · Independent Developer</span><small>My Finance · Founded 2026</small></footer>
   </section>
 
+<!-- Temporary hidden DOM compatibility for dashboard calculations; visible Budget UI lives in budget.html. -->
+<div class="mf-legacy-controls" hidden aria-hidden="true">
+ <section id="budgets">
+  <span id="budgetPeriodLabel"></span><span id="budgetTotal"></span><span id="budgetHeroSpent"></span><span id="budgetRemainingCopy"></span><span id="budgetHeroPercent"></span><span id="budgetCurrentMonth"></span><span id="budgetRemainingHint"></span>
+  <div id="budgetHeroProgress"></div><span id="budgetSpent"></span><span id="budgetRemaining"></span>
+  <div id="budgetEditor"><h2 id="budgetFormTitle"></h2><button id="newBudgetBtn" type="button"></button>
+   <form id="budgetForm"><select id="budgetCategory"><option value="Other">Other</option></select><select id="budgetPeriod"><option value="monthly">Monthly</option></select><input id="budgetLimit" type="number"><button id="saveBudgetButton" type="submit"></button><button id="cancelBudgetEdit" type="button" hidden></button></form>
+  </div>
+  <select id="budgetViewPeriod"><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="all">All</option></select>
+  <div id="budgetList"></div><div id="budgetAlerts"></div>
+ </section>
+</div>
 </main></div>
 <script>
 let KEY='myFinancePrototypeV1:'+(localStorage.getItem('myFinanceActiveUser')||'guest');
