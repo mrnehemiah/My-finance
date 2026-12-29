@@ -84,13 +84,13 @@ test("Dashboard no longer embeds the retired Activity page or history runtime", 
   assert.doesNotMatch(html, /renderActivity\(\)/);
   assert.doesNotMatch(html, /activityDetailBackdrop/);
 });
-test("Dashboard keeps only the hidden transaction form required by Quick Actions", () => {
+test("Dashboard Quick Actions use an independent transaction form inside the modal", () => {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.match(html, /id="activityLegacyEntry" hidden/);
-  assert.match(html, /id="activityFormPanel"/);
-  assert.match(html, /id="txForm"/);
-  assert.match(html, /id="mfQuickModal"/);
-  assert.match(html, /id='activityFormPanel'/);
+  assert.doesNotMatch(html, /activityLegacyEntry|activityFormPanel|txForm|txAmount|txCategory|txDate|txNote/);
+  assert.match(html, /id="mfQuickTransactionForm"/);
+  assert.match(html, /id="mfQuickTxAmount"/);
+  assert.match(html, /does not send, receive or transfer money/);
+  assert.match(html, /window\.mfQuickActionsApi=\{get state\(\)\{return state;\},save\}/);
 });
 
 test("Dashboard render does not reference the removed Activity table", () => {
@@ -98,4 +98,12 @@ test("Dashboard render does not reference the removed Activity table", () => {
   assert.doesNotMatch(html, /allTable/);
   assert.match(html, /recentTable\.innerHTML=table\(newest\.slice\(0,5\)\)/);
   assert.match(html, /function render\(\)\{[^]*recentTable\.innerHTML=table\(newest\.slice\(0,5\)\)/);
+});
+
+test("Dashboard Quick Actions no longer depend on legacy transaction preview or edit helpers", () => {
+ const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
+ assert.doesNotMatch(html,/updateTransactionPreview|resetTransactionForm|beginEditTransaction|editingTxId/);
+ assert.doesNotMatch(html,/txForm\.onsubmit|txAmount\.addEventListener/);
+ assert.match(html,/function openTransaction\(detail\)/);
+ assert.match(html,/mfQuickTransactionForm/);
 });
