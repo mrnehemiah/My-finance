@@ -93,3 +93,32 @@ test("carry-forward baseline pauses when a budget began partway through the prev
   assert.equal(core.carryForwardBaseline(85000, "2026-12-10", "2026-12-01", "2026-12-31", 100000), 85000);
   assert.equal(core.carryForwardBaseline(undefined, "", "2026-12-01", "2026-12-31", 100000), null);
 });
+
+
+test("deleted savings contributions stay deleted when cloud and local goal histories merge", () => {
+  const cloud = { id: "goal-delete", current: 150, updatedAt: "2026-12-28T11:00:00.000Z", contributions: [
+    { id: "opening", amount: 100, kind: "opening" },
+    { id: "keep", amount: 25 },
+    { id: "remove-me", amount: 25 }
+  ] };
+  const local = { id: "goal-delete", current: 125, updatedAt: "2026-12-28T12:00:00.000Z", deletedContributionIds: ["remove-me"], contributions: [
+    { id: "opening", amount: 100, kind: "opening" },
+    { id: "keep", amount: 25 }
+  ] };
+  const merged = core.mergeFinancialRecords([local], [cloud], item => item.id);
+  assert.deepEqual(merged[0].contributions.map(item => item.id), ["opening", "keep"]);
+  assert.equal(merged[0].current, 125);
+  assert.deepEqual(merged[0].deletedContributionIds, ["remove-me"]);
+});
+
+test("contribution deletion tombstones from both replicas are unioned", () => {
+  const cloud = { id: "goal-delete-2", current: 10, deletedContributionIds: ["cloud-deleted"], contributions: [
+    { id: "cloud-deleted", amount: 10 }, { id: "keep", amount: 10 }
+  ] };
+  const local = { id: "goal-delete-2", current: 10, deletedContributionIds: ["local-deleted"], contributions: [
+    { id: "local-deleted", amount: 10 }, { id: "keep", amount: 10 }
+  ] };
+  const merged = core.mergeFinancialRecords([local], [cloud], item => item.id);
+  assert.deepEqual(merged[0].deletedContributionIds.sort(), ["cloud-deleted", "local-deleted"]);
+  assert.deepEqual(merged[0].contributions.map(item => item.id), ["keep"]);
+});
