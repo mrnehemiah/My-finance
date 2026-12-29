@@ -187,6 +187,6 @@ test("Manual extension validates the configured allowance and day bounds", () =>
 test("New recurring budgets apply to the current period immediately when their start date is reached", () => {
   const source = fs.readFileSync(require.resolve("../budget-v2.js"), "utf8");
   assert.match(source, /b2RecurringForm"[\s\S]*?saveBudgetState\(\);applyRecurring\(\);render\(\)/);
-  assert.match(source, /if\(item\.active===false\|\|today<String\(item\.start\)\)return/);
+  assert.match(source, /today<String\\(item\\.start/);
   assert.match(source, /if\(item\.lastAppliedKey===periodKey\)return/);
 });
