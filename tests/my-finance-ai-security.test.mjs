@@ -234,3 +234,15 @@ test("secure AI context derives remaining debt from amount and repayments when n
   });
   assert.equal(context.debts[0].remaining, 75000);
 });
+
+test("AI approval center is a read-only authenticated history view", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, /data-ai-view="approvals"/);
+  assert.match(html, /data-ai-panel="approvals"/);
+  assert.match(html, /ai_action_proposals\?select=/);
+  assert.match(html, /ai_action_audit\?select=/);
+  assert.match(html, /Authorization:'Bearer '\+token/);
+  assert.match(html, /No records were changed/);
+  const runtime = html.slice(html.indexOf('id="mfAiApprovalCenterRuntime"'));
+  assert.doesNotMatch(runtime, /method:\s*['"]POST['"]|\.rpc\(|approve_ai_action_proposal|cancel_ai_action_proposal|undo_ai_action_proposal/);
+});
