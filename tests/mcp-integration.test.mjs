@@ -43,7 +43,7 @@ test("browser bundle pins a CIMD-capable MCP SDK version", () => {
 
 test("browser and OAuth callback load the locally bundled MCP SDK", () => {
   assert.ok(client.includes('import("./mcp-sdk.bundle.js?v=20261229-oauth-resource-token")'));
-  assert.ok(callback.includes('import("./mcp-sdk.bundle.js?v=20261229-oauth-resource-token")'));
+  assert.ok(callback.includes('import("./mcp-sdk.bundle.js?v=20261229-callback-diagnostics")'));
   assert.doesNotMatch(client + callback, /(?:esm\.sh|jsdelivr\.net)\/npm\/@modelcontextprotocol\/sdk/);
   assert.ok(read("mcp-sdk-entry.js").includes("@modelcontextprotocol/sdk/client/index.js"));
 });
@@ -78,5 +78,15 @@ test("OAuth provider pins the exact MCP resource for authorization and token exc
   assert.match(client, /return expected;/);
   assert.match(callback, /return expected;/);
   assert.match(client, /Neon requires the MCP resource indicator on both authorization and token requests/);
-  assert.match(callback, /Pin the exact MCP audience on both the authorization and token exchange legs/);
+  assert.match(callback, /Refusing an unexpected MCP authorization resource/);
+});
+
+
+test("OAuth callback reports each verification stage and fails fast on stalled requests", () => {
+  assert.match(callback, /Loading secure connection library/);
+  assert.match(callback, /Finishing secure authorization/);
+  assert.match(callback, /Connecting to your read-only financial data/);
+  assert.match(callback, /Checking the four approved read-only tools/);
+  assert.match(callback, /withTimeout\(client\.listTools\(\), "Read-only tools verification"/);
+  assert.match(callback, /Connection verified\. Returning to My Finance/);
 });
