@@ -331,3 +331,28 @@ test("cash flow forecast returns an explicit low-confidence result with insuffic
   assert.match(result.warning, /Too little completed-month history/i);
   assert.equal(result.forecasts[0].operatingNet.amount, 20000);
 });
+
+
+test("financial scenario simulator compares independent shocks without mutating context", async () => {
+  const { runFinancialTool, chooseTool } = await import("../cloudflare/my-finance-ai/worker.js");
+  assert.equal(chooseTool("Show me a what-if scenario", false), "financial_scenario_simulator");
+  assert.equal(chooseTool("Nini kitatokea nikiongeza matumizi?", false), "financial_scenario_simulator");
+  const context = { period: "2026-12", currency: "TZS", income: 1000000, expenses: 700000 };
+  const before = structuredClone(context);
+  const result = runFinancialTool("financial_scenario_simulator", context);
+  assert.equal(result.available, true);
+  assert.equal(result.baseline.net.amount, 300000);
+  assert.equal(result.scenarios.length, 6);
+  assert.equal(result.scenarios.find(x => x.id === "income_down_10").projectedNet.amount, 200000);
+  assert.equal(result.scenarios.find(x => x.id === "expenses_up_10").projectedNet.amount, 230000);
+  assert.equal(result.scenarios.find(x => x.id === "combined_stress").projectedNet.amount, 130000);
+  assert.deepEqual(context, before);
+  assert.match(result.limitations, /not saved/i);
+});
+
+test("financial scenario simulator refuses to estimate when current totals are missing", async () => {
+  const { runFinancialTool } = await import("../cloudflare/my-finance-ai/worker.js");
+  const result = runFinancialTool("financial_scenario_simulator", { currency: "TZS" });
+  assert.equal(result.available, false);
+  assert.equal(result.scenarios.length, 0);
+});
