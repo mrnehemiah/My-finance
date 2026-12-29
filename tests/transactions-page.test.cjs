@@ -53,12 +53,10 @@ test("Legacy Dashboard Activity route redirects to standalone Transactions", () 
   assert.match(html, /quickAdd\.onclick=\(\)=>showPage\('transactions'\)/);
 });
 
-test("Read-only financial records runtime is extracted without changing its execution order", () => {
+test("Financial records runtime remains available as a standalone script", () => {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   const runtime = fs.readFileSync(path.join(root, "financial-records-runtime.js"), "utf8");
-  assert.match(html, /<script src="\.\/financial-records-runtime\.js"><\/script>/);
-  assert.doesNotMatch(html, /<script id="readOnlyActivityRuntime">/);
-  assert.doesNotMatch(html, /financial-records-runtime\.js" defer/);
+  assert.doesNotMatch(html, /financial-records-runtime\.js/);
   assert.doesNotThrow(() => new vm.Script(runtime, { filename: "financial-records-runtime.js" }));
   assert.match(runtime, /function records\(\)/);
   assert.match(runtime, /function openDetails\(id\)/);
@@ -69,8 +67,8 @@ test("Dashboard no longer defines a duplicate legacy Activity renderer", () => {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   assert.doesNotMatch(html, /function renderActivity\(\)\s*\{\s*const transactions=Array\.isArray\(state\.transactions\)/);
   assert.match(html, /drawChart\(\);renderAdvancedDashboard\(\);renderWorkspacePages\(\)/);
-  assert.match(html, /financial-records-runtime\.js/);
-  assert.match(html, /data-tx-filter/);
+  assert.doesNotMatch(html, /financial-records-runtime\.js/);
+  assert.doesNotMatch(html, /data-tx-filter/);
 });
 test("Read-only financial records runtime owns Activity search and date filters", () => {
   const runtime = fs.readFileSync(path.join(root, "financial-records-runtime.js"), "utf8");
