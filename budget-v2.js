@@ -188,7 +188,24 @@ style.textContent += "#budgets .b2-template-grid{display:grid;grid-template-colu
   });
   if(changed)saveBudgetState();
  }
- function render(){
+ function renderCalendar(){
+ const year=calendarMonth.getFullYear(),month=calendarMonth.getMonth(),first=new Date(year,month,1),days=new Date(year,month+1,0).getDate(),offset=(first.getDay()+6)%7;
+ const monthKey=year+"-"+String(month+1).padStart(2,"0"),monthStart=monthKey+"-01",monthEnd=dayKey(new Date(year,month+1,0));
+ const expenses=txs().filter(t=>t&&t.type==="expense"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(t.date||""))&&t.date>=monthStart&&t.date<=monthEnd);
+ const daily=new Map();expenses.forEach(t=>daily.set(t.date,(daily.get(t.date)||0)+Math.max(0,Number(t.amount)||0)));
+ const total=expenses.reduce((n,t)=>n+Math.max(0,Number(t.amount)||0),0);
+ $("b2CalMonth").value=monthKey;
+ $("b2CalSummary").innerHTML='<span>Recorded this month<b>'+money(total)+'</b></span><span>Expense entries<b>'+expenses.length+'</b></span><span>Budget categories<b>'+budgets().length+'</b></span>';
+ const cells=[];for(let i=0;i<offset;i++)cells.push('<div aria-hidden="true"></div>');
+ for(let day=1;day<=days;day++){const date=monthKey+"-"+String(day).padStart(2,"0"),amount=daily.get(date)||0;cells.push('<button type="button" class="b2-cal-day" role="gridcell" data-b2-cal-day="'+date+'" aria-pressed="'+(selectedCalendarDay===date)+'"><b>'+day+'</b>'+(amount?'<span class="b2-cal-dot" aria-hidden="true"></span><small>'+esc(money(amount))+'</small>':'<small>—</small>')+'</button>');}
+ $("b2CalGrid").innerHTML=cells.join("");
+ const chosen=expenses.filter(t=>t.date===selectedCalendarDay),sum=chosen.reduce((n,t)=>n+Math.max(0,Number(t.amount)||0),0);
+ const details=chosen.length?chosen.map(t=>'<div class="b2-cal-entry"><span>'+esc(t.description||t.title||t.note||t.category||"Expense")+'<small>'+esc(t.category||"Uncategorised")+'</small></span><b>'+esc(money(t.amount))+'</b></div>').join(""):'<p class="b2-note">No recorded expenses on this date.</p>';
+ const active=budgets().filter(b=>!budgetStart(b)||budgetStart(b)<=selectedCalendarDay);
+ const budgetInfo=active.length?'<h4>Budget categories in your plan</h4>'+active.map(b=>'<div class="b2-cal-entry"><span>'+esc(b.category)+'<small>'+esc(labels[b.period||"monthly"]||b.period||"Budget")+'</small></span><b>'+esc(money(cap(b)))+'</b></div>').join(""):'<p class="b2-note">No budget categories have been set up yet.</p>';
+ $("b2CalDetail").innerHTML='<div class="b2-panel-head"><div><h3>'+esc(selectedCalendarDay)+'</h3><p>'+chosen.length+' expense entries · '+esc(money(sum))+'</p></div></div>'+details+budgetInfo;
+}
+function render(){
   if(!$("b2List"))return;const r=range(selected),rows=budgets().filter(b=>(b.period||"monthly")===selected),total=rows.reduce((n,b)=>n+cap(b),0),used=rows.reduce((n,b)=>n+spent(b),0),left=total-used,p=pct(used,total);
   $("b2Period").value=selected;$("b2FormPeriod").value=selected;$("b2PeriodLabel").textContent=labels[selected]+" budget";$("b2DateRange").textContent=r.start+" – "+r.end;
   $("b2Total").textContent=money(total);$("b2HeroSpent").textContent=money(used);$("b2HeroRemaining").textContent=(left<0?"−":"")+money(Math.abs(left));$("b2Spent").textContent=money(used);$("b2Remaining").textContent=(left<0?"−":"")+money(Math.abs(left));$("b2Percent").textContent=p+"%";$("b2Progress").style.width=Math.min(100,p)+"%";$("b2RemainingHint").textContent=left<0?"Over budget by "+money(-left):"Available budget";$("b2CategoryCount").textContent=rows.length+" "+(rows.length===1?"category":"categories");
@@ -206,7 +223,12 @@ style.textContent += "#budgets .b2-template-grid{display:grid;grid-template-colu
   const recurringRows=Array.isArray(getState().budgetRecurring)?getState().budgetRecurring:[];
   $("b2RecurringList").innerHTML=recurringRows.length?recurringRows.map((x,i)=>'<div class="b2-history-row"><span><b>'+esc(x.category)+'</b><small>'+labels[x.period||"monthly"]+' · '+money(x.amount)+' · '+(x.carryForward?"Carry Forward on":"Carry Forward off")+'</small></span><button type="button" data-b2-recurring-delete="'+i+'">Remove</button></div>').join(""):'<p class="b2-note">No recurring budgets set.</p>';
   $("b2History").innerHTML=history.length?history.map(b=>'<div class="b2-history-row"><span><b>'+esc(b.category)+' · '+(b.history?"Past period":"Current period")+'</b><small>'+labels[b.period||"monthly"]+' · '+esc(b.periodKey||"Period not recorded")+' · Spent '+money(b.spent)+'</small></span><strong>'+money(Number(b.limit)+Number(b.carryForwardAmount||0))+'</strong></div>').join(""):'<div class="b2-empty">Your saved budget records will appear here.</div>';
+  renderCalendar();
  }
+ $("b2CalPrev").addEventListener("click",()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);selectedCalendarDay=dayKey(calendarMonth);renderCalendar();});
+ $("b2CalNext").addEventListener("click",()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);selectedCalendarDay=dayKey(calendarMonth);renderCalendar();});
+ $("b2CalMonth").addEventListener("change",e=>{if(!/^\\d{4}-\\d{2}$/.test(e.target.value))return;const [y,m]=e.target.value.split("-").map(Number);calendarMonth=new Date(y,m-1,1);selectedCalendarDay=dayKey(calendarMonth);renderCalendar();});
+ $("b2CalGrid").addEventListener("click",e=>{const btn=e.target.closest("[data-b2-cal-day]");if(!btn)return;selectedCalendarDay=btn.dataset.b2CalDay;renderCalendar();});
  $("b2Period").addEventListener("change",e=>{selected=e.target.value;reset();render();});$("b2FormPeriod").addEventListener("change",e=>{selected=e.target.value;$("b2Period").value=selected;render();});$("b2New").addEventListener("click",()=>{formPanel.hidden=false;reset();$("b2Name").focus();});$("b2AddOpen").addEventListener("click",()=>{formPanel.hidden=false;reset();formPanel.scrollIntoView({behavior:"smooth",block:"start"});$("b2Name").focus();});
  $("b2TemplateGrid").addEventListener("click",e=>{
  const btn=e.target.closest("[data-b2-template]");if(!btn)return;
