@@ -10,7 +10,6 @@
  function refreshGoalOptions(){
   if(!goalSelect)return;
   const selected=goalSelect.value;
-  const linkedIds=new Set(records().filter(p=>(p.type==='purchase'||p.type==='plannedPurchase')&&p.linkedGoalId).map(p=>String(p.linkedGoalId)));
   const available=goals().filter(g=>!records().some(p=>String(p.linkedGoalId)===String(g.id)&&p.status!=='paid'));
   goalSelect.innerHTML='<option value="__new__">Create a new linked Savings Goal</option>'+available.map(g=>'<option value="'+String(g.id).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+String(g.name||'Savings Goal').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+' · '+Number(g.current||0).toLocaleString()+' saved</option>').join('');
   if(Array.from(goalSelect.options).some(o=>o.value===selected))goalSelect.value=selected;
