@@ -13,7 +13,7 @@ h1{font-size:22px;margin:5px 0}p{color:var(--muted);font-size:13px}#message{marg
 </head>
 <body><main><div class="mark">M</div><h1>Securing My Finance connection</h1><p>Completing your approved, read-only connection to your own financial records.</p><div id="message" role="status" aria-live="polite">Verifying authorization…</div></main>
 <script type="module">
-const sdkModule = await import("./mcp-sdk.bundle.js");
+const sdkModule = await import("./mcp-sdk.bundle.js?v=20261229-mcp-bundle");
 const Client = sdkModule.Client;
 const StreamableHTTPClientTransport = sdkModule.StreamableHTTPClientTransport;
 const MCP_URL = "https://br-old-block-boxqidvy-mfmcp.compute.c-11.us-east-2.aws.neon.tech/mcp";
