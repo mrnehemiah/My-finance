@@ -252,3 +252,39 @@ test("AI approval center is a read-only authenticated history view", async () =>
   const runtime = html.slice(html.indexOf('id="mfAiApprovalCenterRuntime"'));
   assert.doesNotMatch(runtime, /method:\s*['"]POST['"]|\.rpc\(|approve_ai_action_proposal|cancel_ai_action_proposal|undo_ai_action_proposal/);
 });
+
+
+test("AI routes data quality questions to a dedicated read-only tool", () => {
+  assert.equal(chooseTool("Fanya ukaguzi wa data zangu", false), "data_quality_check");
+  assert.equal(chooseTool("Check financial data integrity", false), "data_quality_check");
+});
+
+test("financial data quality reports inconsistent records without modifying them", async () => {
+  const { runFinancialTool } = await import("../cloudflare/my-finance-ai/worker.js");
+  const result = runFinancialTool("data_quality_check", {
+    period: "2026-12", currency: "TZS",
+    recentTransactions: [
+      { date: "not-a-date", type: "expense", category: "", amount: -10 },
+      { date: "2026-12-01", type: "transfer", category: "Other", amount: 20 }
+    ],
+    budgets: [
+      { category: "Food", period: "monthly", limit: 100, spent: 20 },
+      { category: "food", period: "monthly", limit: 80, spent: 10 }
+    ],
+    debts: [
+      { direction: "owe", amount: 100, repaid: 120, remaining: 0 },
+      { direction: "unknown", amount: 50, repaid: 0, remaining: 50 }
+    ],
+    goals: [{ name: "Emergency", target: 100, saved: 120 }],
+    plannedPayments: [{ amount: 20, dueDate: "2026-02-30" }]
+  });
+  assert.ok(result.issues.some(issue => issue.code === "invalid_amount"));
+  assert.ok(result.issues.some(issue => issue.code === "invalid_date"));
+  assert.ok(!result.issues.some(issue => issue.code === "invalid_date" && issue.recordIndex === 1), "A valid calendar date must not be flagged.");
+  assert.ok(result.issues.some(issue => issue.code === "duplicate_budget_scope"));
+  assert.ok(result.issues.some(issue => issue.code === "repayments_exceed_principal"));
+  assert.ok(result.issues.some(issue => issue.code === "goal_above_target"));
+  assert.ok(result.issues.some(issue => issue.code === "invalid_due_date"));
+  assert.equal(result.truncated, false);
+  assert.match(result.limitations, /does not change or delete records/i);
+});
