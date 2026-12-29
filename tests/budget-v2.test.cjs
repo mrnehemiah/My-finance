@@ -120,3 +120,17 @@ test("Every Budget section navigation label points to an existing section and sc
   assert.match(source, /aria-current/);
   assert.match(source, /History Analytics/);
 });
+
+
+test("Budget navigation opens dedicated page views with independent URL routes", () => {
+  const source = fs.readFileSync(require.resolve("../budget-v2.js"), "utf8");
+  const routes = ["overview", "categories", "analytics", "history", "recurring", "calendar", "goals", "health", "assistant", "reports", "changelog"];
+  for (const route of routes) {
+    assert.ok(source.includes(route + ":{title:"), "Missing dedicated Budget page route: " + route);
+  }
+  assert.match(source, /activateBudgetPage\(route\)/);
+  assert.match(source, /searchParams\.set\("view",key\)/);
+  assert.match(source, /addEventListener\("popstate"/);
+  assert.match(source, /b2-page-hidden/);
+  assert.match(source, /b2BackOverview/);
+});
