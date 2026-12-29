@@ -44,7 +44,7 @@ if (workspace.authenticated) {
     const history=[];
     all.forEach(g=>(Array.isArray(g.contributions)?g.contributions:[]).forEach(c=>history.push({...c,goalName:g.name})));
     history.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
-    byId("contributionHistory").innerHTML=history.length?history.slice(0,12).map(c=>'<div class="history-row"><div><b>'+escapeHtml(c.goalName)+'</b><small>'+escapeHtml(c.date||"No date")+(c.note?' · '+escapeHtml(c.note):"")+'</small></div><strong>+ '+money(c.amount)+'</strong></div>').join(""):'<div class="empty">Your recorded contributions will appear here.</div>';
+    byId("contributionHistory").innerHTML=history.length?history.slice(0,12).map(c=>{const amount=Number(c.amount)||0,sign=amount<0?"− ":"+ ",label=c.kind==="purchase"?"Used for planned purchase":(c.note||"Contribution");return '<div class="history-row"><div><b>'+escapeHtml(c.goalName)+'</b><small>'+escapeHtml(c.date||"No date")+' · '+escapeHtml(label)+'</small></div><strong>'+sign+money(Math.abs(amount))+'</strong></div>'}).join(""):'<div class="empty">Your recorded contributions will appear here.</div>';
   }
   function closeGoal(){editingId=null;byId("goalForm").reset();byId("goalCurrent").value="0";byId("goalEditor").hidden=true;byId("goalFormTitle").textContent="Create a savings goal";byId("saveGoal").textContent="Create savings goal";}
   function openGoal(id=null){
