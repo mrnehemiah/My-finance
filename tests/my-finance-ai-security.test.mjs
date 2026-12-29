@@ -151,14 +151,31 @@ test("Worker fails closed without rate-limit binding and returns 429 when user l
   assert.equal(limitedUser, "test-user-123");
 });
 
-test("action approval migration enforces one allowlisted existing-record field edit", async () => {
+test("action approval migration rejects inserts, deletes, identity changes and multi-field edits", async () => {
   const sql = await readFile(new URL("../migrations/20261227_harden_ai_action_proposals.sql", import.meta.url), "utf8");
   assert.match(sql, /mf_ai_validate_workspace_edit/);
-  assert.match(sql, /v_changed_count=1/);
+  assert.match(sql, /jsonb_typeof\(p_before\) IS DISTINCT FROM 'object'/);
+  assert.match(sql, /jsonb_typeof\(p_after\) IS DISTINCT FROM 'object'/);
   assert.match(sql, /v_old_len<>v_new_len/);
-  assert.match(sql, /Only one allowlisted field on one existing record may change/);
+  assert.match(sql, /v_old_item->'id'\) IS DISTINCT FROM \(v_new_item->'id'/);
+  assert.match(sql, /IF NOT \(v_old_item\?v_key\) OR NOT \(v_new_item\?v_key\) OR NOT \(v_key=ANY\(v_allowed\)\) THEN RETURN false/);
+  assert.match(sql, /v_changed_count>1 THEN RETURN false/);
+  assert.match(sql, /RETURN v_changed_count=1/);
+  assert.match(sql, /jsonb_typeof\(v_value\) IS DISTINCT FROM 'number'/);
+  assert.match(sql, /length\(v_text\)>240/);
   assert.match(sql, /p_expected_updated_at<>v_updated/);
+  assert.match(sql, /Only one allowlisted field on one existing record may change/);
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.mf_ai_validate_workspace_edit\(jsonb,jsonb\) FROM PUBLIC,anonymous,authenticated/);
   assert.doesNotMatch(sql, /ALTER TABLE|CREATE TABLE|DROP TABLE/i);
+});
+
+test("AI edit UI requires a user confirmation before invoking secure execution", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const confirmation = html.indexOf("if(!window.confirm(prompt))return;");
+  const execution = html.indexOf("window.myFinanceAIActionAPI.execute(");
+  assert.notEqual(confirmation, -1, "AI edits must display the exact before/after proposal for confirmation.");
+  assert.notEqual(execution, -1, "AI edits must use the secure approval API.");
+  assert.ok(confirmation < execution, "Secure execution must remain after the user's confirmation.");
 });
 
 test("AI routes financial health and anomaly questions to dedicated tools", () => {
