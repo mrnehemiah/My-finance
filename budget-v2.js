@@ -67,30 +67,82 @@ style.textContent += "#budgets .b2-template-grid{display:grid;grid-template-colu
  '<section class="b2-panel" id="b2RecurringPanel"><div class="b2-panel-head"><div><h3>Recurring budgets</h3><p>Automatically prepare the next period as a planning record.</p></div></div><form id="b2RecurringForm"><div class="b2-form"><div class="b2-field"><label for="b2RecurringCategory">Category</label><input id="b2RecurringCategory" list="b2CategoryOptions" maxlength="40" required></div><div class="b2-field"><label for="b2RecurringPeriod">Period</label><select id="b2RecurringPeriod">'+periods.map(p=>'<option value="'+p+'">'+labels[p]+'</option>').join("")+'</select></div><div class="b2-field"><label for="b2RecurringAmount">Budget amount (TZS)</label><input id="b2RecurringAmount" type="number" min="1" step="1" required></div><div class="b2-field"><label for="b2RecurringStart">Start date</label><input id="b2RecurringStart" type="date" required></div><div class="b2-field full"><label class="b2-check"><input id="b2RecurringCarry" type="checkbox"> Enable Carry Forward</label></div></div><div class="b2-actions"><button class="b2-btn" type="submit">Save recurring budget</button></div></form><div id="b2RecurringList"></div></section>',
  '<div hidden aria-hidden="true"><span id="budgetRemainingCopy"></span><span id="budgetHeroSpent"></span><span id="budgetHeroPercent"></span><span id="budgetPeriodLabel"></span><span id="budgetRemainingHint"></span><span id="budgetCurrentMonth"></span><div id="budgetHeroProgress"></div><div id="budgetAlerts"></div></div>'
  ].join("");
- // Make Budget section links work reliably on touch and desktop.
- // The authenticated workspace shell may intercept native hash navigation.
+ // Budget navigation opens dedicated page views instead of scrolling to sections.
  const budgetNav=$("budgets").querySelector(".b2-topnav");
- if(budgetNav&&!budgetNav.dataset.bound){
-  budgetNav.dataset.bound="true";
+ const budgetPageRoutes={
+  overview:{title:"Overview",description:"Your budget summary, budget setup and alerts.",ids:["b2Overview","b2FormPanel","b2TemplatesPanel"],classes:["b2-stats"],headingIncludes:["budget alerts"]},
+  categories:{title:"Categories",description:"Review category limits, spending and remaining amounts.",ids:["b2Categories"]},
+  analytics:{title:"Analytics",description:"Explore spending insights, comparisons and forecasts.",ids:["b2AnalyticsPanel","b2ForecastPanel"],headingIncludes:["period comparison"]},
+  history:{title:"History Analytics",description:"Review saved budget history across previous periods.",ids:["b2HistoryPanel"]},
+  recurring:{title:"Recurring",description:"Manage recurring budget planning records.",ids:["b2RecurringPanel"]},
+  calendar:{title:"Calendar",description:"Explore your budget and recorded spending by date.",ids:["b2CalendarPanel"]},
+  goals:{title:"Goals",description:"Create and monitor budget spending goals.",ids:["b2GoalsPanel"]},
+  health:{title:"Health Score",description:"Understand the health of your current budget.",ids:["b2HealthPanel"]},
+  assistant:{title:"AI Assistant",description:"Ask questions and get insights from your budget records.",ids:["b2AssistantPanel"]},
+  reports:{title:"Reports",description:"Review and export detailed budget reports.",ids:["b2ReportsPanel"]},
+  changelog:{title:"Change Log",description:"Track changes made to your budget records.",ids:["b2ChangeLogPanel"]}
+ };
+ const budgetRouteByTarget={b2Overview:"overview",b2Categories:"categories",b2AnalyticsPanel:"analytics",b2HistoryPanel:"history",b2RecurringPanel:"recurring",b2CalendarPanel:"calendar",b2GoalsPanel:"goals",b2HealthPanel:"health",b2AssistantPanel:"assistant",b2ReportsPanel:"reports",b2ChangeLogPanel:"changelog"};
+ const budgetRouteByLabel={"Overview":"overview","Categories":"categories","Analytics":"analytics","History Analytics":"history","Recurring":"recurring","Calendar":"calendar","Goals":"goals","Health Score":"health","AI Assistant":"assistant","Reports":"reports","Change log":"changelog"};
+ let budgetPageHeading=page.querySelector(".b2-page-heading");
+ if(!budgetPageHeading){
+  budgetPageHeading=document.createElement("section");
+  budgetPageHeading.className="b2-page-heading";
+  budgetPageHeading.innerHTML='<div><span class="b2-kicker">MY FINANCE / BUDGET</span><h3 id="b2PageTitle"></h3><p id="b2PageDescription"></p></div><button class="b2-btn secondary" type="button" id="b2BackOverview">← Budget overview</button>';
+  const head=page.querySelector(".b2-head");
+  if(head&&head.nextSibling)page.insertBefore(budgetPageHeading,head.nextSibling);
+  else page.appendChild(budgetPageHeading);
+ }
+ function activateBudgetPage(route,options={}){
+  const key=budgetPageRoutes[route]?route:"overview";
+  const config=budgetPageRoutes[key];
+  const allowed=new Set(config.ids||[]);
+  const childSections=Array.from(page.children).filter(el=>el.matches(".b2-panel,.b2-hero,.b2-stats"));
+  childSections.forEach(el=>{
+   const heading=el.querySelector("h3");
+   const headingText=(heading?.textContent||"").trim().toLowerCase();
+   const visible=allowed.has(el.id)||(config.classes||[]).some(cls=>el.classList.contains(cls))||(config.headingIncludes||[]).some(part=>headingText.includes(part));
+   el.classList.toggle("b2-page-hidden",!visible);
+  });
+  budgetPageHeading.classList.toggle("is-active",key!=="overview");
+  const title=page.querySelector("#b2PageTitle"),description=page.querySelector("#b2PageDescription");
+  if(title)title.textContent=config.title;
+  if(description)description.textContent=config.description;
+  if(budgetNav){
+   budgetNav.querySelectorAll("a").forEach(link=>{
+    const label=link.textContent.trim();
+    const active=budgetRouteByLabel[label]===key;
+    link.classList.toggle("active",active);
+    if(active)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
+   });
+  }
+  page.dataset.budgetPage=key;
+  if(options.updateUrl!==false){
+   const url=new URL(window.location.href);
+   url.searchParams.set("view",key);
+   history.pushState({budgetPage:key},"",url.pathname+url.search);
+  }
+  window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+ }
+ if(budgetNav&&!budgetNav.dataset.pageBound){
+  budgetNav.dataset.pageBound="true";
   budgetNav.addEventListener("click",event=>{
    const link=event.target.closest('a[href^="#"]');
    if(!link||!budgetNav.contains(link))return;
    const targetId=decodeURIComponent(link.getAttribute("href").slice(1));
-   const target=$(targetId);
-   if(!target)return;
+   const route=budgetRouteByTarget[targetId];
+   if(!route)return;
    event.preventDefault();
-   budgetNav.querySelectorAll("a").forEach(item=>{
-    const active=item===link;
-    item.classList.toggle("active",active);
-    if(active)item.setAttribute("aria-current","location");
-    else item.removeAttribute("aria-current");
-   });
-   target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start",inline:"nearest"});
-   if(!target.hasAttribute("tabindex"))target.setAttribute("tabindex","-1");
-   try{target.focus({preventScroll:true});}catch(_){target.focus();}
-   if(history.replaceState)history.replaceState(null,"","#"+encodeURIComponent(targetId));
+   activateBudgetPage(route);
   });
  }
+ page.querySelector("#b2BackOverview")?.addEventListener("click",()=>activateBudgetPage("overview"));
+ window.addEventListener("popstate",()=>{
+  const route=new URL(window.location.href).searchParams.get("view")||"overview";
+  activateBudgetPage(route,{updateUrl:false});
+ });
+ const initialRoute=new URL(window.location.href).searchParams.get("view")||"overview";
+ activateBudgetPage(initialRoute,{updateUrl:false});
  const budgetForm=$("b2Form"),budgetGrid=budgetForm.querySelector(".b2-form");
  const categoryField=$("b2Category").closest(".b2-field"),periodField=$("b2FormPeriod").closest(".b2-field"),amountField=$("b2Limit").closest(".b2-field"),dateField=$("b2StartDate").closest(".b2-field"),carryField=$("b2Carry").closest(".b2-field"),actions=budgetForm.querySelector(".b2-actions");
  const nameField=document.createElement("div");nameField.className="b2-field";nameField.innerHTML='<label for="b2Name">Budget name</label><input id="b2Name" maxlength="60" required placeholder="e.g. Monthly essentials">';
