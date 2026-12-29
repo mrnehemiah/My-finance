@@ -2,7 +2,7 @@ let Client, StreamableHTTPClientTransport, UnauthorizedError;
 async function loadSdk() {
   if (Client && StreamableHTTPClientTransport) return;
   // Load one locally hosted, fully bundled SDK so the browser uses a single Zod implementation.
-  const sdkModule = await import("./mcp-sdk.bundle.js");
+  const sdkModule = await import("./mcp-sdk.bundle.js?v=20261229-mcp-bundle");
   Client = sdkModule.Client;
   StreamableHTTPClientTransport = sdkModule.StreamableHTTPClientTransport;
   UnauthorizedError = sdkModule.UnauthorizedError;
