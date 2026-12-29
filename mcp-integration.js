@@ -117,6 +117,8 @@ function createTransport() {
   return new StreamableHTTPClientTransport(new URL(MCP_URL), { authProvider: provider });
 }
 async function connectMcp() {
+  // The SDK exports are loaded asynchronously; resolve constructors before instantiation.
+  await loadSdk();
   if (!provider.tokens()?.access_token) provider.resetPendingFlow();
   const client = createClient();
   try {
