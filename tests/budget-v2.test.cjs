@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { getRange, getPreviousRange, sumExpensesInRange } = require("../budget-v2.js");
+const { getRange, getPreviousRange, sumExpensesInRange, sumExpensesForCategories } = require("../budget-v2.js");
 
 test("monthly budget range covers the full calendar month", () => {
   assert.deepEqual(getRange("monthly", new Date(2026, 1, 12)), { start: "2026-02-01", end: "2026-02-28" });
@@ -42,4 +42,13 @@ test("expense totals ignore malformed dates and negative values", () => {
     { type: "expense", category: "Food", amount: 100, date: "not-a-date" }
   ];
   assert.equal(sumExpensesInRange(transactions, { start: "2026-12-01", end: "2026-12-31" }, "Food"), 25);
+});
+
+test("previous-period comparison includes only categories with budgets", () => {
+  const transactions = [
+    { type: "expense", category: "Food", amount: 40, date: "2026-11-10" },
+    { type: "expense", category: "Transport", amount: 30, date: "2026-11-11" },
+    { type: "expense", category: "Shopping", amount: 100, date: "2026-11-12" }
+  ];
+  assert.equal(sumExpensesForCategories(transactions, { start: "2026-11-01", end: "2026-11-30" }, ["Food", "Transport"]), 70);
 });
