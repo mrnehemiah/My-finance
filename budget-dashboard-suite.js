@@ -10,7 +10,7 @@ const panel=id=>root.querySelector("#"+id),period=()=>document.getElementById("b
 function spend(tx,r,cat){return tx.filter(x=>x.date>=r.start&&x.date<=r.end&&(!cat||String(x.category)===String(cat))).reduce((n,x)=>n+Math.max(0,Number(x.amount)||0),0)}
 function metric(label,value,note){return '<article class="b2-suite-metric"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong><small>'+esc(note)+'</small></article>'}
 function insight(title,body){return '<article class="b2-suite-insight"><b>'+esc(title)+'</b><p>'+esc(body)+'</p></article>'}
-function add(id,kind,html){const host=panel(id);if(!host)return;let slot=host.querySelector(":scope > .b2-suite-block");if(!slot){slot=document.createElement("div");slot.className="b2-suite-block";slot.dataset.suite=kind;host.insertBefore(slot,host.children[1]||null)}slot.innerHTML=html}
+function add(id,kind,html){const host=panel(id);if(!host)return;let slot=host.querySelector(":scope > .b2-suite-block");if(!slot){slot=document.createElement("div");slot.className="b2-suite-block";slot.dataset.suite=kind;if(host.classList.contains("b2-hero"))host.insertAdjacentElement("afterend",slot);else host.insertBefore(slot,host.children[1]||null)}slot.innerHTML=html}
 function render(){
  if(!root.isConnected||!window.mfQuickActionsApi?.state)return;
  const p=period(),r=range(p),all=budgets(),rows=all.filter(b=>(b.period||"monthly")===p),tx=expenses(),used=spend(tx,r),planned=rows.reduce((n,b)=>n+alloc(b),0),left=planned-used,pct=planned?Math.round(used/planned*100):0;
