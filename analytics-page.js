@@ -25,7 +25,7 @@ if(workspace.authenticated){
  function sum(rows,type){return rows.filter(t=>t.type===type).reduce((n,t)=>n+Math.max(0,number(t.amount)),0)}
  function renderTrend(transactions,range,currency){
   const host=$("trendChart");let buckets=[];
-  if(range.period==="day"){buckets=Array.from({length:24},(_,h)=>({label:String(h).padStart(2,"0"),from:h,to:h}));}
+  if(range.period==="day"){buckets=[{label:"Today",date:key(range.from)}];}
   else if(range.period==="week"||range.period==="custom"){const days=Math.max(1,Math.min(31,Math.round((range.to-range.from)/86400000)+1));buckets=Array.from({length:days},(_,i)=>{const d=new Date(range.from);d.setDate(d.getDate()+i);return{label:d.toLocaleDateString(undefined,{weekday:"short"}),date:key(d)}});}
   else{const months=range.period==="year"?12:range.period==="all"?Math.min(12,Math.max(1,Math.ceil((range.to-range.from)/2629800000))):1;buckets=Array.from({length:months},(_,i)=>{const d=range.period==="all"?new Date(range.to.getFullYear(),range.to.getMonth()-months+1+i,1):new Date(range.from.getFullYear(),range.from.getMonth()+i,1);return{label:monthName(d),month:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}});}
   const data=buckets.map(b=>{const rows=transactions.filter(t=>{const d=parseDate(t.date);if(!d)return false;if(b.date)return key(d)===b.date;if(b.month)return t.date.slice(0,7)===b.month;return d.getHours?.()===b.from&&key(d)===key(range.from)});return{...b,income:sum(rows,"income"),expense:sum(rows,"expense")}});
