@@ -49,7 +49,7 @@ try{
   const names=new Set((result.tools||[]).map(tool=>tool.name));
   for(const name of ["get_finance_overview","list_transactions","list_budgets","list_savings_goals"])if(!names.has(name))throw new Error("The expected read-only MCP tools are unavailable.");
   await client.close();
-  write({connectedAt:new Date().toISOString()});
+  const saved=read();delete saved.state;delete saved.codeVerifier;delete saved.discoveryState;write({...saved,connectedAt:new Date().toISOString()});
   $("message").textContent="Connection verified. Returning to My Finance…";
   setTimeout(()=>location.replace("./index.html#finance-assistant"),700);
 }catch(error){
