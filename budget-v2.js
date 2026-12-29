@@ -314,7 +314,7 @@ function saveBudgetState(){api.save();const status=$("b2SyncStatus");if(status)s
   else if(p==="half-yearly")previousAnchor.setMonth(previousAnchor.getMonth()-6);
   else previousAnchor.setFullYear(previousAnchor.getFullYear()-1);
   const previous=range(p,previousAnchor),history=Array.isArray(b.periodHistory)?b.periodHistory:[],snapshot=history.find(x=>x.periodKey===previous.start);
-  const baseline=window.MyFinanceFinanceCore?.carryForwardBaseline(snapshot?.limit,b.createdAt,previous.start,previous.end,b.limit)??null;
+  const previousAllocation=snapshot?Math.max(0,Number(snapshot.limit)||0)+Math.max(0,Number(snapshot.carryForwardAmount)||0):undefined;const baseline=window.MyFinanceFinanceCore?.carryForwardBaseline(previousAllocation,b.createdAt,previous.start,previous.end,b.limit)??null;
   if(baseline===null||baseline===undefined)return{available:false,currentKey,previous,amount:null,baseline:null};
   const used=sumExpensesInRange(txs(),previous,b.category,budgetStart(b)),amount=window.MyFinanceFinanceCore?.carryForward(baseline,used)??null;
   return{available:amount!==null&&amount!==undefined&&Number.isFinite(Number(amount)),currentKey,previous,amount:Math.max(0,Number(amount)||0),baseline,used};
