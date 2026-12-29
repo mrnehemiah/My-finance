@@ -2632,8 +2632,8 @@ window.mfCloseQuickModal=close;
  }
  function renderPurchaseSummary(){
   const items=records().filter(p=>p.type==='purchase'&&p.status!=='paid');
-  const target=items.reduce((s,p)=>s+Number(linkedGoal(p)?.target??p.amount??0),0);
-  const saved=items.reduce((s,p)=>s+Number(linkedGoal(p)?.current||0),0);
+  const target=items.reduce((s,p)=>s+Math.max(0,Number(p.amount)||0),0);
+  const saved=items.reduce((s,p)=>s+Math.min(Math.max(0,Number(p.amount)||0),Math.max(0,Number(linkedGoal(p)?.current)||0)),0);
   const put=(id,n)=>{const el=document.getElementById(id);if(el)el.textContent=(api.state.currency||'TZS')+' '+Math.round(n).toLocaleString('en-US')};
   put('mfPurchaseTarget',target);put('mfPurchaseSaved',saved);put('mfPurchaseRemaining',Math.max(0,target-saved));
  }
@@ -2644,7 +2644,7 @@ window.mfCloseQuickModal=close;
   items.forEach(p=>{
    const card=cards.find(el=>Array.from(el.querySelectorAll('[data-plan-complete],[data-plan-delete]')).some(btn=>btn.dataset.planComplete===String(p.id)||btn.dataset.planDelete===String(p.id)));
    const g=linkedGoal(p);if(!card||!g)return;
-   const current=Math.max(0,Number(g.current||0)),target=Math.max(0,Number(g.target||p.amount||0)),pct=target?Math.min(100,current/target*100):0;
+   const current=Math.max(0,Number(g.current||0)),target=Math.max(0,Number(p.amount||0)),pct=target?Math.min(100,current/target*100):0;
    const section=document.createElement('div');section.className='mf-purchase-progress';
    const top=document.createElement('div');top.className='mf-purchase-progress-top';
    const left=document.createElement('span');left.textContent='Savings progress · Maendeleo ya akiba';
@@ -2707,7 +2707,7 @@ window.mfCloseQuickModal=close;
    p.status='paid';p.actualAmount=paid;p.savingsFundedAmount=funded;p.completedAt=completedAt;
    if(g){if(g.current<=0){g.purchaseCompletedAt=completedAt;delete g.plannedPurchaseId;}else{g.name=g.name||('Savings after '+p.title);delete g.plannedPurchaseId;delete g.purchaseCompletedAt;}}
    const rule=p.recurrence||'none',nextDate=nextPurchaseDate(p.dueDate,rule);
-   if(nextDate&&(!p.recurrenceEndDate||nextDate<=p.recurrenceEndDate)&&!p.nextOccurrenceCreated){const nextId=String(p.recurrenceSeriesId||p.id)+'-'+nextDate;if(!records().some(x=>String(x.id)===nextId)){const nextGoalId='purchase-goal-'+nextId;goals().push({id:nextGoalId,name:p.title,target:Number(p.amount||0),current:0,date:nextDate,contributions:[],plannedPurchaseId:nextId,createdAt:completedAt});records().push({...p,id:nextId,dueDate:nextDate,status:'planned',linkedGoalId:nextGoalId,actualAmount:undefined,savingsFundedAmount:undefined,completedAt:undefined,nextOccurrenceCreated:false,createdAt:completedAt});}p.nextOccurrenceCreated=true;}
+   if(nextDate&&(!p.recurrenceEndDate||nextDate<=p.recurrenceEndDate)&&!p.nextOccurrenceCreated){const nextId=String(p.recurrenceSeriesId||p.id)+'-'+nextDate;if(!records().some(x=>String(x.id)===nextId)){const nextGoalId='purchase-goal-'+nextId;goals().push({id:nextGoalId,name:p.title,target:Number(p.amount||0),current:0,date:nextDate,contributions:[],plannedPurchaseId:nextId,createdAt:completedAt});records().push({...p,id:nextId,recurrenceSeriesId:String(p.recurrenceSeriesId||p.id),dueDate:nextDate,status:'planned',linkedGoalId:nextGoalId,actualAmount:undefined,savingsFundedAmount:undefined,completedAt:undefined,nextOccurrenceCreated:false,createdAt:completedAt});}p.nextOccurrenceCreated=true;}
    api.save();return;
   }
   if(del){
@@ -3452,7 +3452,7 @@ input,select,textarea{max-width:100%;min-width:0}
     if(goal.plannedPurchaseId&&state.payments.some(p=>String(p.id)===String(goal.plannedPurchaseId)&&p.status!=='paid')){feedback(form,'That Savings Goal is already linked to another active purchase. Choose another goal.',true);return;}
     goal.plannedPurchaseId=id;
    }
-   state.payments.push({id,type:'purchase',title,amount,dueDate,category:byId('plannedCategory').value,note:byId('plannedNote').value.trim(),status:'planned',linkedGoalId:goal.id,recurrence,recurrenceEndDate,nextOccurrenceCreated:false,createdAt:new Date().toISOString()});
+   state.payments.push({id,type:'purchase',title,amount,dueDate,category:byId('plannedCategory').value,note:byId('plannedNote').value.trim(),status:'planned',linkedGoalId:goal.id,recurrence,recurrenceEndDate,recurrenceSeriesId:id,nextOccurrenceCreated:false,createdAt:new Date().toISOString()});
    form.reset();byId('plannedDate').value=new Date().toISOString().slice(0,10);
    api.save();window.dispatchEvent(new Event('mf:quick-modal-saved'));feedback(form,'Planned purchase saved successfully.');
   }catch(error){console.error('My Finance save failed:',error);feedback(form,'Could not save this record: '+(error?.message||'Please try again.'),true);}
