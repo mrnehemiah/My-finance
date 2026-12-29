@@ -13,8 +13,19 @@ h1{font-size:22px;margin:5px 0}p{color:var(--muted);font-size:13px}#message{marg
 </head>
 <body><main><div class="mark">M</div><h1>Securing My Finance connection</h1><p>Completing your approved, read-only connection to your own financial records.</p><div id="message" role="status" aria-live="polite">Verifying authorization…</div></main>
 <script type="module">
-import { Client } from "https://esm.sh/@modelcontextprotocol/sdk@1.30.0/client/index.js";
-import { StreamableHTTPClientTransport } from "https://esm.sh/@modelcontextprotocol/sdk@1.30.0/client/streamableHttp.js";
+const [clientModule, transportModule] = await Promise.all([
+  import("https://esm.sh/@modelcontextprotocol/sdk@1.30.0/client/index.js"),
+  import("https://esm.sh/@modelcontextprotocol/sdk@1.30.0/client/streamableHttp.js")
+]);
+const pickConstructor = (...values) => values.find((value) => typeof value === "function");
+const Client = pickConstructor(clientModule.Client, clientModule.default?.Client, clientModule.default);
+const StreamableHTTPClientTransport = pickConstructor(
+  transportModule.StreamableHTTPClientTransport,
+  transportModule.default?.StreamableHTTPClientTransport,
+  transportModule.default
+);
+if (!Client) throw new Error("MCP SDK browser module did not expose a usable Client constructor.");
+if (!StreamableHTTPClientTransport) throw new Error("MCP SDK browser module did not expose a usable Streamable HTTP transport constructor.");
 const MCP_URL = "https://br-old-block-boxqidvy-mfmcp.compute.c-11.us-east-2.aws.neon.tech/mcp";
 const CLIENT_METADATA_URL = "https://mrnehemiah.github.io/My-finance/mcp-client.json";
 const CALLBACK_URL = "https://mrnehemiah.github.io/My-finance/mcp-callback.html";
