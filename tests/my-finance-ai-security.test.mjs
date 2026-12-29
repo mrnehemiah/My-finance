@@ -395,8 +395,8 @@ test("financial recommendations avoid inventing a savings contribution when cash
 });
 
 
-test("AI routes early warning requests to a dedicated tool", () => {
-  const { chooseTool } = require("../cloudflare/my-finance-ai/worker.js");
+test("AI routes early warning requests to a dedicated tool", async () => {
+  const { chooseTool } = await import("../cloudflare/my-finance-ai/worker.js");
   assert.equal(chooseTool("Nipe tahadhari za fedha", false), "financial_early_warning");
   assert.equal(chooseTool("Show my financial early warning system", false), "financial_early_warning");
 });
