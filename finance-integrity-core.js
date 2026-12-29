@@ -19,7 +19,7 @@
   function carryForwardBaseline(snapshotLimit,createdAt,previousStart,previousEnd,currentLimit){
     if(snapshotLimit!==null&&snapshotLimit!==undefined&&snapshotLimit!==""&&Number.isFinite(Number(snapshotLimit))&&Number(snapshotLimit)>=0)return Number(snapshotLimit);
     const created=String(createdAt||"").slice(0,10);
-    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(created)||!previousStart||!previousEnd)return null;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(created)||!previousStart||!previousEnd)return null;
     if(created>previousEnd)return 0;
     if(created<=previousStart){
       const limit=Number(currentLimit);
