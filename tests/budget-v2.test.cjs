@@ -89,7 +89,7 @@ test("Budget v3 visual system is scoped to the Budget page and orders key tasks 
   assert.match(css, /#budgets \.b2-hero/);
   assert.match(css, /#budgets #b2Categories/);
   assert.match(css, /#budgets #b2FormPanel/);
-  assert.match(css, /#14283f|#14243a/);
+  assert.match(css, /#0D9488/);
   assert.match(css, /#087f8c/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
