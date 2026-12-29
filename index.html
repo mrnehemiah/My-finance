@@ -1669,6 +1669,7 @@ function renderSuggestions(){
  list.innerHTML=cards.map(c=>{const iconMap={'＋':'plus','◷':'clock','♡':'heart','▤':'receipt','↗':'arrowUp','↘':'arrowDown','◒':'chart','◎':'target'};return '<article class="suggestion-card '+(c.warning?'warning':'')+'"><span class="suggestion-icon">'+mfIcon(iconMap[c.icon]||'sparkles',19)+'</span><div><b>'+esc(c.title)+'</b><p>'+esc(c.body)+'</p><span class="suggestion-tag">'+esc(c.tag)+'</span></div></article>'}).join('');
 }
 function showPage(id){
+ if(id==='transactions'){window.location.href='./transactions.html';return true;}
  if(id==='budgets'){window.location.href='./budget.html';return true;}
  const target=document.getElementById(id);
  if(!target||!target.classList.contains('page'))return false;
