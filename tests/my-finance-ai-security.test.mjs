@@ -356,3 +356,40 @@ test("financial scenario simulator refuses to estimate when current totals are m
   assert.equal(result.available, false);
   assert.equal(result.scenarios.length, 0);
 });
+
+
+test("AI routes financial recommendation requests to a dedicated tool", () => {
+  assert.equal(chooseTool("Nipe mapendekezo ya fedha", false), "financial_recommendations");
+  assert.equal(chooseTool("What should I do with my budget?", false), "financial_recommendations");
+});
+
+test("financial recommendations explain evidence and remain read-only", async () => {
+  const { runFinancialTool } = await import("../cloudflare/my-finance-ai/worker.js");
+  const context = {
+    period: "2026-12", currency: "TZS", income: 500000, expenses: 620000,
+    transactionCount: 18,
+    budgets: [{ category: "Food", limit: 100000, spent: 130000 }],
+    debts: [{ direction: "owe", amount: 200000, remaining: 150000, repaid: 50000, status: "open" }],
+    goals: [{ name: "Emergency", target: 500000, current: 100000 }],
+    plannedPayments: [{ title: "Rent", amount: 250000, dueDate: "2026-12-31", status: "planned" }],
+    monthHistory: []
+  };
+  const before = structuredClone(context);
+  const result = runFinancialTool("financial_recommendations", context);
+  assert.ok(result.recommendations.some(x => x.area === "cash_flow" && x.priority === "high"));
+  assert.ok(result.recommendations.some(x => x.area === "budget" && x.title.includes("Food")));
+  assert.ok(result.recommendations.some(x => x.area === "debt"));
+  assert.ok(result.recommendations.some(x => x.area === "planned_payments"));
+  assert.ok(result.recommendations.every(x => x.evidence && x.action));
+  assert.deepEqual(context, before);
+  assert.match(result.limitations, /does not edit records, initiate payments or transfer money/i);
+});
+
+test("financial recommendations avoid inventing a savings contribution when cash flow is negative", async () => {
+  const { runFinancialTool } = await import("../cloudflare/my-finance-ai/worker.js");
+  const result = runFinancialTool("financial_recommendations", {
+    period: "2026-12", currency: "TZS", income: 100000, expenses: 120000,
+    goals: [{ name: "Emergency", target: 100000, saved: 0 }]
+  });
+  assert.ok(!result.recommendations.some(x => x.area === "savings"));
+});
