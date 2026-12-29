@@ -74,7 +74,7 @@ style.textContent += "#budgets .b2-template-grid{display:grid;grid-template-colu
  // Budget navigation opens dedicated page views instead of scrolling to sections.
  const budgetNav=$("budgets").querySelector(".b2-topnav");
  const budgetPageRoutes={
-  overview:{title:"Overview",description:"Your budget summary, setup and current alerts.",ids:["b2Overview","b2OverviewDetails","b2FormPanel","b2TemplatesPanel"],classes:["b2-stats"],headingIncludes:["budget alerts"]},
+  overview:{title:"Overview",description:"Your all-time budget summary, analytics, insights and activity.",ids:["b2OverviewDetails","b2FormPanel","b2TemplatesPanel"],classes:[],headingIncludes:[]},
   categories:{title:"Categories",description:"Review each category's allocation, recorded spending and remaining budget.",ids:["b2Categories"]},
   analytics:{title:"Analytics",description:"Explore spending patterns, period history and performance comparisons.",ids:["b2AnalyticsPanel","b2HistoryPanel","b2ComparisonPanel"]},
   alerts:{title:"Smart Alerts",description:"Review early warnings when a budget category approaches or exceeds its limit.",ids:["b2AlertsPanel"]},
