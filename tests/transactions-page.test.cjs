@@ -121,3 +121,10 @@ test("Dashboard retains budget analytics without legacy Budget page DOM", () => 
  assert.match(html,/monthBudget=state\.budgets\.filter/);
  assert.doesNotMatch(html,/document\.getElementById\('budget[A-Z]/);
 });
+
+test("Dashboard removes obsolete hidden Budget summary widgets", () => {
+ const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
+ assert.doesNotMatch(html,/monthSpent|monthBudgetText|monthBudgetFill|monthBudgetHint|homeBudgetPreview/);
+ assert.match(html,/renderMonthlyCashFlow\(\);let t=totals\(\);document\.getElementById\('welcomeHeading'\)/);
+ assert.match(html,/const budgetRows=budgets\.map\(b=>\{const spent=budgetSpentFor\(b,now\)/);
+});
