@@ -107,3 +107,17 @@ test("Dashboard Quick Actions no longer depend on legacy transaction preview or 
  assert.match(html,/function openTransaction\(detail\)/);
  assert.match(html,/mfQuickTransactionForm/);
 });
+
+test("Dashboard no longer embeds or renders the retired Budget page", () => {
+ const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
+ assert.doesNotMatch(html,/mf-legacy-controls|budgetPeriodLabel|budgetForm|budgetCategory|budgetViewPeriod|budgetList|renderBudgets\(\)|resetBudgetForm|editBudget\(/);
+ assert.match(html,/if\(id==='budgets'\)\{window\.location\.href='\.\/budget\.html';return true;\}/);
+ assert.match(html,/function budgetSpentFor\(b,now=new Date\(\)\)/);
+ assert.match(html,/renderSavings\(\);reportContent\.innerHTML=/);
+});
+test("Dashboard retains budget analytics without legacy Budget page DOM", () => {
+ const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
+ assert.match(html,/const budgetRows=budgets\.map\(b=>\{const spent=budgetSpentFor\(b,now\)/);
+ assert.match(html,/monthBudget=state\.budgets\.filter/);
+ assert.doesNotMatch(html,/document\.getElementById\('budget[A-Z]/);
+});
