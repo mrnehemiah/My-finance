@@ -26,9 +26,10 @@ test("OAuth client metadata uses the exact HTTPS client ID and callback", () => 
 });
 
 test("browser and callback load MCP SDK from jsDelivr to avoid esm.sh Zod namespace incompatibility", () => {
+  const expected = "https://cdn.jsdelivr.net/npm/@modelcontextprotocol/sdk@1.30.0/client/index.js/+esm";
   for (const source of [client, callback]) {
-    assert.match(source, /https:\/\/cdn\\.jsdelivr\\.net\/npm\/@modelcontextprotocol\/sdk@1\.30\.0\/client\/index\.js\/\+esm/);
-    assert.doesNotMatch(source, /https:\/\/esm\\.sh\/@modelcontextprotocol\/sdk/);
+    assert.ok(source.includes(expected));
+    assert.ok(!source.includes("https://esm.sh/@modelcontextprotocol/sdk"));
   }
 });
 
