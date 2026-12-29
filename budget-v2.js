@@ -195,7 +195,7 @@ function saveBudgetState(){api.save();budgetTable.persist().then(()=>{const stat
   const baseline=window.MyFinanceFinanceCore?.carryForwardBaseline(snapshot?.limit,b.createdAt,previous.start,previous.end,b.limit)??null;
   if(baseline===null||baseline===undefined)return{available:false,currentKey,previous,amount:null,baseline:null};
   const used=sumExpensesInRange(txs(),previous,b.category,budgetStart(b)),amount=window.MyFinanceFinanceCore?.carryForward(baseline,used)??null;
-  return{available:Number.isFinite(Number(amount)),currentKey,previous,amount:Math.max(0,Number(amount)||0),baseline,used};
+  return{available:amount!==null&&amount!==undefined&&Number.isFinite(Number(amount)),currentKey,previous,amount:Math.max(0,Number(amount)||0),baseline,used};
  }
  function approveManualRollover(b){
   const preview=carryForwardPreview(b);
