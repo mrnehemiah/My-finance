@@ -22,3 +22,12 @@ test("Budget dashboard date validators accept ISO dates without requiring litera
  assert.ok(source.includes(String.raw`/^\d{4}-\d{2}-\d{2}$/`),"Date validators should use digit classes");
  assert.ok(!source.includes(String.raw`/^\\d{4}-\\d{2}-\\d{2}$/`),"Date validators must not match literal backslash-d sequences");
 });
+
+test("Budget forecast uses each budget's effective dates and extension window",()=>{
+ const source=fs.readFileSync(path.join(__dirname,"../budget-dashboard-suite.js"),"utf8");
+ assert.match(source,/const forecast=rows\.map\(b=>/);
+ assert.match(source,/const br=budgetRange\(b\)/);
+ assert.match(source,/const created=String\(b\.startDate\|\|b\.createdAt\|\|""\)/);
+ assert.match(source,/actual\/elapsed\*days/);
+ assert.match(source,/extension end date/i);
+});
