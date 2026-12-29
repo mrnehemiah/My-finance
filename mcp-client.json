@@ -1,0 +1,17 @@
+{
+  "client_id": "https://mrnehemiah.github.io/My-finance/mcp-client.json",
+  "client_name": "My Finance",
+  "client_uri": "https://mrnehemiah.github.io/My-finance/",
+  "redirect_uris": [
+    "https://mrnehemiah.github.io/My-finance/mcp-callback.html"
+  ],
+  "application_type": "web",
+  "grant_types": [
+    "authorization_code",
+    "refresh_token"
+  ],
+  "response_types": [
+    "code"
+  ],
+  "token_endpoint_auth_method": "none"
+}
