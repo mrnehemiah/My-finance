@@ -44,7 +44,8 @@ function boot(){
  '<section class="b2-panel"><div class="b2-panel-head"><div><h3>Budget categories</h3><p>See actual recorded spending against each limit.</p></div><span class="b2-kicker" id="b2CategoryCount">0 categories</span></div><div class="b2-list" id="b2List"></div></section>',
  '<section class="b2-panel"><div class="b2-panel-head"><div><h3>Budget alerts</h3><p>Early warnings when a category approaches its limit.</p></div></div><div id="b2Alerts" aria-live="polite"></div></section>',
  '<section class="b2-panel"><div class="b2-panel-head"><div><h3>Period comparison</h3><p>Compare actual spending with the previous matching period.</p></div></div><div class="b2-comparison" id="b2Comparison"></div></section>',
- '<section class="b2-panel"><div class="b2-panel-head"><div><h3>Budget history</h3><p>Your saved budget limits across all periods.</p></div><span class="b2-kicker">Saved records</span></div><div id="b2History"></div></section>'
+ '<section class="b2-panel"><div class="b2-panel-head"><div><h3>Budget history</h3><p>Your saved budget limits across all periods.</p></div><span class="b2-kicker">Saved records</span></div><div id="b2History"></div></section>',
+ '<div hidden aria-hidden="true"><span id="budgetRemainingCopy"></span><span id="budgetHeroSpent"></span><span id="budgetHeroPercent"></span><span id="budgetPeriodLabel"></span><span id="budgetRemainingHint"></span><span id="budgetCurrentMonth"></span><div id="budgetHeroProgress"></div><div id="budgetAlerts"></div></div>'
  ].join("");
  const form=$("b2Form");let selected="monthly",editing=null;
  const getState=()=>api.state,budgets=()=>Array.isArray(getState().budgets)?getState().budgets:(getState().budgets=[]),txs=()=>Array.isArray(getState().transactions)?getState().transactions:[];
