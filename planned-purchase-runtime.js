@@ -70,7 +70,7 @@
    goal.plannedPurchaseId=id;
   }
   records().push({id,type:'purchase',title,amount,dueDate,category:document.getElementById('plannedCategory').value,note:document.getElementById('plannedNote').value.trim(),status:'planned',linkedGoalId:goal.id,createdAt:new Date().toISOString()});
-  form.reset();dateInput.value=new Date().toISOString().slice(0,10);refreshGoalOptions();api.save();window.dispatchEvent(new Event('mf:quick-modal-saved'));
+  form.reset();dateInput.value=new Date().toISOString().slice(0,10);document.getElementById('plannedRecurrenceEndWrap').hidden=true;refreshGoalOptions();api.save();window.dispatchEvent(new Event('mf:quick-modal-saved'));
  },true);
   const nextPurchaseDate=(date,rule)=>window.MyFinanceFinanceCore.nextPurchaseDate(date,rule);
   let advancingPurchases=false;
