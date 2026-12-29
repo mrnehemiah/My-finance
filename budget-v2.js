@@ -111,7 +111,7 @@ function boot(){
    }else budgets().push({category:item.category,period:p,limit:Number(item.amount),recurringId:item.id,carryForwardEnabled:!!item.carryForward,lastAppliedKey:periodKey,createdAt:new Date().toISOString()});
    item.lastAppliedKey=periodKey;changed=true;
   });
-  if(changed)api.save();
+  if(changed)saveBudgetState();
  }
  function snapshotPeriodHistory(){
   let changed=false;
@@ -127,7 +127,7 @@ function boot(){
    }
    b.lastAppliedKey=currentKey;changed=true;
   });
-  if(changed)api.save();
+  if(changed)saveBudgetState();
  }
  function applyCarryForward(){
   let changed=false;
@@ -149,7 +149,7 @@ function boot(){
    if(carried===null){if(!b.carryForwardNeedsBaseline||Number(b.carryForwardAmount)!==0){b.carryForwardAmount=0;b.carryForwardNeedsBaseline=true;changed=true;}return;}
    b.carryForwardAmount=carried;b.carryForwardNeedsBaseline=false;b.carryForwardSourceLimit=baseline;b.carryForwardSourcePeriod=previous.start;b.carryForwardAppliedKey=currentKey;changed=true;
   });
-  if(changed)api.save();
+  if(changed)saveBudgetState();
  }
  function render(){
   if(!$("b2List"))return;const r=range(selected),rows=budgets().filter(b=>(b.period||"monthly")===selected),total=rows.reduce((n,b)=>n+cap(b),0),used=rows.reduce((n,b)=>n+spent(b),0),left=total-used,p=pct(used,total);
@@ -171,7 +171,7 @@ function boot(){
  form.addEventListener("submit",e=>{e.preventDefault();const category=$("b2Category").value.trim(),period=$("b2FormPeriod").value,limit=Number($("b2Limit").value),startDate=$("b2StartDate").value;if(!category||!periods.includes(period)||!Number.isSafeInteger(limit)||limit<=0||!startDate){alert("Enter a valid category, period, amount and start date.");return;}const list=budgets(),k=period+"|"+category,existing=list.find(b=>key(b)===k);if(existing&&editing!==k&&!confirm("A budget already exists for this category and period. Update its limit?"))return;if(editing&&editing!==k){alert("To preserve record identity and sync history, keep the category and period unchanged while editing. Create a new budget for a different category or period.");return;}const now=new Date().toISOString(),periodKey=range(period).start,record=Object.assign({},existing||{},{category,period,limit,startDate,carryForwardEnabled:$("b2Carry").checked,lastAppliedKey:existing?.lastAppliedKey||periodKey,updatedAt:now});if(existing)Object.assign(existing,record);else{record.createdAt=now;list.push(record);}selected=period;reset();formPanel.hidden=true;saveBudgetState();render();});
  $("b2RecurringForm").addEventListener("submit",e=>{e.preventDefault();const category=$("b2RecurringCategory").value.trim(),period=$("b2RecurringPeriod").value,amount=Number($("b2RecurringAmount").value),start=$("b2RecurringStart").value;if(!category||!periods.includes(period)||!Number.isSafeInteger(amount)||amount<=0||!start){alert("Enter a valid recurring budget.");return;}const rows=getState().budgetRecurring||(getState().budgetRecurring=[]);if(rows.some(x=>x.active!==false&&x.category===category&&(x.period||"monthly")===period)){alert("A recurring budget already exists for this category and period.");return;}rows.push({id:"budget-rec-"+Date.now(),category,period,amount,start,carryForward:$("b2RecurringCarry").checked,active:true,lastAppliedKey:""});e.target.reset();$("b2RecurringStart").value=dayKey(new Date());saveBudgetState();render();});
  $("b2RecurringList").addEventListener("click",e=>{const b=e.target.closest("[data-b2-recurring-delete]");if(!b)return;const rows=getState().budgetRecurring||[],i=Number(b.dataset.b2RecurringDelete);if(!rows[i]||!confirm("Stop this recurring budget? Existing budget records will remain."))return;rows.splice(i,1);saveBudgetState();render();});
- $("b2List").addEventListener("click",e=>{const edit=e.target.closest("[data-b2-edit]"),del=e.target.closest("[data-b2-delete]");if(edit){const b=budgets().find(x=>key(x)===edit.dataset.b2Edit);if(!b)return;editing=key(b);formPanel.hidden=false;$("b2Category").value=b.category;$("b2FormPeriod").value=b.period||"monthly";$("b2Limit").value=Number(b.limit)||"";$("b2StartDate").value=b.startDate||(b.createdAt||"").slice(0,10)||dayKey(new Date());$("b2Carry").checked=!!b.carryForwardEnabled;$("b2FormTitle").textContent="Edit "+b.category+" budget";$("b2Save").textContent="Update budget";$("b2Cancel").hidden=false;formPanel.scrollIntoView({behavior:"smooth",block:"start"});return;}if(del){const k=del.dataset.b2Delete,b=budgets().find(x=>key(x)===k);if(!b||!confirm("Delete the "+(b.period||"monthly")+" budget for "+b.category+"? This removes only the budget limit, not expense transactions."))return;window.mfMarkDeleted?.("budgets",k);const i=budgets().findIndex(x=>key(x)===k);if(i>=0)budgets().splice(i,1);if(editing===k)reset();api.save();render();}});
+ $("b2List").addEventListener("click",e=>{const edit=e.target.closest("[data-b2-edit]"),del=e.target.closest("[data-b2-delete]");if(edit){const b=budgets().find(x=>key(x)===edit.dataset.b2Edit);if(!b)return;editing=key(b);formPanel.hidden=false;$("b2Category").value=b.category;$("b2FormPeriod").value=b.period||"monthly";$("b2Limit").value=Number(b.limit)||"";$("b2StartDate").value=b.startDate||(b.createdAt||"").slice(0,10)||dayKey(new Date());$("b2Carry").checked=!!b.carryForwardEnabled;$("b2FormTitle").textContent="Edit "+b.category+" budget";$("b2Save").textContent="Update budget";$("b2Cancel").hidden=false;formPanel.scrollIntoView({behavior:"smooth",block:"start"});return;}if(del){const k=del.dataset.b2Delete,b=budgets().find(x=>key(x)===k);if(!b||!confirm("Delete the "+(b.period||"monthly")+" budget for "+b.category+"? This removes only the budget limit, not expense transactions."))return;window.mfMarkDeleted?.("budgets",k);const i=budgets().findIndex(x=>key(x)===k);if(i>=0)budgets().splice(i,1);if(editing===k)reset();saveBudgetState();render();}});
  const refresh=()=>{if(!tableReady)return;snapshotPeriodHistory();applyRecurring();applyCarryForward();render();};window.addEventListener("myfinance:data-changed",refresh);window.addEventListener("myfinance:cloud-loaded",refresh);window.addEventListener("pageshow",refresh);$("b2RecurringStart").value=dayKey(new Date());reset();budgetTable.load().then(()=>{tableReady=true;refresh();const status=$("b2SyncStatus");if(status)status.textContent="✓ Connected to your My Finance Budget table.";}).catch(error=>{tableReady=true;refresh();const status=$("b2SyncStatus");if(status)status.textContent="Could not load cloud Budget records. "+error.message;console.error("Budget table load failed:",error);});window.MyFinanceBudgetV2={getRange:range,render:render,applyCarryForward:applyCarryForward,applyRecurring:applyRecurring};
 }
 if(typeof module==="object"&&module.exports)module.exports={getRange:range,getPreviousRange:previousRange,sumExpensesInRange:sumExpensesInRange,sumExpensesForCategories:sumExpensesForCategories};
