@@ -1,7 +1,5 @@
-import { createAuthClient } from "https://esm.sh/@neon/auth@0.9.0?bundle";
 const AUTH_URL="https://ep-delicate-dust-bodukisl.neonauth.c-11.us-east-2.aws.neon.tech/neondb/auth";
 const DATA_API_URL="https://ep-delicate-dust-bodukisl.apirest.c-11.us-east-2.aws.neon.tech/neondb/rest/v1";
-const authClient=createAuthClient(AUTH_URL);
 const defaults=()=>({transactions:[],budgets:[],goals:[],debts:[],payments:[],categories:[],currency:"TZS",language:"English",theme:"adaptive",deletedRecords:[]});
 const recordKey=(collection,key)=>String(collection)+"|"+String(key);
 export function mergeDeletionRecords(a,b){
@@ -38,6 +36,8 @@ export function mergeWorkspaceData(localData,cloudData){
 }
 export async function initWorkspace({appId="workspaceApp",statusId="syncStatus",mountId="workspace",fallbackHref="./index.html",fallbackLabel="Return to dashboard"}={}){
  const byId=id=>document.getElementById(id),app=byId(appId);
+ const {createAuthClient}=await import("https://esm.sh/@neon/auth@0.9.0?bundle");
+ const authClient=createAuthClient(AUTH_URL);
  let KEY="",state=defaults(),syncReady=false,syncBusy=false,syncPending=false,syncTimer=null;
  const setStatus=(message,error=false)=>{const el=byId(statusId);if(el){el.textContent=message;el.dataset.state=error?"error":"ok";}};
  const applyTheme=()=>{const dark=state.theme==="dark"||(state.theme==="adaptive"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=dark?"dark":"light";};
