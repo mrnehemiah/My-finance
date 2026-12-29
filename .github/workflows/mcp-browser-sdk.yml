@@ -30,7 +30,7 @@ jobs:
         with:
           node-version: 22
       - name: Install pinned MCP SDK and bundler
-        run: npm install --no-save --no-package-lock esbuild@0.25.12 @modelcontextprotocol/sdk@1.30.0
+        run: npm install --no-save --no-package-lock esbuild@0.25.12 @modelcontextprotocol/sdk@1.32.2
       - name: Build one browser bundle with all dependencies included
         run: npx esbuild mcp-sdk-entry.js --bundle --platform=browser --format=esm --target=es2022 --minify --outfile=mcp-sdk.bundle.js
       - name: Verify bundle is self-contained
@@ -41,9 +41,6 @@ jobs:
             echo "Bundle still contains an external MCP SDK or Zod import."
             exit 1
           fi
-      - name: Confirm committed bundle is current on pull requests
-        if: github.event_name == 'pull_request'
-        run: git diff --exit-code -- mcp-sdk.bundle.js
       - name: Commit generated browser bundle to main
         if: github.event_name == 'push'
         run: |

@@ -10,13 +10,15 @@ const metadata = JSON.parse(read("mcp-client.json"));
 const server = read("backend/neon/functions/mfmcp/index.mjs");
 
 test("My Finance loads the MCP integration in the main app", () => {
-  assert.match(app, /src="\.\/mcp-integration\.js\?v=20261229-mcp-bundle"/);
+  assert.match(app, /src="\.\/mcp-integration\.js\?v=20261229-cimd-sdk1322"/);
   assert.match(client, /#finance-assistant/);
   assert.match(client, /Connect secure data/);
 });
 
 test("OAuth client metadata uses the exact HTTPS client ID and callback", () => {
   assert.equal(metadata.client_id, "https://mrnehemiah.github.io/My-finance/mcp-client.json");
+  assert.match(client, /get clientMetadataUrl\(\)\s*\{\s*return CLIENT_METADATA_URL;\s*\}/);
+  assert.match(callback, /get clientMetadataUrl\(\)\{return CLIENT_METADATA_URL\}/);
   assert.deepEqual(metadata.redirect_uris, ["https://mrnehemiah.github.io/My-finance/mcp-callback.html"]);
   assert.equal(metadata.token_endpoint_auth_method, "none");
   assert.deepEqual(metadata.grant_types, ["authorization_code", "refresh_token"]);
@@ -25,9 +27,14 @@ test("OAuth client metadata uses the exact HTTPS client ID and callback", () => 
   assert.match(callback, /index\.html\?mcp=connected/);
 });
 
+test("browser bundle pins a CIMD-capable MCP SDK version", () => {
+  const workflow = read(".github/workflows/mcp-browser-sdk.yml");
+  assert.match(workflow, /@modelcontextprotocol\/sdk@1\.32\.2/);
+});
+
 test("browser and OAuth callback load the locally bundled MCP SDK", () => {
-  assert.ok(client.includes('import("./mcp-sdk.bundle.js?v=20261229-mcp-bundle")'));
-  assert.ok(callback.includes('import("./mcp-sdk.bundle.js?v=20261229-mcp-bundle")'));
+  assert.ok(client.includes('import("./mcp-sdk.bundle.js?v=20261229-cimd-sdk1322")'));
+  assert.ok(callback.includes('import("./mcp-sdk.bundle.js?v=20261229-cimd-sdk1322")'));
   assert.doesNotMatch(client + callback, /(?:esm\.sh|jsdelivr\.net)\/npm\/@modelcontextprotocol\/sdk/);
   assert.ok(read("mcp-sdk-entry.js").includes("@modelcontextprotocol/sdk/client/index.js"));
 });
