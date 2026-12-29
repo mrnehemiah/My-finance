@@ -85,6 +85,28 @@ style.textContent += "#budgets .b2-template-grid{display:grid;grid-template-colu
  '<section class="b2-panel" id="b2RecurringPanel"><div class="b2-panel-head"><div><h3>Recurring budgets</h3><p>Automatically prepare the next period as a planning record.</p></div></div><form id="b2RecurringForm"><div class="b2-form"><div class="b2-field"><label for="b2RecurringCategory">Category</label><input id="b2RecurringCategory" list="b2CategoryOptions" maxlength="40" required></div><div class="b2-field"><label for="b2RecurringPeriod">Period</label><select id="b2RecurringPeriod">'+periods.map(p=>'<option value="'+p+'">'+labels[p]+'</option>').join("")+'</select></div><div class="b2-field"><label for="b2RecurringAmount">Budget amount (TZS)</label><input id="b2RecurringAmount" type="number" min="1" step="1" required></div><div class="b2-field"><label for="b2RecurringStart">Start date</label><input id="b2RecurringStart" type="date" required></div><div class="b2-field full"><label class="b2-check"><input id="b2RecurringCarry" type="checkbox"> Enable Carry Forward</label></div></div><div class="b2-actions"><button class="b2-btn" type="submit">Save recurring budget</button></div></form><div id="b2RecurringList"></div></section>',
  '<div hidden aria-hidden="true"><span id="budgetRemainingCopy"></span><span id="budgetHeroSpent"></span><span id="budgetHeroPercent"></span><span id="budgetPeriodLabel"></span><span id="budgetRemainingHint"></span><span id="budgetCurrentMonth"></span><div id="budgetHeroProgress"></div><div id="budgetAlerts"></div></div>'
  ].join("");
+ // Make Budget section links work reliably on touch and desktop.
+ // The authenticated workspace shell may intercept native hash navigation.
+ const budgetNav=$("budgets").querySelector(".b2-topnav");
+ if(budgetNav&&!budgetNav.dataset.bound){
+  budgetNav.dataset.bound="true";
+  budgetNav.addEventListener("click",event=>{
+   const link=event.target.closest('a[href^="#"]');
+   if(!link||!budgetNav.contains(link))return;
+   const targetId=decodeURIComponent(link.getAttribute("href").slice(1));
+   const target=$(targetId);
+   if(!target)return;
+   event.preventDefault();
+   budgetNav.querySelectorAll("a").forEach(item=>{
+    const active=item===link;
+    item.classList.toggle("active",active);
+    if(active)item.setAttribute("aria-current","location");
+    else item.removeAttribute("aria-current");
+   });
+   target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+   if(history.replaceState)history.replaceState(null,"","#"+encodeURIComponent(targetId));
+  });
+ }
  const budgetForm=$("b2Form"),budgetGrid=budgetForm.querySelector(".b2-form");
  const categoryField=$("b2Category").closest(".b2-field"),periodField=$("b2FormPeriod").closest(".b2-field"),amountField=$("b2Limit").closest(".b2-field"),dateField=$("b2StartDate").closest(".b2-field"),carryField=$("b2Carry").closest(".b2-field"),actions=budgetForm.querySelector(".b2-actions");
  const nameField=document.createElement("div");nameField.className="b2-field";nameField.innerHTML='<label for="b2Name">Budget name</label><input id="b2Name" maxlength="60" required placeholder="e.g. Monthly essentials">';
