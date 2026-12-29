@@ -244,10 +244,39 @@ function action(name,host){
  if(name==="reset"){persist({period:"all-time",layout:"comfortable",theme:"system",accent:"#0D9488",visibility:{},order:[],alerts:{},channels:{inApp:true,email:false,push:false}});render();return}
 }
 function exportAll(reportName){
- const d=currentData(),rows=[["Report",reportName||"All-Time Budget Report"],["Generated",new Date().toISOString()],[],["Record type","Date","Category","Description","Amount","Period"]];
- d.tx.forEach(t=>rows.push(["Expense",t.date,t.category||"Uncategorized",t.description||t.note||"",t.amount,""]));
- d.allBudgets.forEach(b=>rows.push(["Budget",b.startDate||"",b.category||"",b.name||"",b.limit||0,b.period||""]));
- csvDownload(rows,"my-finance-budget-report.csv");
+ const d=currentData(),name=reportName||"All-Time Budget Report",rows=[["Report",name],["Generated",new Date().toISOString()],["Date range",d.r.start+" to "+d.r.end],[],["Record type","Date","Category","Description","Amount","Period","Additional detail"]];
+ const pushExpense=(t,detail="")=>rows.push(["Expense",t.date,t.category||"Uncategorized",t.description||t.note||"",t.amount,"",detail]);
+ const pushBudget=(b,detail="")=>rows.push(["Budget",b.startDate||"",b.category||"",b.name||"",b.limit||0,b.period||"",detail]);
+ const inRange=t=>t.date>=d.r.start&&t.date<=d.r.end;
+ const categoryTotals=groupBy(d.filtered,t=>String(t.category||"Uncategorized"));
+ if(name==="Category Spending Report"){
+  categoryTotals.forEach(x=>rows.push(["Category total","","",x.label,x.value,"", "Recorded expenses in selected range"]));
+ }else if(name==="Budget vs Actual Report"){
+  d.currentRows.forEach(x=>rows.push(["Budget comparison",x.range.start,x.budget.category,"Budget vs actual",x.spent,x.budget.period||"monthly","Budget: "+x.limit+"; utilization: "+(x.limit?Math.round(x.spent/x.limit*100):0)+"%"]));
+ }else if(name==="Overspending Report"){
+  d.currentRows.filter(x=>x.limit>0&&x.spent>x.limit).forEach(x=>rows.push(["Overspending",x.range.start,x.budget.category,"Amount over limit",x.spent-x.limit,x.budget.period||"monthly","Budget: "+x.limit]));
+ }else if(name==="Savings Report"){
+  d.currentRows.forEach(x=>rows.push(["Budget position",x.range.start,x.budget.category,"Unspent planned allocation",Math.max(0,x.limit-x.spent),x.budget.period||"monthly","This is unspent budget, not verified savings or a savings-account balance"]));
+ }else if(name==="Budget Performance Report"){
+  d.currentRows.forEach(x=>rows.push(["Performance",x.range.start,x.budget.category,"Utilization",x.limit?Math.round(x.spent/x.limit*100):0,x.budget.period||"monthly","Spent: "+x.spent+"; budget: "+x.limit]));
+ }else if(name==="Budget History Report"){
+  logs().forEach(x=>rows.push(["Budget activity",String(x.at||""),String(x.category||""),String(x.action||"Budget change"),"",String(x.period||""),JSON.stringify({before:x.before||null,after:x.after||null})]));
+ }else if(name==="AI Insights Report"){
+  rows.push(["Insight","","","Highest spending category",d.categorySpend[0]?.value||0,"",d.categorySpend[0]?.label||"No recorded spending"]);
+  rows.push(["Insight","","","Budget utilization",d.utilization,"%","Based on selected range and current allocation"]);
+  rows.push(["Insight","","","Over-budget categories",d.over.length,"","Count of active budgets above their limits"]);
+  rows.push(["Insight","","","Average monthly spending",d.average,"","Average across months with recorded spending"]);
+ }else if(name==="Monthly Budget Report"||name==="Yearly Budget Report"){
+  const key=name==="Monthly Budget Report"?monthKey: t=>String(t.date).slice(0,4);
+  groupBy(d.filtered,key).forEach(x=>rows.push(["Period total",x.label,"","Recorded expenses",x.value,"",name]));
+ }else if(name==="Individual Budget Report"){
+  d.allBudgets.forEach(b=>{const amount=spendForBudget(b,d.tx);pushBudget(b,"Recorded spending: "+amount+"; allocation: "+allocation(b))});
+ }else{
+  d.filtered.forEach(t=>pushExpense(t));
+  d.allBudgets.forEach(b=>pushBudget(b,"Allocation: "+allocation(b)));
+ }
+ if(rows.length<=5)rows.push(["Information","","","No matching records","","","No data was found for this report and selected date range."]);
+ csvDownload(rows,"my-finance-"+name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".csv");
 }
 function safeRender(){try{render()}catch(e){console.error("Budget Overview rendering failed:",e)}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",safeRender,{once:true});else safeRender();
