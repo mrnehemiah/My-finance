@@ -79,7 +79,7 @@ if (workspace.authenticated) {
     if(button.dataset.delete!==undefined){
       const id=button.dataset.delete;
       const linked=(Array.isArray(state().payments)?state().payments:[]).some(p=>String(p.linkedGoalId)===String(id)&&p.status!=="paid");
-      if(linked){alert("This goal is linked to an unfinished planned purchase. Unlink or complete that purchase before deleting the goal.");return;}
+      if(linked){MFPopup.alert("This goal is linked to an unfinished planned purchase. Unlink or complete that purchase before deleting the goal.");return;}
       if(!confirm("Delete this savings goal and its contribution history?"))return;
       api.markDeleted("goals",id);state().goals=goals().filter(g=>String(g.id)!==String(id));save();
     }
