@@ -184,7 +184,7 @@
         if (entered === null) return;
         const updated = Number(entered);
         if (!Number.isFinite(updated) || updated < 0) {
-          window.alert("Enter a valid value of zero or more.");
+          MFPopup.MFPopup.alert("Enter a valid value of zero or more.");
           return;
         }
         record.currentValue = updated;

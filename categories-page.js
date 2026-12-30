@@ -79,7 +79,7 @@ if(workspace.authenticated){
   e.preventDefault();const name=$("newCategoryName").value.trim(),type=$("newCategoryType").value,icon=$("newCategoryIcon").value,color=$("newCategoryColor").value;
   if(!name)return;
   const duplicate=allCategoryNames().some(x=>x.toLowerCase()===name.toLowerCase()&&x!==editingCategoryName);
-  if(duplicate){alert("That category already exists.");return;}
+  if(duplicate){MFPopup.alert("That category already exists.");return;}
   if(editingCategoryName){
    const old=editingCategoryName,c=categories().find(x=>x.name===old);if(!c)return;
    state().transactions.forEach(x=>{if(x.category===old)x.category=name;});
