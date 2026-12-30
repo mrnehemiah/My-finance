@@ -57,7 +57,7 @@ test("Budget in-app preference controls the notification center independently fr
   assert.match(source, /list\(\)\.filter\(n=>!\(n\.type==='budget'&&channels\.inApp===false\)\)/);
   assert.match(source, /const channels=state\.budgetOverviewSettings\?\.channels\|\|\{\},a=list\(\)\.filter/);
   assert.match(source, /budgetPushAllowed=typeof channels\.push==='boolean'\?channels\.push:settings\(\)\.push/);
-  assert.match(source, /if\(n\.type==='budget'&&!budgetPushAllowed\)return/);
+  assert.match(source, /if\(isBudget&&!budgetPushAllowed\)return/);
   assert.match(source, /\(!isBudget&&!settings\(\)\.push\)/);
   assert.doesNotMatch(source, /if\(n\.type==='budget'&&channels\.inApp===false\)return/);
 });
