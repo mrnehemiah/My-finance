@@ -240,7 +240,7 @@ function action(name,host){
  if(name==="calendar"){document.querySelector('.b2-topnav a[data-route="calendar"]')?.click();return}
  if(name==="export"){exportAll();return}
  if(name==="report"){exportAll(host.querySelector("#bovReportType")?.value||"Overall Budget Report");return}
- if(name==="save-layout"){const s=state().budgetOverviewSettings||{},name=prompt("Name this dashboard layout","My Budget Overview");if(!name)return;const layouts=Array.isArray(s.layouts)?s.layouts.slice():[];layouts.push({name:String(name).slice(0,60),visibility:s.visibility||{},order:s.order||[],layout:s.layout||"comfortable",accent:s.accent||"#0D9488"});persist({layouts});alert("Dashboard layout saved.");return}
+ if(name==="save-layout"){const s=state().budgetOverviewSettings||{},name=prompt("Name this dashboard layout","My Budget Overview");if(!name)return;const layouts=Array.isArray(s.layouts)?s.layouts.slice():[];layouts.push({name:String(name).slice(0,60),visibility:s.visibility||{},order:s.order||[],layout:s.layout||"comfortable",accent:s.accent||"#0D9488"});persist({layouts});MFPopup.alert("Dashboard layout saved.");return}
  if(name==="reset"){persist({period:"all-time",layout:"comfortable",theme:"system",accent:"#0D9488",visibility:{},order:[],alerts:{},channels:{inApp:true,email:false,push:false}});render();return}
 }
 function exportAll(reportName){
