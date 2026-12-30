@@ -211,7 +211,7 @@
         event.preventDefault(); const data = new FormData(form), amount = num(data.get("amount")), rate = num(data.get("rate"));
         if (!(amount > 0) || !(rate > 0)) return;
         const currency = String(data.get("currency")), baseCurrency = state().currency || "TZS";
-        if (currency === baseCurrency) { window.alert("Choose a currency different from the workspace base currency."); return; }
+        if (currency === baseCurrency) { MFPopup.alert("Choose a currency different from the workspace base currency."); return; }
         state().currencyRecords.push({ id: uid("fx"), originalAmount: amount, currency, rate, baseCurrency, estimatedBaseAmount: amount * rate, date: String(data.get("date")), note: String(data.get("note") || "").trim(), createdAt: new Date().toISOString() });
         form.reset(); form.elements.date.value = today(); page.querySelector("#dsFxPreview").textContent = "Enter an amount and rate to preview the estimate."; save();
       }
