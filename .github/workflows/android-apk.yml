@@ -1,39 +1,17 @@
 name: Build My Finance Android APK
-
 on:
   workflow_dispatch:
   pull_request:
     branches: [main]
-    paths:
-      - "index.html"
-      - "*.html"
-      - "*.js"
-      - "*.css"
-      - "assets/**"
-      - "package.json"
-      - "capacitor.config.json"
-      - "scripts/copy-web-for-android.mjs"
-      - ".github/workflows/android-apk.yml"
+    paths: ["index.html", "*.html", "*.js", "*.css", "assets/**", "package.json", "capacitor.config.json", "scripts/copy-web-for-android.mjs", "scripts/install-android-icon.py", ".github/workflows/android-apk.yml"]
   push:
     branches: [main]
-    paths:
-      - "index.html"
-      - "*.html"
-      - "*.js"
-      - "*.css"
-      - "assets/**"
-      - "package.json"
-      - "capacitor.config.json"
-      - "scripts/copy-web-for-android.mjs"
-      - ".github/workflows/android-apk.yml"
-
+    paths: ["index.html", "*.html", "*.js", "*.css", "assets/**", "package.json", "capacitor.config.json", "scripts/copy-web-for-android.mjs", "scripts/install-android-icon.py", ".github/workflows/android-apk.yml"]
 permissions:
   contents: read
-
 concurrency:
   group: my-finance-android-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
   build-apk:
     name: Package Android application
@@ -42,33 +20,29 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
-
       - name: Install app packaging dependencies
         run: npm install --no-audit --no-fund
-
+      - name: Install image processing dependency
+        run: python -m pip install --disable-pip-version-check Pillow
       - name: Prepare existing web application
         run: npm run copy:web
-
       - name: Generate Android project
         run: npx cap add android
-
+      - name: Install My Finance profile photo as app icon
+        run: python scripts/install-android-icon.py
       - name: Sync web application into Android
         run: npx cap sync android
-
       - name: Build debug APK
         run: cd android && ./gradlew --no-daemon assembleDebug
-
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
