@@ -3,10 +3,10 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main]
-    paths: ["index.html", "*.html", "*.js", "*.css", "assets/**", "package.json", "capacitor.config.json", "scripts/copy-web-for-android.mjs", "scripts/install-android-icon.py", ".github/workflows/android-apk.yml"]
+    paths: ["index.html", "*.html", "*.js", "*.css", "assets/**", "package.json", "capacitor.config.json", "scripts/copy-web-for-android.mjs", "scripts/install-android-icon.py", "scripts/configure-android-release.py", ".github/workflows/android-apk.yml"]
   push:
     branches: [main]
-    paths: ["index.html", "*.html", "*.js", "*.css", "assets/**", "package.json", "capacitor.config.json", "scripts/copy-web-for-android.mjs", "scripts/install-android-icon.py", ".github/workflows/android-apk.yml"]
+    paths: ["index.html", "*.html", "*.js", "*.css", "assets/**", "package.json", "capacitor.config.json", "scripts/copy-web-for-android.mjs", "scripts/install-android-icon.py", "scripts/configure-android-release.py", ".github/workflows/android-apk.yml"]
 permissions:
   contents: read
 concurrency:
@@ -16,7 +16,7 @@ jobs:
   build-apk:
     name: Package Android application
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -41,12 +41,39 @@ jobs:
         run: python scripts/install-android-icon.py
       - name: Sync web application into Android
         run: npx cap sync android
-      - name: Build debug APK
-        run: cd android && ./gradlew --no-daemon assembleDebug
-      - name: Upload installable APK
+      - name: Prepare optional release signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/my-finance-release.keystore"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/my-finance-release.keystore" >> "$GITHUB_ENV"
+          fi
+      - name: Configure release signing when secrets are available
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/my-finance-release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: python scripts/configure-android-release.py
+      - name: Build debug and release APKs and release bundle
+        run: |
+          cd android
+          ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease
+      - name: Upload installable debug APK
         uses: actions/upload-artifact@v4
         with:
           name: my-finance-android-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Upload release APK and Play Store bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-finance-android-release
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/SIGNING_STATUS.txt
+          if-no-files-found: error
+          retention-days: 30
