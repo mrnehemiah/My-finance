@@ -199,7 +199,7 @@ test("Rollover baseline includes the previous period's carried-forward allocatio
 
 test("Locked budgets cannot be changed through the create-or-update duplicate category path", () => {
   const source = fs.readFileSync(require.resolve("../budget-v2.js"), "utf8");
-  assert.match(source, /if\(existing\?\.isLocked\)\{alert\("This budget is locked\. Unlock it before saving changes\."\);return;\}/);
+  assert.match(source, /if\(existing\?\.isLocked\)\{MFPopup\.alert\("This budget is locked\. Unlock it before saving changes\."\);return;\}/);
   assert.doesNotMatch(source, /if\(editing&&existing\?\.isLocked\)/);
 });
 
